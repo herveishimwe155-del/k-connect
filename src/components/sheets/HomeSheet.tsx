@@ -87,6 +87,15 @@ export default function HomeSheet() {
   return (
     <div className="pb-4">
       <h2 className="px-1 pt-1 text-2xl font-extrabold">{t("home.title")}</h2>
+      <button
+        type="button"
+        onClick={() => {
+          useApp.getState().set({ pickFor: "to", searchOpen: true });
+        }}
+        className="mt-3 flex h-12 w-full items-center gap-2 rounded-2xl bg-brand px-4 text-left font-bold text-brand-ink"
+      >
+        <IconRoute size={18} /> {t("plan.whereTo")}
+      </button>
 
       {nearAt && (
         <>

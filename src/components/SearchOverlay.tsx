@@ -38,12 +38,17 @@ export async function loadPlaces(): Promise<Place[]> {
   }
 }
 
-export default function SearchOverlay({ onClose }: { onClose: () => void }) {
+export interface Picked {
+  name: string;
+  lat: number;
+  lon: number;
+}
+
+export default function SearchOverlay({ onClose, onPick }: { onClose: () => void; onPick?: (p: Picked | "me") => void }) {
   const t = useT();
   const router = useRouter();
   const ix = useApp((s) => s.net);
   const places = useApp((s) => s.places);
-  const set = useApp((s) => s.set);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
@@ -88,10 +93,12 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
     return { routes, parks, stops, places: pl };
   }, [q, ix, places]);
 
-  const go = (href: string) => {
+  const go = (href: string, picked?: Picked) => {
     onClose();
-    router.push(href);
+    if (onPick && picked) onPick(picked);
+    else router.push(href);
   };
+  const toPlan = (p: Picked) => `/plan?to=${p.lat.toFixed(5)},${p.lon.toFixed(5)}&toName=${encodeURIComponent(p.name)}`;
   const empty = results && !results.routes.length && !results.parks.length && !results.stops.length && !results.places.length;
 
   return (
@@ -112,7 +119,12 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
       </div>
       <div className="flex-1 overflow-y-auto px-2 pb-6">
         {empty && <p className="p-4 text-sm text-muted">{t("search.none")}</p>}
-        {results && results.routes.length > 0 && (
+        {onPick && (
+          <Group title="GPS">
+            <Item onClick={() => { onClose(); onPick("me"); }} icon={<IconPlace className="text-brand" />} title={t("plan.myLocation")} sub={t("map.locate")} />
+          </Group>
+        )}
+        {!onPick && results && results.routes.length > 0 && (
           <Group title={t("search.routes")}>
             {results.routes.map(({ r }) => (
               <Item key={r.ref} onClick={() => go(`/route/${r.ref}`)} icon={<RouteChip route={r} size="sm" />} title={r.name} sub={r.operator} />
@@ -122,7 +134,7 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
         {results && results.parks.length > 0 && (
           <Group title={t("search.parks")}>
             {results.parks.map(({ p }) => (
-              <Item key={p.id} onClick={() => go(`/park/${p.id}`)} icon={<IconPark className="text-brand" />} title={p.name} sub={t("park.title")} />
+              <Item key={p.id} onClick={() => go(`/park/${p.id}`, { name: p.name, lat: p.lat, lon: p.lon })} icon={<IconPark className="text-brand" />} title={p.name} sub={t("park.title")} />
             ))}
           </Group>
         )}
@@ -131,7 +143,7 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
             {results.stops.map(({ s }) => (
               <Item
                 key={s.id}
-                onClick={() => go(`/stop/${s.id}`)}
+                onClick={() => go(`/stop/${s.id}`, { name: s.approx ? t("stop.nearPlace", { place: s.name }) : s.name, lat: s.lat, lon: s.lon })}
                 icon={<IconStop className="text-muted" />}
                 title={s.approx ? t("stop.nearPlace", { place: s.name }) : s.name}
                 sub={t("stop.title")}
@@ -144,10 +156,7 @@ export default function SearchOverlay({ onClose }: { onClose: () => void }) {
             {results.places.map(({ p }) => (
               <Item
                 key={`${p.n}${p.lat}`}
-                onClick={() => {
-                  set({ focus: { kind: "near", at: [p.lon, p.lat] } });
-                  go(`/?near=${p.lat.toFixed(5)},${p.lon.toFixed(5)}&name=${encodeURIComponent(p.n)}`);
-                }}
+                onClick={() => go(toPlan({ name: p.n, lat: p.lat, lon: p.lon }), { name: p.n, lat: p.lat, lon: p.lon })}
                 icon={<IconPlace className="text-muted" />}
                 title={p.n}
                 sub={p.t.replaceAll("_", " ")}

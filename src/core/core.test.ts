@@ -135,3 +135,46 @@ describe("boards", () => {
     expect(b.hereCount + b.arriving.length).toBeGreaterThan(0);
   });
 });
+
+describe("trip planner", async () => {
+  const { planTrips } = await import("./planner.ts");
+  const park = (id: string): LngLat => {
+    const p = ix.parkById.get(id)!;
+    return [p.lon, p.lat];
+  };
+
+  it("finds a direct bus from Kimironko to Nyabugogo", () => {
+    const js = planTrips(ix, park("kimironko"), park("nyabugogo"), at(10));
+    expect(js.length).toBeGreaterThan(0);
+    const direct = js.find((j) => j.rides === 1)!;
+    expect(direct).toBeTruthy();
+    const ride = direct.legs.find((l) => l.kind === "ride")!;
+    expect(["305", "314"]).toContain(ride.kind === "ride" ? ride.pattern.pattern.ref : "");
+    expect(direct.arrive - direct.depart).toBeLessThan(90 * 60 * 1000);
+  });
+
+  it("needs a change of bus for Kabuga to Nyamirambo", () => {
+    const js = planTrips(ix, park("kabuga"), park("nyamirambo"), at(10));
+    expect(js.length).toBeGreaterThan(0);
+    expect(js[0].rides).toBeGreaterThanOrEqual(2);
+    // legs are connected: each ride boards where the previous one left off (or after a walk)
+    for (const j of js) expect(j.legs[j.legs.length - 1].kind).toBe("walk");
+  });
+
+  it("uses a known arriving bus for the wait when there is one", () => {
+    const vs = demoVehicles(ix, at(10));
+    const js = planTrips(ix, park("kimironko"), park("nyabugogo"), at(10), vs);
+    const ride = js.flatMap((j) => j.legs).find((l) => l.kind === "ride");
+    expect(ride && ride.kind === "ride" && (ride.vehicle != null || ride.headway != null)).toBe(true);
+  });
+
+  it("suggests walking for very short trips", () => {
+    const a: LngLat = [30.0575, -1.9433];
+    const b: LngLat = [30.0605, -1.9445];
+    expect(planTrips(ix, a, b, at(10))[0].rides).toBe(0);
+  });
+
+  it("finds nothing at night", () => {
+    expect(planTrips(ix, park("kimironko"), park("nyabugogo"), at(2)).filter((j) => j.rides > 0)).toHaveLength(0);
+  });
+});

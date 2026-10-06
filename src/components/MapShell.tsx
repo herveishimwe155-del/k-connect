@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCallback, useState, type ReactNode } from "react";
 import { useFleet } from "@/lib/fleet.ts";
@@ -7,7 +8,7 @@ import { locateUser, useApp, useT } from "@/lib/store.ts";
 import { IconLayers, IconLocate, IconSearch } from "./icons.tsx";
 import LayersPanel from "./LayersPanel.tsx";
 import RideBanner from "./RideBanner.tsx";
-import SearchOverlay from "./SearchOverlay.tsx";
+import SearchOverlay, { type Picked } from "./SearchOverlay.tsx";
 import Sheet, { useIsWide } from "./Sheet.tsx";
 
 const BusMap = dynamic(() => import("./map/BusMap.tsx"), { ssr: false });
@@ -60,6 +61,21 @@ export default function MapShell({ children }: { children: ReactNode }) {
   const wide = useIsWide();
   const set = useApp((s) => s.set);
   const searchOpen = useApp((s) => s.searchOpen);
+  const pickFor = useApp((s) => s.pickFor);
+  const router = useRouter();
+  const onPick = (p: Picked | "me") => {
+    const q = new URLSearchParams(window.location.pathname === "/plan" ? window.location.search : "");
+    const key = pickFor ?? "to";
+    if (p === "me") {
+      q.set(key, "me");
+      q.delete(`${key}Name`);
+    } else {
+      q.set(key, `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`);
+      q.set(`${key}Name`, p.name);
+    }
+    set({ pickFor: null });
+    router.replace(`/plan?${q.toString()}`);
+  };
   const layersOpen = useApp((s) => s.layersOpen);
   const online = useApp((s) => s.online);
   const locale = useApp((s) => s.locale) ?? "en";
@@ -122,7 +138,7 @@ export default function MapShell({ children }: { children: ReactNode }) {
 
       <Sheet onInsets={onInsets}>{children}</Sheet>
 
-      {searchOpen && <SearchOverlay onClose={() => set({ searchOpen: false })} />}
+      {searchOpen && <SearchOverlay onClose={() => set({ searchOpen: false, pickFor: null })} onPick={pickFor ? onPick : undefined} />}
       {layersOpen && <LayersPanel onClose={() => set({ layersOpen: false })} />}
     </main>
   );

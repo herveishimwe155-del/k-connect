@@ -236,6 +236,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
     add("parks");
     add("buses");
     add("user");
+    add("plan-points");
 
     map.addLayer(
       {
@@ -256,6 +257,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
         id: "highlight-casing",
         type: "line",
         source: "highlight",
+        filter: ["!=", ["get", "walk"], true],
         layout: { "line-join": "round", "line-cap": "round" },
         paint: { "line-color": dark ? "#0b1118" : "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 10] },
       },
@@ -266,11 +268,20 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
         id: "highlight-line",
         type: "line",
         source: "highlight",
+        filter: ["!=", ["get", "walk"], true],
         layout: { "line-join": "round", "line-cap": "round" },
         paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.5, 15, 6] },
       },
       firstSymbol,
     );
+    map.addLayer({
+      id: "highlight-walk",
+      type: "line",
+      source: "highlight",
+      filter: ["==", ["get", "walk"], true],
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": dark ? "#a3afbe" : "#455264", "line-width": 4, "line-dasharray": [0.2, 1.8] },
+    });
     map.addLayer({
       id: "trail",
       type: "line",
@@ -353,6 +364,17 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
       paint: {
         "circle-radius": 7,
         "circle-color": "#1a73e8",
+        "circle-stroke-color": "#ffffff",
+        "circle-stroke-width": 3,
+      },
+    });
+    map.addLayer({
+      id: "plan-points",
+      type: "circle",
+      source: "plan-points",
+      paint: {
+        "circle-radius": 8,
+        "circle-color": ["match", ["get", "end"], "from", "#12823b", "#c62828"],
         "circle-stroke-color": "#ffffff",
         "circle-stroke-width": 3,
       },
@@ -452,10 +474,53 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
     }
   }
 
+  function syncPlan(focus: Extract<Focus, { kind: "plan" }>) {
+    src("highlight")?.setData({
+      type: "FeatureCollection",
+      features: focus.segments.map((sg) => ({
+        type: "Feature" as const,
+        properties: { color: sg.color, walk: sg.walk },
+        geometry: { type: "LineString" as const, coordinates: sg.coords },
+      })),
+    });
+    src("focus-stops")?.setData(EMPTY);
+    src("plan-points")?.setData({
+      type: "FeatureCollection",
+      features: (["from", "to"] as const).flatMap((end) => {
+        const p = focus[end];
+        return p ? [{ type: "Feature" as const, properties: { end }, geometry: { type: "Point" as const, coordinates: p } }] : [];
+      }),
+    });
+    map.setPaintProperty("routes-line", "line-opacity", focus.segments.length ? 0.16 : 0.6);
+    dimStops(focus.segments.length > 0);
+  }
+
+  /** Fade unrelated stops while a route or journey is highlighted. */
+  function dimStops(dim: boolean) {
+    map.setPaintProperty("stops-circle", "circle-opacity", dim ? 0.3 : 1);
+    map.setPaintProperty("stops-circle", "circle-stroke-opacity", dim ? 0.3 : 1);
+    map.setPaintProperty("stops-label", "text-opacity", dim ? 0.4 : 1);
+  }
+
   function syncFocus(moveCamera: boolean) {
     const st = useApp.getState();
     const ix = st.net;
     if (!ix || !styleReady) return;
+    if (st.focus.kind === "plan") {
+      if (st.focus.key !== highlightKey || moveCamera) {
+        const first = highlightKey !== st.focus.key;
+        highlightKey = st.focus.key;
+        syncPlan(st.focus);
+        const pts = [...st.focus.segments.flatMap((sg) => sg.coords), ...(st.focus.from ? [st.focus.from] : []), ...(st.focus.to ? [st.focus.to] : [])];
+        if (pts.length && first) {
+          const b = new ml.LngLatBounds(pts[0], pts[0]);
+          for (const p of pts) b.extend(p);
+          map.fitBounds(b, { padding: { top: 110, bottom: insets.bottom + 30, left: insets.left + 30, right: 30 }, duration: 900, maxZoom: 15.5 });
+        }
+      }
+      return;
+    }
+    src("plan-points")?.setData(EMPTY);
     const fleet = computeFleet(ix, st.live, st.demoMode, Date.now()).all;
     const pids = focusPatterns(ix, st.focus, fleet);
     const key = pids.join(",");
@@ -475,6 +540,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
       for (const f of fs.features) (f.properties as Record<string, unknown>).color = color;
       src("focus-stops")?.setData(fs);
       map.setPaintProperty("routes-line", "line-opacity", pids.length ? 0.16 : 0.6);
+      dimStops(pids.length > 0);
     }
     if (moveCamera) {
       if (st.focus.kind === "none" && !framedNetwork) {

@@ -19,7 +19,8 @@ export type Focus =
   | { kind: "park"; id: string }
   | { kind: "route"; ref: string; patternId?: string }
   | { kind: "bus"; id: string; patternId?: string }
-  | { kind: "near"; at: LngLat };
+  | { kind: "near"; at: LngLat }
+  | { kind: "plan"; key: string; segments: { coords: LngLat[]; color: string; walk: boolean }[]; from?: LngLat; to?: LngLat };
 
 interface Settings {
   /** an active "I'm on this bus" share (kept across reloads) */
@@ -47,6 +48,8 @@ interface AppState extends Settings {
   focus: Focus;
   follow: string | null;
   searchOpen: boolean;
+  /** search is picking a trip-planner field instead of navigating */
+  pickFor: "from" | "to" | null;
   layersOpen: boolean;
   online: boolean;
   set: (p: Partial<AppState>) => void;
@@ -96,6 +99,7 @@ export const useApp = create<AppState>()(
       focus: { kind: "none" },
       follow: null,
       searchOpen: false,
+      pickFor: null,
       layersOpen: false,
       online: true,
       set: (p) => set(p),
