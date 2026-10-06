@@ -43,7 +43,15 @@ for (const p of paths.length ? paths : ["/"]) {
   // optional actions: "#click=text" clicks the first button/link containing text
   for (const a of (actions ?? "").split("&").filter(Boolean)) {
     const [k, v] = a.split("=");
-    if (k === "wait") {
+    if (k === "scroll") {
+      // scroll the bottom sheet (the last scrollable panel) by v pixels, or to the end
+      await page.evaluate((px) => {
+        const els = [...document.querySelectorAll("div")].filter((d) => getComputedStyle(d).overflowY === "auto" && d.scrollHeight > d.clientHeight);
+        const el = els[els.length - 1];
+        if (el) el.scrollTop = px === "end" ? el.scrollHeight : Number(px);
+      }, v);
+      await new Promise((r) => setTimeout(r, 800));
+    } else if (k === "wait") {
       await new Promise((r) => setTimeout(r, Number(v) * 1000));
     } else if (k === "click") {
       await page.evaluate((txt) => {

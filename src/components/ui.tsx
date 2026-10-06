@@ -90,7 +90,7 @@ export function Muted({ children, className = "" }: { children: ReactNode; class
 }
 
 export function Pill({ children, onClick, active, href }: { children: ReactNode; onClick?: () => void; active?: boolean; href?: string }) {
-  const cls = `inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
+  const cls = `inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-sm font-semibold transition-colors ${
     active ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-text hover:bg-surface-2"
   }`;
   return href ? (
