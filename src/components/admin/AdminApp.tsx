@@ -132,7 +132,14 @@ export default function AdminApp() {
   }
 
   const whatsapp = (c: { name: string; code: string; phone: string | null }) => {
-    const text = `Muraho ${c.name}! Your K-connect conductor code is ${c.code}. Open ${SITE}/conductor on your phone, enter the code once, then tap "Start trip" when you leave the bus park.`;
+    const text = [
+      `Muraho ${c.name}! Kode yawe ya K-connect ni: ${c.code}`,
+      `Fungura Location (GPS) na interineti, hanyuma ufungure ${SITE}/conductor, wandike kode rimwe gusa. Muri gare, mbere yo guhaguruka, kanda "Tangira urugendo".`,
+      "",
+      `Hello ${c.name}! Your K-connect conductor code is: ${c.code}`,
+      `Turn on Location (GPS) and mobile data, open ${SITE}/conductor and enter the code once. At the bus park, before leaving, tap "Start trip".`,
+    ].join("
+");
     const phone = (c.phone ?? "").replace(/[^\d]/g, "").replace(/^0/, "250");
     return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   };
