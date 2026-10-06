@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     // generated / vendored files
     "public/maplibre/**",
     "data/**",
+    "supabase/functions/**",
   ]),
 ]);
 

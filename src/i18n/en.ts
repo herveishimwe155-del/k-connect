@@ -175,6 +175,20 @@ const en = {
   "plan.estimate": "Times are estimates. Real buses are used when we can see them.",
   "plan.destination": "your destination",
   "plan.choose": "Choose where you're going above.",
+  "alert.title": "Alert me when the bus is near",
+  "alert.route": "Bus",
+  "alert.when": "Notify me when it's",
+  "alert.minutes": "{n} min away",
+  "alert.turnOn": "Turn on alert",
+  "alert.on": "Alert on: {ref} → {to}, {n} min before",
+  "alert.cancel": "Cancel",
+  "alert.denied": "Notifications are blocked. Allow them for this site in your browser settings.",
+  "alert.unsupported": "This browser can't show alerts.",
+  "alert.ios": "On iPhone: tap Share → Add to Home Screen, open K-connect from there, then turn on alerts.",
+  "alert.liveOnly": "Alerts come from real (LIVE) buses only and stay on for 2 hours.",
+  "alert.failed": "Couldn't turn on the alert. Please try again.",
+  "alert.working": "Turning on…",
+  "alert.notReady": "Alerts are starting up. Try again in a minute.",
 } as const;
 
 export default en;

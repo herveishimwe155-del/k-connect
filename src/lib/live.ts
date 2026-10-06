@@ -24,6 +24,7 @@ export interface Announcement {
   sw: string | null;
 }
 interface ConfigResponse {
+  vapid: string | null;
   demoMode: DemoMode;
   alerts: Announcement[];
   routes: Record<string, { fare: number | null; altCode: string | null }>;
@@ -102,6 +103,7 @@ export function startLive(): () => void {
       if (st.net) applyOverrides(st.net, cfg.routes ?? {});
       st.set({
         announcements: cfg.alerts ?? [],
+        vapidKey: cfg.vapid ?? null,
         configAt: Date.now(),
         ...(st.demoModeChosen ? {} : { demoMode: cfg.demoMode ?? "map" }),
       });

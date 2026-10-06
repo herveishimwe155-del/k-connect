@@ -177,6 +177,20 @@ const fr: Messages = {
   "plan.estimate": "Les horaires sont estimés. Les vrais bus sont utilisés quand nous les voyons.",
   "plan.destination": "votre destination",
   "plan.choose": "Choisissez votre destination ci-dessus.",
+  "alert.title": "M'alerter quand le bus approche",
+  "alert.route": "Bus",
+  "alert.when": "Prévenez-moi quand il est à",
+  "alert.minutes": "{n} min",
+  "alert.turnOn": "Activer l'alerte",
+  "alert.on": "Alerte activée : {ref} → {to}, {n} min avant",
+  "alert.cancel": "Annuler",
+  "alert.denied": "Les notifications sont bloquées. Autorisez-les pour ce site dans les réglages du navigateur.",
+  "alert.unsupported": "Ce navigateur ne peut pas afficher d'alertes.",
+  "alert.ios": "Sur iPhone : touchez Partager → Sur l'écran d'accueil, ouvrez K-connect depuis là, puis activez les alertes.",
+  "alert.liveOnly": "Les alertes viennent uniquement de vrais bus (DIRECT) et restent actives 2 heures.",
+  "alert.failed": "Impossible d'activer l'alerte. Réessayez.",
+  "alert.working": "Activation…",
+  "alert.notReady": "Les alertes démarrent. Réessayez dans une minute.",
 };
 
 export default fr;

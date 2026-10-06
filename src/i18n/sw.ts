@@ -177,6 +177,20 @@ const sw: Messages = {
   "plan.estimate": "Nyakati ni makadirio. Mabasi halisi yanatumika tunapoyaona.",
   "plan.destination": "unakoenda",
   "plan.choose": "Chagua unakoenda hapo juu.",
+  "alert.title": "Nijulishe basi likikaribia",
+  "alert.route": "Basi",
+  "alert.when": "Nijulishe likiwa",
+  "alert.minutes": "dakika {n}",
+  "alert.turnOn": "Washa tahadhari",
+  "alert.on": "Tahadhari imewashwa: {ref} → {to}, dakika {n} kabla",
+  "alert.cancel": "Ghairi",
+  "alert.denied": "Arifa zimezuiwa. Ziruhusu kwa tovuti hii kwenye mipangilio ya kivinjari.",
+  "alert.unsupported": "Kivinjari hiki hakiwezi kuonyesha arifa.",
+  "alert.ios": "Kwenye iPhone: gusa Share → Add to Home Screen, fungua K-connect kutoka hapo, kisha washa tahadhari.",
+  "alert.liveOnly": "Tahadhari zinatoka kwa mabasi halisi (MUBASHARA) tu na hudumu saa 2.",
+  "alert.failed": "Imeshindwa kuwasha tahadhari. Jaribu tena.",
+  "alert.working": "Inawasha…",
+  "alert.notReady": "Tahadhari zinaanza. Jaribu tena baada ya dakika moja.",
 };
 
 export default sw;

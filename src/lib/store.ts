@@ -7,6 +7,10 @@ import type { Place } from "@/core/types.ts";
 import type { Vehicle } from "@/core/vehicles.ts";
 import type { Announcement } from "./live.ts";
 import type { Ride, RideNotice } from "./ride.ts";
+import type { ActiveAlert } from "./alerts.ts";
+import type { MessageKey } from "@/i18n/index.ts";
+
+export type MessageKeyT = MessageKey;
 import { detectLocale, translator, type Locale, type TFn } from "@/i18n/index.ts";
 
 export type DemoMode = "off" | "map" | "showcase";
@@ -23,6 +27,8 @@ export type Focus =
   | { kind: "plan"; key: string; segments: { coords: LngLat[]; color: string; walk: boolean }[]; from?: LngLat; to?: LngLat };
 
 interface Settings {
+  /** arrival alerts set on this phone */
+  alerts: ActiveAlert[];
   /** an active "I'm on this bus" share (kept across reloads) */
   ride: Ride | null;
   locale: Locale | null; // null until detected
@@ -42,6 +48,8 @@ interface AppState extends Settings {
   announcements: Announcement[];
   configAt: number;
   rideNotice: RideNotice;
+  /** public key for push subscriptions (from kc_config) */
+  vapidKey: string | null;
   userPos: LngLat | null;
   locating: boolean;
   locationDenied: boolean;
@@ -79,6 +87,8 @@ const safeStorage = createJSONStorage(() => ({
 export const useApp = create<AppState>()(
   persist(
     (set) => ({
+      alerts: [],
+      vapidKey: null,
       ride: null,
       rideNotice: null,
       locale: null,
@@ -107,7 +117,7 @@ export const useApp = create<AppState>()(
     {
       name: "k-connect-settings",
       storage: safeStorage,
-      partialize: (s) => ({ ride: s.ride, locale: s.locale, demoMode: s.demoMode, demoModeChosen: s.demoModeChosen, theme: s.theme }),
+      partialize: (s) => ({ alerts: s.alerts.filter((a) => a.expiresAt > Date.now()), ride: s.ride, locale: s.locale, demoMode: s.demoMode, demoModeChosen: s.demoModeChosen, theme: s.theme }),
     },
   ),
 );

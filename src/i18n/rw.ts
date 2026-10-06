@@ -177,6 +177,20 @@ const rw: Messages = {
   "plan.estimate": "Ibihe ni ibigereranyo. Iyo tubona bisi nyazo, turazikoresha.",
   "plan.destination": "aho ujya",
   "plan.choose": "Hitamo aho ujya hejuru.",
+  "alert.title": "Mbimenyeshe bisi igeze hafi",
+  "alert.route": "Bisi",
+  "alert.when": "Mbimenyeshe isigaje",
+  "alert.minutes": "iminota {n}",
+  "alert.turnOn": "Fungura ubutumwa",
+  "alert.on": "Ubutumwa bufunguye: {ref} → {to}, iminota {n} mbere",
+  "alert.cancel": "Hagarika",
+  "alert.denied": "Ubutumwa (notifications) burafunze. Bwemerere uru rubuga mu igenamiterere rya mushakisha.",
+  "alert.unsupported": "Iyi mushakisha ntishobora kwerekana ubutumwa.",
+  "alert.ios": "Kuri iPhone: kanda Share → Add to Home Screen, ufungure K-connect uhereye aho, hanyuma ufungure ubutumwa.",
+  "alert.liveOnly": "Ubutumwa buturuka kuri bisi nyazo (LIVE) gusa kandi bumara amasaha 2.",
+  "alert.failed": "Ntibyakunze gufungura ubutumwa. Ongera ugerageze.",
+  "alert.working": "Birimo gufungurwa…",
+  "alert.notReady": "Ubutumwa buracyategurwa. Ongera ugerageze mu munota umwe.",
 };
 
 export default rw;

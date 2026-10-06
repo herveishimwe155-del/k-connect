@@ -6,6 +6,7 @@ import { useFleet } from "@/lib/fleet.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { IconPark, IconStop, IconUmbrella } from "../icons.tsx";
 import { Card, Muted, RouteChip, SectionTitle } from "../ui.tsx";
+import AlertBox from "./AlertBox.tsx";
 import { BoardRowItem } from "./BoardRows.tsx";
 import { Loading, NotFound, SheetHeader, useFocus } from "./common.tsx";
 
@@ -69,6 +70,8 @@ export default function StopSheet({ id }: { id: string }) {
       ) : (
         <Muted className="px-1">{t("stop.nothing")}</Muted>
       )}
+
+      {rows.length > 0 && <AlertBox rows={rows} />}
 
       {siblings.length > 0 && (
         <Link href={`/stop/${ix.net.stops[siblings[0]].id}`} className="mt-3 block px-1 text-sm font-semibold text-brand underline">
