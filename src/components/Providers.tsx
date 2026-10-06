@@ -1,0 +1,38 @@
+"use client";
+import { useEffect, type ReactNode } from "react";
+import { ensureNetwork } from "@/lib/network-client.ts";
+import { detectLocale, useApp } from "@/lib/store.ts";
+
+export default function Providers({ children }: { children: ReactNode }) {
+  const locale = useApp((s) => s.locale);
+  const theme = useApp((s) => s.theme);
+  const set = useApp((s) => s.set);
+
+  useEffect(() => {
+    if (!useApp.getState().locale) set({ locale: detectLocale() });
+    ensureNetwork();
+    const on = () => set({ online: navigator.onLine });
+    on();
+    window.addEventListener("online", on);
+    window.addEventListener("offline", on);
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+      navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
+    }
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", on);
+    };
+  }, [set]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale ?? "en";
+  }, [locale]);
+
+  useEffect(() => {
+    const el = document.documentElement;
+    if (theme === "auto") el.removeAttribute("data-theme");
+    else el.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  return children;
+}

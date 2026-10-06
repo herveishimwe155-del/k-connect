@@ -1,0 +1,37 @@
+{
+  "name": "k-connect",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "data:fetch": "node scripts/fetch-osm.ts",
+    "data:build": "node scripts/build-network.ts",
+    "test": "vitest run",
+    "predev": "node scripts/copy-maplibre.ts",
+    "prebuild": "node scripts/copy-maplibre.ts"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.12.0",
+    "next": "16.3.8",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^24.19.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.8",
+    "puppeteer-core": "^25.12.0",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^5.0.3"
+  },
+  "type": "module"
+}

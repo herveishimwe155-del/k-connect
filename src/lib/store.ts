@@ -1,0 +1,128 @@
+"use client";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import type { LngLat } from "@/core/geo.ts";
+import type { NetIndex } from "@/core/network.ts";
+import type { Place } from "@/core/types.ts";
+import type { Vehicle } from "@/core/vehicles.ts";
+import { detectLocale, translator, type Locale, type TFn } from "@/i18n/index.ts";
+
+export type DemoMode = "off" | "map" | "showcase";
+export type Theme = "auto" | "light" | "dark";
+
+/** What the bottom sheet is about, so the map can highlight and frame it. */
+export type Focus =
+  | { kind: "none" }
+  | { kind: "stop"; stop: number }
+  | { kind: "park"; id: string }
+  | { kind: "route"; ref: string; patternId?: string }
+  | { kind: "bus"; id: string; patternId?: string }
+  | { kind: "near"; at: LngLat };
+
+interface Settings {
+  locale: Locale | null; // null until detected
+  demoMode: DemoMode;
+  theme: Theme;
+}
+
+interface AppState extends Settings {
+  net: NetIndex | null;
+  netError: boolean;
+  places: Place[] | null;
+  live: Vehicle[];
+  liveFetchedAt: number;
+  userPos: LngLat | null;
+  locating: boolean;
+  locationDenied: boolean;
+  focus: Focus;
+  follow: string | null;
+  searchOpen: boolean;
+  layersOpen: boolean;
+  online: boolean;
+  set: (p: Partial<AppState>) => void;
+}
+
+// localStorage can throw (private mode, blocked storage); never let that break the app
+const safeStorage = createJSONStorage(() => ({
+  getItem: (k: string) => {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (k: string, v: string) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {}
+  },
+  removeItem: (k: string) => {
+    try {
+      localStorage.removeItem(k);
+    } catch {}
+  },
+}));
+
+export const useApp = create<AppState>()(
+  persist(
+    (set) => ({
+      locale: null,
+      demoMode: "map",
+      theme: "auto",
+      net: null,
+      netError: false,
+      places: null,
+      live: [],
+      liveFetchedAt: 0,
+      userPos: null,
+      locating: false,
+      locationDenied: false,
+      focus: { kind: "none" },
+      follow: null,
+      searchOpen: false,
+      layersOpen: false,
+      online: true,
+      set: (p) => set(p),
+    }),
+    {
+      name: "k-connect-settings",
+      storage: safeStorage,
+      partialize: (s) => ({ locale: s.locale, demoMode: s.demoMode, theme: s.theme }),
+    },
+  ),
+);
+
+export function useLocale(): Locale {
+  return useApp((s) => s.locale) ?? "en";
+}
+
+export function useT(): TFn {
+  const locale = useLocale();
+  return translator(locale);
+}
+
+/** Ask the browser for the user's position (once), storing it in the app state. */
+export function locateUser(): Promise<LngLat | null> {
+  const { set } = useApp.getState();
+  if (typeof navigator === "undefined" || !navigator.geolocation) {
+    set({ locationDenied: true });
+    return Promise.resolve(null);
+  }
+  set({ locating: true });
+  return new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        const pos: LngLat = [p.coords.longitude, p.coords.latitude];
+        set({ userPos: pos, locating: false, locationDenied: false });
+        resolve(pos);
+      },
+      () => {
+        set({ locating: false, locationDenied: true });
+        resolve(null);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
+    );
+  });
+}
+
+export { detectLocale };

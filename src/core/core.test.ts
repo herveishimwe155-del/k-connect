@@ -1,0 +1,137 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { stopBoard, parkBoard } from "./board.ts";
+import { demoDepartures, demoVehicles } from "./demo-sim.ts";
+import { etaSeconds, extrapolate } from "./eta.ts";
+import { cumulative, decodePolyline, encodePolyline, haversine, pointAt, project, type LngLat } from "./geo.ts";
+import { indexNetwork } from "./network.ts";
+import { kigaliToMs, kigaliDay } from "./service.ts";
+import type { Network } from "./types.ts";
+import type { Vehicle } from "./vehicles.ts";
+
+const net: Network = JSON.parse(readFileSync(join(__dirname, "..", "..", "public", "data", "network.json"), "utf8"));
+const ix = indexNetwork(net);
+// 08:00 Kigali time on a fixed day
+const DAY = kigaliDay(Date.UTC(2026, 9, 6, 12));
+const at = (h: number, m = 0) => kigaliToMs(DAY, h * 3600 + m * 60);
+
+describe("geo", () => {
+  it("round-trips encoded polylines", () => {
+    const line: LngLat[] = [
+      [30.0575, -1.9433],
+      [30.06, -1.95],
+      [30.1189, -1.9588],
+    ];
+    const back = decodePolyline(encodePolyline(line));
+    back.forEach((p, i) => expect(haversine(p, line[i])).toBeLessThan(2));
+  });
+
+  it("snaps a point to the right distance along a line", () => {
+    const line: LngLat[] = [
+      [30.0, -1.95],
+      [30.01, -1.95],
+    ];
+    const cum = cumulative(line);
+    const pr = project([30.005, -1.9501], line, cum);
+    expect(pr.along).toBeGreaterThan(cum[1] / 2 - 5);
+    expect(pr.along).toBeLessThan(cum[1] / 2 + 5);
+    expect(pr.offset).toBeGreaterThan(5);
+    expect(pr.offset).toBeLessThan(20);
+    expect(pointAt(line, cum, cum[1] / 2).pos[0]).toBeCloseTo(30.005, 4);
+  });
+});
+
+describe("network", () => {
+  it("has the Kigali routes with ordered stops", () => {
+    expect(net.routes.length).toBeGreaterThanOrEqual(40);
+    for (const p of net.patterns) for (let k = 1; k < p.dists.length; k++) expect(p.dists[k]).toBeGreaterThanOrEqual(p.dists[k - 1]);
+    expect(ix.routes.get("302")?.fare).toBe(253);
+    expect(ix.parkById.get("nyabugogo")).toBeTruthy();
+    expect(ix.parkById.get("kimironko")).toBeTruthy();
+  });
+});
+
+describe("demo buses", () => {
+  it("are deterministic for a given time", () => {
+    const a = demoVehicles(ix, at(8));
+    const b = demoVehicles(ix, at(8));
+    expect(a.length).toBeGreaterThan(50);
+    expect(a.map((v) => v.id + v.along.toFixed(1))).toEqual(b.map((v) => v.id + v.along.toFixed(1)));
+  });
+
+  it("do not run at night and move forward over time", () => {
+    expect(demoVehicles(ix, at(2))).toHaveLength(0);
+    const t0 = demoVehicles(ix, at(10));
+    const t1 = new Map(demoVehicles(ix, at(10, 1)).map((v) => [v.id, v]));
+    const moving = t0.filter((v) => v.status === "moving" && t1.get(v.id));
+    expect(moving.length).toBeGreaterThan(10);
+    for (const v of moving) expect(t1.get(v.id)!.along).toBeGreaterThanOrEqual(v.along);
+  });
+
+  it("can be suppressed per pattern", () => {
+    const pid = net.patterns[0].id;
+    expect(demoVehicles(ix, at(9), new Set([pid])).some((v) => v.patternId === pid)).toBe(false);
+  });
+
+  it("lists upcoming departures", () => {
+    const deps = demoDepartures(ix.patternList[0], at(7));
+    expect(deps).toHaveLength(3);
+    expect(deps[0]).toBeGreaterThanOrEqual(at(7));
+  });
+});
+
+describe("arrival times", () => {
+  const g = ix.patterns.get(net.patterns.find((p) => p.ref === "302")!.id)!;
+  const live = (along: number, updatedAt: number, speed = 6): Vehicle => {
+    const pt = pointAt(g.line, g.cum, along);
+    return { id: "t", kind: "live", patternId: g.pattern.id, ref: "302", along, pos: pt.pos, heading: pt.heading, speed, updatedAt, status: "moving" };
+  };
+
+  it("counts down for a live bus and ignores passed stops", () => {
+    const k = Math.floor(g.pattern.stops.length / 2);
+    const v = live(g.pattern.dists[k] - 2000, at(10));
+    const e = etaSeconds(v, g, k, at(10))!;
+    expect(e).toBeGreaterThan(2000 / 14);
+    expect(e).toBeLessThan(2000 / 2 + 10 * 20);
+    expect(etaSeconds(v, g, k - 1 >= 0 ? 0 : 0, at(10))).toBeNull(); // first stop is behind the bus
+    const later = etaSeconds(v, g, k, at(10) + 20000)!;
+    expect(later).toBeLessThan(e);
+  });
+
+  it("drops stale live buses", () => {
+    const v = live(100, at(10));
+    expect(etaSeconds(v, g, g.pattern.stops.length - 1, at(10) + 3 * 60 * 1000)).toBeNull();
+  });
+
+  it("never extrapolates past the next stop", () => {
+    const v = live(g.pattern.dists[1] - 50, at(10), 10);
+    expect(extrapolate(v, g, at(10) + 40000).along).toBeLessThanOrEqual(g.pattern.dists[1]);
+  });
+});
+
+describe("boards", () => {
+  it("stop board shows frequency rows for every boardable route", () => {
+    const kim = net.stops.findIndex((s) => s.name.startsWith("Kimironko"));
+    const rows = stopBoard(ix, kim, [], at(8));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) {
+      expect(r.arrivals).toHaveLength(0);
+      expect(r.headway).toBeGreaterThan(0);
+    }
+  });
+
+  it("stop board orders live arrivals first", () => {
+    const vs = demoVehicles(ix, at(8));
+    const stop = ix.patternList[0].pattern.stops[3];
+    const rows = stopBoard(ix, stop, vs, at(8));
+    const withTimes = rows.filter((r) => r.arrivals.length);
+    if (withTimes.length > 1) expect(withTimes[0].arrivals[0].seconds).toBeLessThanOrEqual(withTimes[1].arrivals[0].seconds);
+  });
+
+  it("park board counts buses waiting at Nyabugogo in the morning (demo)", () => {
+    const b = parkBoard(ix, "nyabugogo", demoVehicles(ix, at(8)), at(8))!;
+    expect(b.departures.length).toBeGreaterThan(3);
+    expect(b.hereCount + b.arriving.length).toBeGreaterThan(0);
+  });
+});

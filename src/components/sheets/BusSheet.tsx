@@ -1,0 +1,142 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { etaSeconds, extrapolate, nextStopIndex } from "@/core/eta.ts";
+import { useFleet } from "@/lib/fleet.ts";
+import { fmtAge, fmtClock, fmtEta, fmtFare } from "@/lib/format.ts";
+import { useApp, useT } from "@/lib/store.ts";
+import { IconShare } from "../icons.tsx";
+import { Card, CrowdBadge, KindTag, Muted, RouteChip, SectionTitle } from "../ui.tsx";
+import { Loading, SheetHeader, useFocus } from "./common.tsx";
+
+export default function BusSheet({ id }: { id: string }) {
+  const t = useT();
+  const ix = useApp((s) => s.net);
+  const follow = useApp((s) => s.follow);
+  const set = useApp((s) => s.set);
+  const { fleet, now } = useFleet(1000);
+  const [showPassed, setShowPassed] = useState(false);
+  const v = fleet.all.find((x) => x.id === id);
+  useFocus({ kind: "bus", id, patternId: v?.patternId });
+
+  if (!ix) return <Loading />;
+  const g = v ? ix.patterns.get(v.patternId) : undefined;
+  if (!v || !g) {
+    return (
+      <div className="pb-4">
+        <SheetHeader title={t("common.notFound")} />
+        <Muted className="px-1">{t("bus.gone")}</Muted>
+      </div>
+    );
+  }
+
+  const p = g.pattern;
+  const along = extrapolate(v, g, now).along;
+  const nextK = nextStopIndex(g, along);
+  const waiting = v.status === "layover" && v.departs && v.departs > now;
+  const following = follow === v.id;
+
+  const share = async () => {
+    const url = window.location.href;
+    const text = `${p.ref} → ${p.to} · K-connect`;
+    try {
+      if (navigator.share) await navigator.share({ title: "K-connect", text, url });
+      else window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, "_blank");
+    } catch {}
+  };
+
+  return (
+    <div className="pb-4">
+      <SheetHeader
+        icon={<RouteChip route={g.route} size="lg" />}
+        title={t("bus.towards", { place: p.to })}
+        sub={
+          <>
+            <span>{t("bus.from", { place: p.from })}</span>
+            <KindTag v={v} />
+            <CrowdBadge c={v.crowding} />
+          </>
+        }
+      />
+
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => set({ follow: following ? null : v.id })}
+          aria-pressed={following}
+          className={`h-11 flex-1 rounded-2xl text-sm font-bold ${following ? "bg-brand text-brand-ink" : "border border-line bg-surface"}`}
+        >
+          {following ? t("common.following") : t("common.follow")}
+        </button>
+        <button type="button" onClick={share} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-sm font-bold">
+          <IconShare size={18} /> {t("common.share")}
+        </button>
+      </div>
+
+      <Card className="mt-3 px-3 py-2.5 text-sm">
+        {v.kind === "demo" ? (
+          <p className="text-muted">{t("bus.simulated")}</p>
+        ) : (
+          <p className="text-muted">
+            {t("common.updated", { t: fmtAge(t, now - v.updatedAt) })}
+            {v.source && (
+              <>
+                {" · "}
+                {t("bus.sharedBy", { who: v.source === "conductor" ? t("bus.byConductor") : t("bus.byPassengers", { n: v.riders ?? 1 }) })}
+              </>
+            )}
+          </p>
+        )}
+        {waiting && <p className="mt-1 font-semibold">{t("bus.leavesIn", { n: Math.max(0, Math.round((v.departs! - now) / 60000)) })}</p>}
+        <p className="mt-1 text-muted">
+          {t("common.fare")}: <span className="font-semibold text-text">{fmtFare(t, g.route.fare)}</span>
+        </p>
+      </Card>
+
+      <SectionTitle
+        right={
+          nextK > 0 && (
+            <button type="button" className="text-xs font-semibold text-brand" onClick={() => setShowPassed((x) => !x)}>
+              {showPassed ? "−" : "+"} {nextK}
+            </button>
+          )
+        }
+      >
+        {t("bus.nextStops")}
+      </SectionTitle>
+      <ol className="relative ml-2">
+        {p.stops.map((si, k) => {
+          if (k < nextK && !showPassed) return null;
+          const s = ix.net.stops[si];
+          const passed = k < nextK;
+          const eta = passed ? null : etaSeconds(v, g, k, now);
+          return (
+            <li key={`${si}-${k}`} className="relative flex min-h-11 items-center gap-3 pl-6">
+              <span className="absolute top-0 bottom-0 left-[7px] w-1 rounded" style={{ background: passed ? "var(--border)" : g.route.color }} />
+              <span
+                className="absolute left-0 h-[18px] w-[18px] rounded-full border-4 bg-surface"
+                style={{ borderColor: passed ? "var(--border)" : g.route.color }}
+              />
+              <Link href={`/stop/${s.id}`} className={`min-w-0 flex-1 truncate py-2 ${passed ? "text-faint" : "font-semibold"}`}>
+                {s.approx ? t("stop.nearPlace", { place: s.name }) : s.name}
+              </Link>
+              {eta != null && (
+                <span className="shrink-0 text-right">
+                  <span className={`block text-sm font-extrabold tabular ${v.kind === "live" ? "text-live" : "text-demo"}`}>{fmtEta(t, eta)}</span>
+                  <span className="block text-[11px] text-faint tabular">{fmtClock(now + eta * 1000)}</span>
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-3 px-1 text-xs text-faint">
+        <Link href={`/route/${p.ref}?dir=${p.id}`} className="underline">
+          {t("route.title", { ref: p.ref })}
+        </Link>
+        {" · "}
+        {g.route.operator}
+      </p>
+    </div>
+  );
+}

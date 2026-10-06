@@ -1,0 +1,127 @@
+// Small inline icon set (no icon library: keeps the app light).
+import type { SVGProps } from "react";
+
+type P = SVGProps<SVGSVGElement> & { size?: number };
+const base = (size = 20): SVGProps<SVGSVGElement> => ({
+  width: size,
+  height: size,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+});
+
+export const IconSearch = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </svg>
+);
+export const IconLayers = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+    <path d="m3 13 9 5 9-5" />
+  </svg>
+);
+export const IconLocate = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+  </svg>
+);
+export const IconBus = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <rect x="4" y="3" width="16" height="15" rx="3" />
+    <path d="M4 11h16M8 18v2M16 18v2" />
+    <circle cx="8" cy="14.5" r=".8" fill="currentColor" />
+    <circle cx="16" cy="14.5" r=".8" fill="currentColor" />
+  </svg>
+);
+export const IconStop = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="12" cy="10" r="7" />
+    <rect x="9" y="6.5" width="6" height="6" rx="1.2" />
+    <path d="M10 14.5v.5M14 14.5v.5M12 17v4" />
+  </svg>
+);
+export const IconPark = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M3 21V9l9-5 9 5v12" />
+    <rect x="7" y="12" width="10" height="6" rx="1.5" />
+  </svg>
+);
+export const IconRoute = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="6" cy="18" r="2.5" />
+    <circle cx="18" cy="6" r="2.5" />
+    <path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
+  </svg>
+);
+export const IconPlace = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z" />
+    <circle cx="12" cy="9.5" r="2.5" />
+  </svg>
+);
+export const IconBack = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M15 18 9 12l6-6" />
+  </svg>
+);
+export const IconChevron = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="m9 18 6-6-6-6" />
+  </svg>
+);
+export const IconClose = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M18 6 6 18M6 6l12 12" />
+  </svg>
+);
+export const IconShare = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="18" cy="5" r="2.5" />
+    <circle cx="6" cy="12" r="2.5" />
+    <circle cx="18" cy="19" r="2.5" />
+    <path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5" />
+  </svg>
+);
+export const IconBell = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" />
+    <path d="M10 20a2 2 0 0 0 4 0" />
+  </svg>
+);
+export const IconUmbrella = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9Z" />
+    <path d="M12 12v6a2 2 0 0 0 4 0" />
+  </svg>
+);
+export const IconUsers = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+    <path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" />
+  </svg>
+);
+export const IconInfo = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 7.5v.5" />
+  </svg>
+);
+export const IconWalk = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="13" cy="4" r="2" />
+    <path d="m9 21 2-6 3 2v4M7 12l3-4 4 1 2 3 3 1" />
+  </svg>
+);
+export const IconDownload = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+  </svg>
+);
