@@ -42,3 +42,9 @@ next-env.d.ts
 
 # generated: MapLibre runtime copied from node_modules
 /public/maplibre/
+
+.vercel
+.env*
+
+# owner-only secrets (never commit)
+.admin-passcode.txt
