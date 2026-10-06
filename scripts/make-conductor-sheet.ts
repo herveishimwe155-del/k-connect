@@ -129,7 +129,8 @@ const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH
 const page = await browser.newPage();
 await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 2 });
 await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
-await page.setContent(html, { waitUntil: "networkidle0" });
+await page.setContent(html, { waitUntil: "load" });
+await new Promise((r) => setTimeout(r, 1500)); // web fonts
 await page.evaluate(() => document.fonts.ready);
 const overflow = await page.evaluate(() => document.querySelector(".page")!.scrollHeight - document.querySelector(".page")!.clientHeight);
 await page.pdf({ path: join(OUT, "K-connect-conductor-sheet.pdf"), format: "A4", printBackground: true, pageRanges: "1" });

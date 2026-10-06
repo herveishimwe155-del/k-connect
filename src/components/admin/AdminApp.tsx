@@ -138,8 +138,7 @@ export default function AdminApp() {
       "",
       `Hello ${c.name}! Your K-connect conductor code is: ${c.code}`,
       `Turn on Location (GPS) and mobile data, open ${SITE}/conductor and enter the code once. At the bus park, before leaving, tap "Start trip".`,
-    ].join("
-");
+    ].join("\n");
     const phone = (c.phone ?? "").replace(/[^\d]/g, "").replace(/^0/, "250");
     return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   };
