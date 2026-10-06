@@ -6,6 +6,7 @@ import type { NetIndex } from "@/core/network.ts";
 import type { Place } from "@/core/types.ts";
 import type { Vehicle } from "@/core/vehicles.ts";
 import type { Announcement } from "./live.ts";
+import type { Ride, RideNotice } from "./ride.ts";
 import { detectLocale, translator, type Locale, type TFn } from "@/i18n/index.ts";
 
 export type DemoMode = "off" | "map" | "showcase";
@@ -21,6 +22,8 @@ export type Focus =
   | { kind: "near"; at: LngLat };
 
 interface Settings {
+  /** an active "I'm on this bus" share (kept across reloads) */
+  ride: Ride | null;
   locale: Locale | null; // null until detected
   demoMode: DemoMode;
   /** the rider picked a demo mode themselves (otherwise the admin's default applies) */
@@ -37,6 +40,7 @@ interface AppState extends Settings {
   liveError: boolean;
   announcements: Announcement[];
   configAt: number;
+  rideNotice: RideNotice;
   userPos: LngLat | null;
   locating: boolean;
   locationDenied: boolean;
@@ -72,6 +76,8 @@ const safeStorage = createJSONStorage(() => ({
 export const useApp = create<AppState>()(
   persist(
     (set) => ({
+      ride: null,
+      rideNotice: null,
       locale: null,
       demoMode: "map",
       demoModeChosen: false,
@@ -97,7 +103,7 @@ export const useApp = create<AppState>()(
     {
       name: "k-connect-settings",
       storage: safeStorage,
-      partialize: (s) => ({ locale: s.locale, demoMode: s.demoMode, demoModeChosen: s.demoModeChosen, theme: s.theme }),
+      partialize: (s) => ({ ride: s.ride, locale: s.locale, demoMode: s.demoMode, demoModeChosen: s.demoModeChosen, theme: s.theme }),
     },
   ),
 );

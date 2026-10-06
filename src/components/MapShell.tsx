@@ -6,6 +6,7 @@ import { useFleet } from "@/lib/fleet.ts";
 import { locateUser, useApp, useT } from "@/lib/store.ts";
 import { IconLayers, IconLocate, IconSearch } from "./icons.tsx";
 import LayersPanel from "./LayersPanel.tsx";
+import RideBanner from "./RideBanner.tsx";
 import SearchOverlay from "./SearchOverlay.tsx";
 import Sheet, { useIsWide } from "./Sheet.tsx";
 
@@ -102,6 +103,7 @@ export default function MapShell({ children }: { children: ReactNode }) {
           <StatusChip />
           <Ticker text={tickerText} />
         </div>
+        <RideBanner />
       </div>
 
       {/* locate button, kept above the sheet on phones */}

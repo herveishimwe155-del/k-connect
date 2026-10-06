@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import puppeteer from "puppeteer-core";
 import type { Network } from "../src/core/types.ts";
-import { rpc, type RpcResult } from "../src/lib/api.ts";
+import { rpcRetry as rpc, type RpcResult } from "../src/lib/api.ts";
 
 const [base = "http://localhost:3100", out = "shots"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });

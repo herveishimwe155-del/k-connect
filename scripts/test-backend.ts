@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cumulative, decodePolyline, pointAt } from "../src/core/geo.ts";
 import type { Network } from "../src/core/types.ts";
-import { rpc, type RpcResult } from "../src/lib/api.ts";
+import { rpcRetry as rpc, type RpcResult } from "../src/lib/api.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const pass = readFileSync(join(ROOT, ".admin-passcode.txt"), "utf8").trim().split(/\r?\n/).pop()!.trim();
@@ -53,9 +53,12 @@ for (let i = 0; i < 4; i++) {
   check(`position ${i + 1} accepted on route`, r.ok && r.offRoute === false && Math.abs(Number(r.along) - d) < 40, { r, expected: d });
   alongs.push(Number(r.along));
 }
+// two reports at the same moment: the second must be refused
+await sleep(2200);
 const [fLon, fLat] = pointAt(line, cum, 1630).pos;
-const tooFast = await rpc<RpcResult>("kc_trip_report", { p_token: token, p_trip: trip, p_lat: fLat, p_lon: fLon });
-check("reports faster than every 2 s are refused", tooFast.error === "too_fast", tooFast);
+const pair = await Promise.all([0, 1].map(() => rpc<RpcResult>("kc_trip_report", { p_token: token, p_trip: trip, p_lat: fLat, p_lon: fLon, p_accuracy: 10 })));
+check("reports faster than every 2 s are refused", pair.some((r) => r.error === "too_fast") && pair.some((r) => r.ok), pair);
+alongs.push(1630);
 
 const crowd = await rpc<RpcResult>("kc_trip_crowding", { p_token: token, p_trip: trip, p_level: "full" });
 check("crowding set", crowd.ok, crowd);
@@ -63,7 +66,7 @@ check("crowding set", crowd.ok, crowd);
 let live = await rpc<Live>("kc_live");
 const row = live.v.find((x) => x[0] === trip);
 check("bus appears in the live feed", !!row, live);
-check("live feed has position, plate and crowding", !!row && Math.abs(row[2] - alongs[3]) < 1 && row[8] === "TEST 001" && row[6] === "full" && row[5] === "conductor", row);
+check("live feed has position, plate and crowding", !!row && Math.abs(row[2] - alongs[alongs.length - 1]) < 5 && row[8] === "TEST 001" && row[6] === "full" && row[5] === "conductor", row);
 check("live feed exposes no conductor identity", !JSON.stringify(live).includes("Test conductor"));
 
 // someone else's token cannot report for this trip

@@ -140,6 +140,21 @@ const rw: Messages = {
   "cond.signedOut": "Wasohowe. Ongera wandike kode yawe.",
   "cond.error": "Habaye ikibazo. Ongera ugerageze.",
   "cond.testMode": "Igerageza: GPS y'igerageza",
+  "ride.startRoute": "Ndi muri bisi ya {ref} ijya {to}",
+  "ride.sharing": "Urimo gusangiza bisi {ref} → {to}",
+  "ride.stop": "Hagarika gusangiza",
+  "ride.thanks": "Murakoze! Abategereje iyi bisi ubu barayibona.",
+  "ride.privacy": "Ku ikarita hagaragara bisi gusa, ntihagaragara wowe. Aho wagiye hasibwa nyuma y'amasaha 24, kandi gusangiza birahagarara ubwabyo uvuye muri bisi.",
+  "ride.tooFar": "Bigaragara ko uri kure y'uyu murongo ({m}). Tangira gusangiza umaze kwinjira muri bisi.",
+  "ride.arrived": "Wageze ku iherezo ry'umurongo. Gusangiza byahagaze. Murakoze!",
+  "ride.left": "Wavuye ku murongo wa bisi, gusangiza byahagaze.",
+  "ride.ended": "Urugendo rw'iyi bisi rwarangiye, gusangiza byahagaze.",
+  "ride.stopped": "Gusangiza byahagaze.",
+  "ride.keepOpen": "Siga K-connect ifunguye mu gihe uri mu rugendo.",
+  "ride.locating": "Turimo kureba aho uri…",
+  "ride.needLocation": "Emera 'location' kugira ngo usangize iyi bisi.",
+  "ride.busy": "Wagerageje inshuro nyinshi. Ongera ugerageze nyuma.",
+  "ride.riders": "Abagenzi {n} barasangiza",
 };
 
 export default rw;

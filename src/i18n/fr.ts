@@ -140,6 +140,21 @@ const fr: Messages = {
   "cond.signedOut": "Vous avez été déconnecté. Saisissez à nouveau votre code.",
   "cond.error": "Un problème est survenu. Réessayez.",
   "cond.testMode": "Mode test : GPS simulé",
+  "ride.startRoute": "Je suis dans un bus {ref} vers {to}",
+  "ride.sharing": "Vous partagez le bus {ref} → {to}",
+  "ride.stop": "Arrêter le partage",
+  "ride.thanks": "Merci ! Les personnes qui attendent ce bus peuvent maintenant le voir.",
+  "ride.privacy": "Seul le bus apparaît sur la carte, jamais vous. Vos positions sont supprimées après 24 heures, et le partage s'arrête tout seul quand vous quittez le bus.",
+  "ride.tooFar": "Vous semblez être à {m} de cette ligne. Commencez le partage une fois dans le bus.",
+  "ride.arrived": "Vous êtes arrivé au terminus. Partage arrêté. Merci !",
+  "ride.left": "Vous avez quitté la ligne, le partage est arrêté.",
+  "ride.ended": "Le trajet de ce bus est terminé, le partage est arrêté.",
+  "ride.stopped": "Partage arrêté.",
+  "ride.keepOpen": "Gardez K-connect ouvert pendant le trajet.",
+  "ride.locating": "Vérification de votre position…",
+  "ride.needLocation": "Autorisez la localisation pour partager ce bus.",
+  "ride.busy": "Trop d'essais. Réessayez plus tard.",
+  "ride.riders": "{n} passagers partagent",
 };
 
 export default fr;

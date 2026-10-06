@@ -6,6 +6,7 @@ import { bandAt, headwayMin, kigaliSeconds } from "@/core/service.ts";
 import type { Vehicle } from "@/core/vehicles.ts";
 import { useFleet } from "@/lib/fleet.ts";
 import { fmtFare } from "@/lib/format.ts";
+import { startRide } from "@/lib/ride.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { Card, Muted, RouteChip, SectionTitle } from "../ui.tsx";
 import { Loading, NotFound, SheetHeader, useFocus } from "./common.tsx";
@@ -15,6 +16,7 @@ export default function RouteSheet({ refId }: { refId: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const ix = useApp((s) => s.net);
+  const ride = useApp((s) => s.ride);
   const route = ix?.routes.get(refId);
   const dir = params.get("dir");
   const pid = route?.patterns.includes(dir ?? "") ? dir! : route?.patterns[0];
@@ -78,6 +80,12 @@ export default function RouteSheet({ refId }: { refId: string }) {
           {t("route.busesOnRoute", { n: onRoute.length })} · {t("route.stops", { n: p.stops.length })} · {(p.length / 1000).toFixed(1)} km
         </p>
       </Card>
+
+      {!ride && (
+        <button type="button" onClick={() => startRide(p.id)} className="mt-3 h-11 w-full rounded-2xl border-2 border-live text-sm font-extrabold text-live">
+          {t("ride.startRoute", { ref: p.ref, to: p.to })}
+        </button>
+      )}
 
       <SectionTitle>{t("route.direction")}: {p.to}</SectionTitle>
       <ol className="relative ml-2">

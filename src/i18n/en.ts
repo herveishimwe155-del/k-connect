@@ -138,6 +138,21 @@ const en = {
   "cond.signedOut": "You have been signed out. Enter your code again.",
   "cond.error": "Something went wrong. Please try again.",
   "cond.testMode": "Test mode: simulated GPS",
+  "ride.startRoute": "I'm on a {ref} bus to {to}",
+  "ride.sharing": "You're sharing bus {ref} → {to}",
+  "ride.stop": "Stop sharing",
+  "ride.thanks": "Thank you! People waiting for this bus can now see it.",
+  "ride.privacy": "Only the bus is shown on the map, never you. Your positions are deleted after 24 hours, and sharing stops by itself when you leave the bus.",
+  "ride.tooFar": "You seem to be {m} from this route. Start sharing once you're on the bus.",
+  "ride.arrived": "You reached the end of the route. Sharing stopped. Thank you!",
+  "ride.left": "You left the bus route, so sharing stopped.",
+  "ride.ended": "This bus's trip ended, so sharing stopped.",
+  "ride.stopped": "Sharing stopped.",
+  "ride.keepOpen": "Keep K-connect open while you ride.",
+  "ride.locating": "Checking your location…",
+  "ride.needLocation": "Allow location to share this bus.",
+  "ride.busy": "Too many tries. Please try again later.",
+  "ride.riders": "{n} riders sharing",
 } as const;
 
 export default en;

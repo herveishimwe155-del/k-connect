@@ -2,6 +2,7 @@
 import { useEffect, type ReactNode } from "react";
 import { startLive } from "@/lib/live.ts";
 import { ensureNetwork } from "@/lib/network-client.ts";
+import { startRideLoop } from "@/lib/ride.ts";
 import { detectLocale, useApp } from "@/lib/store.ts";
 
 export default function Providers({ children }: { children: ReactNode }) {
@@ -13,6 +14,7 @@ export default function Providers({ children }: { children: ReactNode }) {
     if (!useApp.getState().locale) set({ locale: detectLocale() });
     ensureNetwork();
     const stopLive = startLive();
+    const stopRideLoop = startRideLoop();
     const on = () => set({ online: navigator.onLine });
     on();
     window.addEventListener("online", on);
@@ -22,6 +24,7 @@ export default function Providers({ children }: { children: ReactNode }) {
     }
     return () => {
       stopLive();
+      stopRideLoop();
       window.removeEventListener("online", on);
       window.removeEventListener("offline", on);
     };

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { etaSeconds, extrapolate, nextStopIndex } from "@/core/eta.ts";
 import { useFleet } from "@/lib/fleet.ts";
 import { fmtAge, fmtClock, fmtEta, fmtFare } from "@/lib/format.ts";
+import { startRide } from "@/lib/ride.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { IconShare } from "../icons.tsx";
 import { Card, CrowdBadge, KindTag, Muted, RouteChip, SectionTitle } from "../ui.tsx";
@@ -13,6 +14,7 @@ export default function BusSheet({ id }: { id: string }) {
   const t = useT();
   const ix = useApp((s) => s.net);
   const follow = useApp((s) => s.follow);
+  const ride = useApp((s) => s.ride);
   const set = useApp((s) => s.set);
   const { fleet, now } = useFleet(1000);
   const [showPassed, setShowPassed] = useState(false);
@@ -72,6 +74,19 @@ export default function BusSheet({ id }: { id: string }) {
           <IconShare size={18} /> {t("common.share")}
         </button>
       </div>
+
+      {!ride && (
+        <div className="mt-2">
+          <button
+            type="button"
+            onClick={() => startRide(v.patternId, v.kind === "live" ? v.id : undefined)}
+            className="h-11 w-full rounded-2xl bg-live text-sm font-extrabold text-white"
+          >
+            {t("bus.imOnIt")}
+          </button>
+          <p className="mt-1.5 px-1 text-xs text-faint">{t("ride.privacy")}</p>
+        </div>
+      )}
 
       <Card className="mt-3 px-3 py-2.5 text-sm">
         {v.kind === "demo" ? (

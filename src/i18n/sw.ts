@@ -140,6 +140,21 @@ const sw: Messages = {
   "cond.signedOut": "Umetolewa. Andika msimbo wako tena.",
   "cond.error": "Kuna tatizo. Jaribu tena.",
   "cond.testMode": "Hali ya majaribio: GPS ya kuigwa",
+  "ride.startRoute": "Niko kwenye basi la {ref} kwenda {to}",
+  "ride.sharing": "Unashiriki basi {ref} → {to}",
+  "ride.stop": "Acha kushiriki",
+  "ride.thanks": "Asante! Wanaosubiri basi hili sasa wanaliona.",
+  "ride.privacy": "Ramani inaonyesha basi tu, si wewe. Mahali ulipopita hufutwa baada ya saa 24, na kushiriki husimama chenyewe ukishuka.",
+  "ride.tooFar": "Inaonekana uko {m} kutoka njia hii. Anza kushiriki ukishapanda basi.",
+  "ride.arrived": "Umefika mwisho wa njia. Kushiriki kumesimama. Asante!",
+  "ride.left": "Umetoka kwenye njia ya basi, kushiriki kumesimama.",
+  "ride.ended": "Safari ya basi hili imekwisha, kushiriki kumesimama.",
+  "ride.stopped": "Kushiriki kumesimama.",
+  "ride.keepOpen": "Acha K-connect wazi ukiwa safarini.",
+  "ride.locating": "Tunaangalia mahali ulipo…",
+  "ride.needLocation": "Ruhusu huduma ya mahali ili kushiriki basi hili.",
+  "ride.busy": "Majaribio mengi mno. Jaribu tena baadaye.",
+  "ride.riders": "Abiria {n} wanashiriki",
 };
 
 export default sw;

@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cumulative, decodePolyline } from "../src/core/geo.ts";
 import type { Network } from "../src/core/types.ts";
-import { rpc, type RpcResult } from "../src/lib/api.ts";
+import { rpcRetry as rpc, type RpcResult } from "../src/lib/api.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const net: Network = JSON.parse(readFileSync(join(import.meta.dirname, "..", "public", "data", "network.json"), "utf8"));

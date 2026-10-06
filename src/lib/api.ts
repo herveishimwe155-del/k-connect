@@ -31,3 +31,15 @@ export interface RpcResult {
   error?: string;
   [k: string]: unknown;
 }
+
+/** Like rpc(), but retries when the connection itself fails (for scripts on flaky networks). */
+export async function rpcRetry<T = unknown>(fn: string, args: Record<string, unknown> = {}, tries = 4): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await rpc<T>(fn, args);
+    } catch (e) {
+      if (!(e instanceof TypeError) || i >= tries) throw e;
+      await new Promise((r) => setTimeout(r, 1500 * i));
+    }
+  }
+}
