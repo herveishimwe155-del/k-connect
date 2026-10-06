@@ -5,6 +5,7 @@ import type { LngLat } from "@/core/geo.ts";
 import type { NetIndex } from "@/core/network.ts";
 import type { Place } from "@/core/types.ts";
 import type { Vehicle } from "@/core/vehicles.ts";
+import type { Announcement } from "./live.ts";
 import { detectLocale, translator, type Locale, type TFn } from "@/i18n/index.ts";
 
 export type DemoMode = "off" | "map" | "showcase";
@@ -22,6 +23,8 @@ export type Focus =
 interface Settings {
   locale: Locale | null; // null until detected
   demoMode: DemoMode;
+  /** the rider picked a demo mode themselves (otherwise the admin's default applies) */
+  demoModeChosen: boolean;
   theme: Theme;
 }
 
@@ -31,6 +34,9 @@ interface AppState extends Settings {
   places: Place[] | null;
   live: Vehicle[];
   liveFetchedAt: number;
+  liveError: boolean;
+  announcements: Announcement[];
+  configAt: number;
   userPos: LngLat | null;
   locating: boolean;
   locationDenied: boolean;
@@ -68,12 +74,16 @@ export const useApp = create<AppState>()(
     (set) => ({
       locale: null,
       demoMode: "map",
+      demoModeChosen: false,
       theme: "auto",
       net: null,
       netError: false,
       places: null,
       live: [],
       liveFetchedAt: 0,
+      liveError: false,
+      announcements: [],
+      configAt: 0,
       userPos: null,
       locating: false,
       locationDenied: false,
@@ -87,7 +97,7 @@ export const useApp = create<AppState>()(
     {
       name: "k-connect-settings",
       storage: safeStorage,
-      partialize: (s) => ({ locale: s.locale, demoMode: s.demoMode, theme: s.theme }),
+      partialize: (s) => ({ locale: s.locale, demoMode: s.demoMode, demoModeChosen: s.demoModeChosen, theme: s.theme }),
     },
   ),
 );

@@ -6,7 +6,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://k-connect.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://k-connect-sigma.vercel.app"),
   title: { default: "K-connect · Live buses in Kigali", template: "%s · K-connect" },
   description:
     "See Kigali buses live on the map, how many minutes until the next bus reaches your stop, and what's waiting at each bus park. In English, Kinyarwanda, French and Kiswahili.",

@@ -63,7 +63,7 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
         </h3>
         <Segmented<DemoMode>
           value={demoMode}
-          onChange={(v) => set({ demoMode: v })}
+          onChange={(v) => set({ demoMode: v, demoModeChosen: true })}
           options={[
             { v: "off", label: t("demo.off") },
             { v: "map", label: t("demo.map") },

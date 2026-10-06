@@ -622,7 +622,7 @@ gtfs["fare_attributes.txt"] = csv([
 gtfs["fare_rules.txt"] = csv([["fare_id", "route_id"], ...routes.filter((r) => r.fare != null).map((r) => [`f${r.ref}`, r.ref])]);
 gtfs["feed_info.txt"] = csv([
   ["feed_publisher_name", "feed_publisher_url", "feed_lang", "feed_version"],
-  ["K-connect (data © OpenStreetMap contributors, ODbL)", "https://k-connect.vercel.app", "en", network.generatedAt.slice(0, 10)],
+  ["K-connect (data © OpenStreetMap contributors, ODbL)", "https://k-connect-sigma.vercel.app", "en", network.generatedAt.slice(0, 10)],
 ]);
 
 // minimal zip writer (deflate)

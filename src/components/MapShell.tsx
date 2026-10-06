@@ -61,6 +61,13 @@ export default function MapShell({ children }: { children: ReactNode }) {
   const searchOpen = useApp((s) => s.searchOpen);
   const layersOpen = useApp((s) => s.layersOpen);
   const online = useApp((s) => s.online);
+  const locale = useApp((s) => s.locale) ?? "en";
+  const announcements = useApp((s) => s.announcements);
+  const tickerText = !online
+    ? t("common.offline")
+    : announcements.length
+      ? announcements.map((a) => a[locale] || a.en).join("   •   ")
+      : t("ticker.preview");
   const [insets, setInsets] = useState({ bottom: 0, left: 0 });
   const onInsets = useCallback((i: { bottom: number; left: number }) => {
     setInsets((p) => (p.bottom === i.bottom && p.left === i.left ? p : i));
@@ -93,7 +100,7 @@ export default function MapShell({ children }: { children: ReactNode }) {
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
           <StatusChip />
-          <Ticker text={online ? t("ticker.preview") : t("common.offline")} />
+          <Ticker text={tickerText} />
         </div>
       </div>
 
