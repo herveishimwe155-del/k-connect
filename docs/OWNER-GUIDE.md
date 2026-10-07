@@ -16,6 +16,7 @@ Anyone in Kigali can open the link on their phone, with no app store and no sign
 - plan a trip from A to B: which bus to take, any change of bus, walking, and the total fare;
 - ask for a phone **alert** when a real bus is 3, 5 or 10 minutes from their stop;
 - see the fare and how full the bus is (when the conductor reports it);
+- switch to **satellite** photos or a **3D view** of Kigali's hills and buildings, and zoom out to all of Rwanda;
 - use it in **English, Kinyarwanda, French or Kiswahili**. They can also install it on their home screen ("Add to Home Screen") so it opens like an app and uses little data.
 
 There are 41 routes, 371 stops and 23 bus parks, all taken from OpenStreetMap. Fares come from the same source and match KBS's published prices.

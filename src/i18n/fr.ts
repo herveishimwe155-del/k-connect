@@ -191,6 +191,17 @@ const fr: Messages = {
   "alert.failed": "Impossible d'activer l'alerte. Réessayez.",
   "alert.working": "Activation…",
   "alert.notReady": "Les alertes démarrent. Réessayez dans une minute.",
+  "layers.mapStyle": "Style de carte",
+  "style.map": "Plan",
+  "style.satellite": "Satellite",
+  "layers.view": "Vue",
+  "layers.view3dExplain": "La 3D montre les collines et les bâtiments de Kigali. Inclinez avec deux doigts et faites pivoter la carte en tournant. Dézoomez pour voir le globe.",
+  "layers.goto": "Aller à",
+  "goto.kigali": "Kigali",
+  "goto.rwanda": "Tout le Rwanda",
+  "layers.dataNote": "Le satellite et la 3D consomment plus de données.",
+  "map.toggle3d": "Vue 3D",
+  "map.north": "Orienter la carte au nord",
 };
 
 export default fr;

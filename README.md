@@ -33,6 +33,7 @@ The network is also published as a standard GTFS feed at `/gtfs/k-connect-gtfs.z
 - Passengers can share the bus they are on; buses merge; privacy-preserving
 - Trip planner A → B (changes of bus, walking, fares)
 - Arrival alerts by phone notification (Web Push)
+- Satellite view, 3D view (hills, 3D buildings, tilt/rotate, globe) and country-wide map (Rwanda)
 - English, Kinyarwanda, French, Kiswahili; installable; offline map cache
 
 ## For developers

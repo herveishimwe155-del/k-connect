@@ -2,8 +2,8 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { version as MAPLIBRE_VERSION } from "maplibre-gl/package.json";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
-import { useApp } from "@/lib/store.ts";
+import { useEffect, useRef, useState } from "react";
+import { useApp, useT } from "@/lib/store.ts";
 import { useDark } from "@/lib/theme.ts";
 import { createMapController, type MapController, type MapLibre } from "./controller.ts";
 
@@ -20,13 +20,21 @@ function loadMapLibre(): Promise<MapLibre> {
   return runtime;
 }
 
+const mapButton = "flex h-11 w-11 items-center justify-center rounded-2xl border shadow-sheet transition-[bottom] duration-200";
+const idle = "border-line bg-surface text-text";
+const active = "border-brand bg-brand text-brand-ink";
+
 export default function BusMap({ insets }: { insets: { bottom: number; left: number } }) {
+  const t = useT();
   const el = useRef<HTMLDivElement>(null);
   const ctl = useRef<MapController | null>(null);
   const router = useRouter();
   const dark = useDark();
   const darkRef = useRef(dark);
   const insetsRef = useRef(insets);
+  const view3d = useApp((s) => s.view3d);
+  const set = useApp((s) => s.set);
+  const [bearing, setBearing] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,6 +49,7 @@ export default function BusMap({ insets }: { insets: { bottom: number; left: num
           router.push(href);
         },
         darkRef.current,
+        (cam) => setBearing(cam.bearing),
       );
       c.setInsets(insetsRef.current);
       ctl.current = c;
@@ -62,10 +71,37 @@ export default function BusMap({ insets }: { insets: { bottom: number; left: num
     ctl.current?.setInsets(insets);
   }, [insets]);
 
+  // the locate button sits at the bottom right (MapShell); these stack above it
+  const base = insets.left > 0 ? 24 : insets.bottom + 12;
+
   // MapLibre's CSS sets position:relative on its container, so size it from a wrapper
   return (
     <div className="absolute inset-0">
       <div ref={el} className="h-full w-full" role="application" aria-label="Map of Kigali buses" />
+      <button
+        type="button"
+        onClick={() => set({ view3d: !view3d })}
+        aria-pressed={view3d}
+        aria-label={t("map.toggle3d")}
+        className={`${mapButton} ${view3d ? active : idle} absolute right-3 z-10 text-sm font-extrabold`}
+        style={{ bottom: base + 52 }}
+      >
+        3D
+      </button>
+      {view3d && Math.abs(bearing) > 0.5 && (
+        <button
+          type="button"
+          onClick={() => ctl.current?.resetNorth()}
+          aria-label={t("map.north")}
+          className={`${mapButton} ${idle} absolute right-3 z-10`}
+          style={{ bottom: base + 104 }}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden style={{ transform: `rotate(${-bearing}deg)` }}>
+            <path d="M12 2 16 12H8Z" fill="#c62828" />
+            <path d="M12 22 8 12h8Z" fill="currentColor" opacity="0.45" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }

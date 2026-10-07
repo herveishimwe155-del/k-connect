@@ -191,6 +191,17 @@ const rw: Messages = {
   "alert.failed": "Ntibyakunze gufungura ubutumwa. Ongera ugerageze.",
   "alert.working": "Birimo gufungurwa…",
   "alert.notReady": "Ubutumwa buracyategurwa. Ongera ugerageze mu munota umwe.",
+  "layers.mapStyle": "Ubwoko bw'ikarita",
+  "style.map": "Ikarita",
+  "style.satellite": "Icyogajuru",
+  "layers.view": "Uburyo bwo kureba",
+  "layers.view3dExplain": "3D yerekana imisozi n'inyubako za Kigali. Hengamisha ikarita ukoresheje intoki ebyiri, uyizengurutse uhindukiza intoki. Jya kure cyane ubone isi yose.",
+  "layers.goto": "Jya kuri",
+  "goto.kigali": "Kigali",
+  "goto.rwanda": "U Rwanda rwose",
+  "layers.dataNote": "Icyogajuru na 3D bikoresha interineti nyinshi.",
+  "map.toggle3d": "Kureba muri 3D",
+  "map.north": "Erekeza ikarita mu majyaruguru",
 };
 
 export default rw;

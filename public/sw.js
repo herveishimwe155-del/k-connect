@@ -1,5 +1,5 @@
 // K-connect service worker: offline app shell + bus network, cached map tiles, and push alerts.
-const VERSION = "k1";
+const VERSION = "k2";
 const SHELL = `shell-${VERSION}`;
 const DATA = `data-${VERSION}`;
 const TILES = "tiles-v1";
@@ -37,8 +37,12 @@ self.addEventListener("fetch", (e) => {
   // never cache live data or the backend
   if (url.pathname.startsWith("/api/") || url.hostname.endsWith(".supabase.co")) return;
 
-  // map tiles, fonts, sprites: cache first (saves mobile data), refresh in background
-  if (url.hostname === "tiles.openfreemap.org") {
+  // map tiles, fonts, sprites, satellite photos and hill heights: cache first (saves mobile data)
+  if (
+    url.hostname === "tiles.openfreemap.org" ||
+    url.hostname === "server.arcgisonline.com" ||
+    (url.hostname === "s3.amazonaws.com" && url.pathname.startsWith("/elevation-tiles-prod/"))
+  ) {
     e.respondWith(
       caches.open(TILES).then(async (c) => {
         const hit = await c.match(req);

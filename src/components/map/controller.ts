@@ -13,10 +13,20 @@ const STYLES = {
   dark: "https://tiles.openfreemap.org/styles/dark",
 };
 export const KIGALI_CENTER: LngLat = [30.0815, -1.9535];
-const MAX_BOUNDS: LngLatBoundsLike = [
-  [29.85, -2.2],
-  [30.42, -1.7],
+/** Rwanda, for the "All Rwanda" view */
+const RWANDA_BOUNDS: [[number, number], [number, number]] = [
+  [28.86, -2.84],
+  [30.9, -1.05],
 ];
+/** how far the map can be moved: Rwanda with its neighbours' borders in view */
+const MAX_BOUNDS: LngLatBoundsLike = [
+  [27.2, -4.4],
+  [32.6, 0.6],
+];
+// free, keyless sources (the same kind God's Eye uses): Esri World Imagery and AWS/Mapzen terrain
+const SATELLITE_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const TERRAIN_TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+const TERRAIN_EXAGGERATION = 1.4; // Kigali's hills read better slightly exaggerated
 const FONT = ["Noto Sans Bold"];
 const FRAME_MS = 100;
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
@@ -27,7 +37,11 @@ export interface MapController {
   destroy: () => void;
   setDark: (dark: boolean) => void;
   setInsets: (insets: { bottom: number; left: number }) => void;
+  /** turn the map back to north-up */
+  resetNorth: () => void;
 }
+
+export type CameraListener = (c: { bearing: number; pitch: number }) => void;
 
 // ---------- bus icons drawn on demand ----------
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -182,7 +196,7 @@ function focusPatterns(ix: NetIndex, focus: Focus, fleet: Vehicle[]): string[] {
 /** The MapLibre runtime, loaded from /public at run time (see BusMap). */
 export type MapLibre = typeof import("maplibre-gl");
 
-export function createMapController(ml: MapLibre, container: HTMLElement, nav: Nav, initialDark: boolean): MapController {
+export function createMapController(ml: MapLibre, container: HTMLElement, nav: Nav, initialDark: boolean, onCamera?: CameraListener): MapController {
   let dark = initialDark;
   let destroyed = false;
   let styleReady = false;
@@ -193,21 +207,27 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
   let lastFollowMove = 0;
   let highlightKey = "";
   let framedNetwork = false;
+  /** the base map's own layers (captured before ours are added) with their original visibility */
+  let basemap: { id: string; type: string; vis: "visible" | "none" }[] = [];
+  const start3d = useApp.getState().view3d;
 
   const map = new ml.Map({
     container,
     style: dark ? STYLES.dark : STYLES.light,
     center: KIGALI_CENTER,
     zoom: 12.2,
-    minZoom: 10,
+    pitch: start3d ? 55 : 0,
+    bearing: start3d ? -18 : 0,
+    minZoom: 6.3,
     maxZoom: 18.5,
+    maxPitch: 72,
     maxBounds: MAX_BOUNDS,
     attributionControl: { compact: true },
-    pitchWithRotate: false,
-    dragRotate: false,
-    touchPitch: false,
+    pitchWithRotate: true,
+    dragRotate: start3d,
+    touchPitch: start3d,
   });
-  map.touchZoomRotate.disableRotation();
+  if (!start3d) map.touchZoomRotate.disableRotation();
 
   if (process.env.NODE_ENV !== "production") (window as unknown as { __kmap: MLMap }).__kmap = map;
   map.on("error", (e) => console.warn("[map]", e.error?.message ?? e));
@@ -223,6 +243,35 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
   const src = (id: string) => map.getSource(id) as GeoJSONSource | undefined;
 
   function install() {
+    basemap = map.getStyle().layers.map((l) => ({
+      id: l.id,
+      type: l.type,
+      vis: ((l.layout as { visibility?: "visible" | "none" } | undefined)?.visibility ?? "visible") as "visible" | "none",
+    }));
+    // satellite photos sit just above the background, under everything else
+    if (!map.getSource("satellite")) {
+      map.addSource("satellite", {
+        type: "raster",
+        tiles: [SATELLITE_TILES],
+        tileSize: 256,
+        maxzoom: 19,
+        attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
+      });
+    }
+    map.addLayer(
+      { id: "satellite", type: "raster", source: "satellite", layout: { visibility: "none" }, paint: { "raster-fade-duration": 150 } },
+      basemap.find((l) => l.type !== "background")?.id,
+    );
+    if (!map.getSource("terrain")) {
+      map.addSource("terrain", {
+        type: "raster-dem",
+        tiles: [TERRAIN_TILES],
+        encoding: "terrarium",
+        tileSize: 256,
+        maxzoom: 14,
+        attribution: "Elevation © Mapzen, AWS Terrain Tiles",
+      });
+    }
     // insert our lines under the base map's labels so street names stay readable
     const firstSymbol = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
     const add = (id: string, data: GeoJSON.FeatureCollection = EMPTY, extra: Record<string, unknown> = {}) => {
@@ -271,6 +320,24 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
         filter: ["!=", ["get", "walk"], true],
         layout: { "line-join": "round", "line-cap": "round" },
         paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.5, 15, 6] },
+      },
+      firstSymbol,
+    );
+    map.addLayer(
+      {
+        id: "buildings-3d",
+        type: "fill-extrusion",
+        source: "openmaptiles",
+        "source-layer": "building",
+        minzoom: 13.5,
+        filter: ["!=", ["get", "hide_3d"], true],
+        layout: { visibility: "none" },
+        paint: {
+          "fill-extrusion-color": dark ? "#2b3646" : "#dfe4ea",
+          "fill-extrusion-height": ["coalesce", ["get", "render_height"], 6],
+          "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+          "fill-extrusion-opacity": 0.85,
+        },
       },
       firstSymbol,
     );
@@ -420,10 +487,68 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
       },
     });
     styleReady = true;
+    applyLook(false);
     syncStatic();
     syncFocus(true);
     syncUser();
     frame();
+  }
+
+  /** Satellite / 3D: base map visibility, terrain, globe, sky and gestures. */
+  function applyLook(animate3d: boolean) {
+    if (!styleReady) return;
+    const { mapStyle, view3d } = useApp.getState();
+    const sat = mapStyle === "satellite";
+    map.setLayoutProperty("satellite", "visibility", sat ? "visible" : "none");
+    for (const l of basemap) {
+      let vis = l.vis;
+      if (sat && (l.type === "fill" || l.type === "line" || l.type === "fill-extrusion")) vis = "none";
+      if (view3d && l.id === "building") vis = "none"; // replaced by the 3D buildings
+      if (map.getLayer(l.id)) map.setLayoutProperty(l.id, "visibility", vis);
+    }
+    map.setLayoutProperty("buildings-3d", "visibility", view3d ? "visible" : "none");
+    map.setPaintProperty("routes-line", "line-opacity", highlightKey ? 0.16 : baseRouteOpacity());
+    if (view3d) {
+      map.setTerrain({ source: "terrain", exaggeration: TERRAIN_EXAGGERATION });
+      map.setProjection({ type: "globe" });
+      map.setSky({
+        "sky-color": dark ? "#0a1a2e" : "#78b6e8",
+        "horizon-color": dark ? "#1c2c42" : "#d9ecfa",
+        "fog-color": dark ? "#0b1118" : "#eef2f6",
+        "sky-horizon-blend": 0.6,
+        "horizon-fog-blend": 0.5,
+        "fog-ground-blend": 0.35,
+        "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 8, 1, 11, 0],
+      });
+      map.dragRotate.enable();
+      map.touchPitch.enable();
+      map.touchZoomRotate.enableRotation();
+      if (animate3d) map.easeTo({ pitch: 58, bearing: map.getBearing() === 0 ? -18 : map.getBearing(), duration: 1200 });
+    } else {
+      map.setTerrain(null);
+      map.setProjection({ type: "mercator" });
+      map.dragRotate.disable();
+      map.touchPitch.disable();
+      map.touchZoomRotate.disableRotation();
+      if (animate3d || map.getPitch() > 0 || map.getBearing() !== 0) map.easeTo({ pitch: 0, bearing: 0, duration: animate3d ? 800 : 0 });
+    }
+  }
+
+  function baseRouteOpacity() {
+    return useApp.getState().mapStyle === "satellite" ? 0.85 : 0.6;
+  }
+
+  function gotoView(target: "kigali" | "rwanda") {
+    const padding = { top: 110, bottom: insets.bottom + 20, left: insets.left + 20, right: 20 };
+    if (target === "rwanda") {
+      map.fitBounds(RWANDA_BOUNDS, { padding, duration: 1600 });
+      return;
+    }
+    const ix = useApp.getState().net;
+    if (!ix) return;
+    const b = new ml.LngLatBounds([ix.net.stops[0].lon, ix.net.stops[0].lat], [ix.net.stops[0].lon, ix.net.stops[0].lat]);
+    for (const s of ix.net.stops) b.extend([s.lon, s.lat]);
+    map.fitBounds(b, { padding, duration: 1600 });
   }
 
   function syncStatic() {
@@ -491,7 +616,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
         return p ? [{ type: "Feature" as const, properties: { end }, geometry: { type: "Point" as const, coordinates: p } }] : [];
       }),
     });
-    map.setPaintProperty("routes-line", "line-opacity", focus.segments.length ? 0.16 : 0.6);
+    map.setPaintProperty("routes-line", "line-opacity", focus.segments.length ? 0.16 : baseRouteOpacity());
     dimStops(focus.segments.length > 0);
   }
 
@@ -539,7 +664,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
       const fs = stopFeatures(ix, stopSet);
       for (const f of fs.features) (f.properties as Record<string, unknown>).color = color;
       src("focus-stops")?.setData(fs);
-      map.setPaintProperty("routes-line", "line-opacity", pids.length ? 0.16 : 0.6);
+      map.setPaintProperty("routes-line", "line-opacity", pids.length ? 0.16 : baseRouteOpacity());
       dimStops(pids.length > 0);
     }
     if (moveCamera) {
@@ -647,6 +772,21 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
     map.on("mouseenter", l, () => (map.getCanvas().style.cursor = "pointer"));
     map.on("mouseleave", l, () => (map.getCanvas().style.cursor = ""));
   }
+  // tell the UI (compass) when the map turns or tilts
+  if (onCamera) {
+    let queued = false;
+    const emit = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        onCamera({ bearing: map.getBearing(), pitch: map.getPitch() });
+      });
+    };
+    map.on("rotate", emit);
+    map.on("pitch", emit);
+  }
+
   // dragging the map stops follow mode
   map.on("dragstart", () => {
     if (useApp.getState().follow) useApp.getState().set({ follow: null });
@@ -660,6 +800,9 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
     if (s.focus !== prev.focus) syncFocus(true);
     if (s.userPos !== prev.userPos) syncUser();
     if (s.live !== prev.live || s.demoMode !== prev.demoMode) syncFocus(false);
+    if (s.mapStyle !== prev.mapStyle) applyLook(false);
+    if (s.view3d !== prev.view3d) applyLook(true);
+    if (s.cameraGoto && s.cameraGoto !== prev.cameraGoto) gotoView(s.cameraGoto.target);
   });
 
   return {
@@ -677,6 +820,9 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
     },
     setInsets(i) {
       insets = i;
+    },
+    resetNorth() {
+      map.easeTo({ bearing: 0, duration: 600 });
     },
   };
 }

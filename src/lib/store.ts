@@ -14,6 +14,7 @@ export type MessageKeyT = MessageKey;
 import { detectLocale, translator, type Locale, type TFn } from "@/i18n/index.ts";
 
 export type DemoMode = "off" | "map" | "showcase";
+export type MapStyle = "map" | "satellite";
 export type Theme = "auto" | "light" | "dark";
 
 /** What the bottom sheet is about, so the map can highlight and frame it. */
@@ -36,6 +37,10 @@ interface Settings {
   /** the rider picked a demo mode themselves (otherwise the admin's default applies) */
   demoModeChosen: boolean;
   theme: Theme;
+  /** street map or satellite photos */
+  mapStyle: MapStyle;
+  /** hills, 3D buildings, tilt and rotate */
+  view3d: boolean;
 }
 
 interface AppState extends Settings {
@@ -59,6 +64,8 @@ interface AppState extends Settings {
   /** search is picking a trip-planner field instead of navigating */
   pickFor: "from" | "to" | null;
   layersOpen: boolean;
+  /** one-off camera jump requested from the layers panel */
+  cameraGoto: { target: "kigali" | "rwanda"; seq: number } | null;
   online: boolean;
   set: (p: Partial<AppState>) => void;
 }
@@ -95,6 +102,9 @@ export const useApp = create<AppState>()(
       demoMode: "map",
       demoModeChosen: false,
       theme: "auto",
+      mapStyle: "map",
+      view3d: false,
+      cameraGoto: null,
       net: null,
       netError: false,
       places: null,
@@ -117,7 +127,7 @@ export const useApp = create<AppState>()(
     {
       name: "k-connect-settings",
       storage: safeStorage,
-      partialize: (s) => ({ alerts: s.alerts.filter((a) => a.expiresAt > Date.now()), ride: s.ride, locale: s.locale, demoMode: s.demoMode, demoModeChosen: s.demoModeChosen, theme: s.theme }),
+      partialize: (s) => ({ alerts: s.alerts.filter((a) => a.expiresAt > Date.now()), ride: s.ride, locale: s.locale, demoMode: s.demoMode, demoModeChosen: s.demoModeChosen, theme: s.theme, mapStyle: s.mapStyle, view3d: s.view3d }),
     },
   ),
 );

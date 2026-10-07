@@ -20,8 +20,10 @@ if (process.env.GEO) {
   const [latitude, longitude] = process.env.GEO.split(",").map(Number);
   await page.setGeolocation({ latitude, longitude, accuracy: 20 });
 }
-if (process.env.LOCALE) {
-  await page.evaluateOnNewDocument((l) => localStorage.setItem("k-connect-settings", JSON.stringify({ state: { locale: l, demoMode: "map", theme: "auto" }, version: 0 })), process.env.LOCALE);
+if (process.env.LOCALE || process.env.STATE) {
+  // STATE: extra saved settings as JSON, e.g. {"view3d":true,"mapStyle":"satellite"}
+  const state = { locale: process.env.LOCALE ?? "en", demoMode: "map", theme: "auto", ...JSON.parse(process.env.STATE ?? "{}") };
+  await page.evaluateOnNewDocument((st) => localStorage.setItem("k-connect-settings", JSON.stringify({ state: st, version: 0 })), state);
 }
 await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: process.env.SCHEME ?? "light" }]);
 await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
@@ -51,6 +53,13 @@ for (const p of paths.length ? paths : ["/"]) {
         if (el) el.scrollTop = px === "end" ? el.scrollHeight : Number(px);
       }, v);
       await new Promise((r) => setTimeout(r, 800));
+    } else if (k === "aria") {
+      // click the first control whose aria-label contains v (icon-only buttons)
+      await page.evaluate((txt) => {
+        const el = [...document.querySelectorAll("[aria-label]")].find((e) => e.getAttribute("aria-label")?.includes(decodeURIComponent(txt)));
+        (el as HTMLElement | undefined)?.click();
+      }, v);
+      await new Promise((r) => setTimeout(r, 1200));
     } else if (k === "wait") {
       await new Promise((r) => setTimeout(r, Number(v) * 1000));
     } else if (k === "click") {

@@ -1,6 +1,6 @@
 "use client";
 import { LOCALES, LOCALE_NAMES } from "@/i18n/index.ts";
-import { useApp, useT, type DemoMode, type Theme } from "@/lib/store.ts";
+import { useApp, useT, type DemoMode, type MapStyle, type Theme } from "@/lib/store.ts";
 import { IconClose, IconDownload } from "./icons.tsx";
 import { DemoTag, LiveTag } from "./ui.tsx";
 
@@ -24,7 +24,7 @@ function Segmented<T extends string>({ value, options, onChange }: { value: T; o
 
 export default function LayersPanel({ onClose }: { onClose: () => void }) {
   const t = useT();
-  const { demoMode, theme, locale, set } = useApp();
+  const { demoMode, theme, locale, mapStyle, view3d, set } = useApp();
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 md:items-center" onClick={onClose}>
@@ -42,7 +42,46 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <h3 className="mb-2 text-sm font-bold text-muted">{t("settings.language")}</h3>
+        <h3 className="mb-2 text-sm font-bold text-muted">{t("layers.mapStyle")}</h3>
+        <Segmented<MapStyle>
+          value={mapStyle}
+          onChange={(v) => set({ mapStyle: v })}
+          options={[
+            { v: "map", label: t("style.map") },
+            { v: "satellite", label: t("style.satellite") },
+          ]}
+        />
+
+        <h3 className="mt-5 mb-2 text-sm font-bold text-muted">{t("layers.view")}</h3>
+        <Segmented<"2d" | "3d">
+          value={view3d ? "3d" : "2d"}
+          onChange={(v) => set({ view3d: v === "3d" })}
+          options={[
+            { v: "2d", label: "2D" },
+            { v: "3d", label: "3D" },
+          ]}
+        />
+        <p className="mt-2 text-sm text-muted">{t("layers.view3dExplain")}</p>
+
+        <h3 className="mt-5 mb-2 text-sm font-bold text-muted">{t("layers.goto")}</h3>
+        <div className="grid grid-cols-2 gap-2">
+          {(["kigali", "rwanda"] as const).map((target) => (
+            <button
+              key={target}
+              type="button"
+              onClick={() => {
+                set({ cameraGoto: { target, seq: Date.now() } });
+                onClose();
+              }}
+              className="h-11 rounded-xl border border-line text-sm font-semibold hover:bg-surface-2"
+            >
+              {t(target === "kigali" ? "goto.kigali" : "goto.rwanda")}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-faint">{t("layers.dataNote")}</p>
+
+        <h3 className="mt-5 mb-2 text-sm font-bold text-muted">{t("settings.language")}</h3>
         <div className="grid grid-cols-2 gap-2">
           {LOCALES.map((l) => (
             <button

@@ -189,6 +189,17 @@ const en = {
   "alert.failed": "Couldn't turn on the alert. Please try again.",
   "alert.working": "Turning on…",
   "alert.notReady": "Alerts are starting up. Try again in a minute.",
+  "layers.mapStyle": "Map style",
+  "style.map": "Map",
+  "style.satellite": "Satellite",
+  "layers.view": "View",
+  "layers.view3dExplain": "3D shows Kigali's hills and buildings. Tilt with two fingers and turn the map by twisting. Zoom far out to see the globe.",
+  "layers.goto": "Go to",
+  "goto.kigali": "Kigali",
+  "goto.rwanda": "All Rwanda",
+  "layers.dataNote": "Satellite and 3D use more mobile data.",
+  "map.toggle3d": "3D view",
+  "map.north": "Point the map north",
 } as const;
 
 export default en;

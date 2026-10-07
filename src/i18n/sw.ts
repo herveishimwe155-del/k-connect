@@ -191,6 +191,17 @@ const sw: Messages = {
   "alert.failed": "Imeshindwa kuwasha tahadhari. Jaribu tena.",
   "alert.working": "Inawasha…",
   "alert.notReady": "Tahadhari zinaanza. Jaribu tena baada ya dakika moja.",
+  "layers.mapStyle": "Aina ya ramani",
+  "style.map": "Ramani",
+  "style.satellite": "Setilaiti",
+  "layers.view": "Mwonekano",
+  "layers.view3dExplain": "3D inaonyesha milima na majengo ya Kigali. Inamisha kwa vidole viwili na zungusha ramani kwa kugeuza vidole. Kuza mbali sana kuona dunia.",
+  "layers.goto": "Nenda",
+  "goto.kigali": "Kigali",
+  "goto.rwanda": "Rwanda yote",
+  "layers.dataNote": "Setilaiti na 3D hutumia data zaidi.",
+  "map.toggle3d": "Mwonekano wa 3D",
+  "map.north": "Elekeza ramani kaskazini",
 };
 
 export default sw;
