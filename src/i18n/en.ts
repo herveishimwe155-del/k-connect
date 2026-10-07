@@ -200,6 +200,13 @@ const en = {
   "layers.dataNote": "Satellite and 3D use more mobile data.",
   "map.toggle3d": "3D view",
   "map.north": "Point the map north",
+  "hover.nextStop": "Next stop: {stop}",
+  "hover.nextStopIn": "Next stop {stop} in {min} min",
+  "hover.arriving": "Arriving at {stop}",
+  "hover.parkCount": "Buses in the park now: {n}",
+  "hover.parkNone": "No buses in the park right now",
+  "hover.click": "Click for details",
+  "hover.more": "+{n} more",
 } as const;
 
 export default en;

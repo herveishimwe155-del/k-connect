@@ -7,6 +7,8 @@ import type { NetIndex } from "@/core/network.ts";
 import type { Vehicle } from "@/core/vehicles.ts";
 import { computeFleet } from "@/lib/fleet.ts";
 import { useApp, type Focus } from "@/lib/store.ts";
+import { translator } from "@/i18n/index.ts";
+import { busCard, parkCard, type ShownBus } from "./hover.ts";
 
 const STYLES = {
   light: "https://tiles.openfreemap.org/styles/positron",
@@ -28,6 +30,8 @@ const SATELLITE_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/Wo
 const TERRAIN_TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 const TERRAIN_EXAGGERATION = 1.4; // Kigali's hills read better slightly exaggerated
 const FONT = ["Noto Sans Bold"];
+/** one bright colour for a planned journey, distinct from every route colour and from satellite photos */
+const PLAN_COLOR = "#ff2e93";
 const FRAME_MS = 100;
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
@@ -210,6 +214,9 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
   /** the base map's own layers (captured before ours are added) with their original visibility */
   let basemap: { id: string; type: string; vis: "visible" | "none" }[] = [];
   const start3d = useApp.getState().view3d;
+  /** buses drawn in the last frame (for hover cards) */
+  let shown = new Map<string, ShownBus>();
+  let planActive = false;
 
   const map = new ml.Map({
     container,
@@ -286,6 +293,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
     add("buses");
     add("user");
     add("plan-points");
+    add("plan");
 
     map.addLayer(
       {
@@ -341,6 +349,58 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
       },
       firstSymbol,
     );
+    // a planned journey: one bright glowing line from start to destination
+    map.addLayer(
+      {
+        id: "plan-glow",
+        type: "line",
+        source: "plan",
+        filter: ["==", ["geometry-type"], "LineString"],
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: { "line-color": PLAN_COLOR, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 12, 15, 22], "line-blur": 8, "line-opacity": 0.5 },
+      },
+      firstSymbol,
+    );
+    map.addLayer(
+      {
+        id: "plan-casing",
+        type: "line",
+        source: "plan",
+        filter: ["all", ["==", ["geometry-type"], "LineString"], ["!=", ["get", "walk"], true]],
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 6, 15, 11] },
+      },
+      firstSymbol,
+    );
+    map.addLayer(
+      {
+        id: "plan-line",
+        type: "line",
+        source: "plan",
+        filter: ["all", ["==", ["geometry-type"], "LineString"], ["!=", ["get", "walk"], true]],
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: { "line-color": PLAN_COLOR, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3.5, 15, 7] },
+      },
+      firstSymbol,
+    );
+    map.addLayer(
+      {
+        id: "plan-walk",
+        type: "line",
+        source: "plan",
+        filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "walk"], true]],
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: { "line-color": PLAN_COLOR, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 7], "line-dasharray": [0.1, 1.8] },
+      },
+      firstSymbol,
+    );
+    map.addLayer({
+      id: "plan-changes",
+      type: "circle",
+      source: "plan",
+      filter: ["==", ["geometry-type"], "Point"],
+      paint: { "circle-radius": 6.5, "circle-color": "#ffffff", "circle-stroke-color": PLAN_COLOR, "circle-stroke-width": 3.5 },
+    });
     map.addLayer({
       id: "highlight-walk",
       type: "line",
@@ -600,14 +660,23 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
   }
 
   function syncPlan(focus: Extract<Focus, { kind: "plan" }>) {
-    src("highlight")?.setData({
+    // the whole journey, start to destination, in one bright colour; dots where you get on or off
+    src("highlight")?.setData(EMPTY);
+    const rides = focus.segments.filter((sg) => !sg.walk && sg.coords.length > 1);
+    src("plan")?.setData({
       type: "FeatureCollection",
-      features: focus.segments.map((sg) => ({
-        type: "Feature" as const,
-        properties: { color: sg.color, walk: sg.walk },
-        geometry: { type: "LineString" as const, coordinates: sg.coords },
-      })),
+      features: [
+        ...focus.segments.map((sg) => ({
+          type: "Feature" as const,
+          properties: { walk: sg.walk },
+          geometry: { type: "LineString" as const, coordinates: sg.coords },
+        })),
+        ...rides
+          .flatMap((sg) => [sg.coords[0], sg.coords[sg.coords.length - 1]])
+          .map((p) => ({ type: "Feature" as const, properties: {}, geometry: { type: "Point" as const, coordinates: p } })),
+      ],
     });
+    planActive = focus.segments.length > 0;
     src("focus-stops")?.setData(EMPTY);
     src("plan-points")?.setData({
       type: "FeatureCollection",
@@ -646,6 +715,10 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
       return;
     }
     src("plan-points")?.setData(EMPTY);
+    if (planActive) {
+      src("plan")?.setData(EMPTY);
+      planActive = false;
+    }
     const fleet = computeFleet(ix, st.live, st.demoMode, Date.now()).all;
     const pids = focusPatterns(ix, st.focus, fleet);
     const key = pids.join(",");
@@ -685,23 +758,27 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
     const now = Date.now();
     const fleet = computeFleet(ix, st.live, st.demoMode, now).all;
     const features: GeoJSON.Feature[] = [];
+    const drawn = new Map<string, ShownBus>();
     let followPos: LngLat | null = null;
     for (const v of fleet) {
       const g = ix.patterns.get(v.patternId);
       if (!g) continue;
       let pos = v.pos;
       let heading = v.heading;
+      let alongNow = v.along;
       if (v.kind === "live") {
         // glide towards the extrapolated position instead of jumping on each new fix
         const target = extrapolate(v, g, now).along;
         const prev = display.get(v.id);
         const along = prev == null || Math.abs(target - prev) > 400 ? target : prev + (target - prev) * 0.25;
         display.set(v.id, along);
+        alongNow = along;
         const at = pointAt(g.line, g.cum, along);
         pos = at.pos;
         heading = at.heading;
       }
       if (st.follow === v.id) followPos = pos;
+      drawn.set(v.id, { v, pos, along: alongNow });
       features.push({
         type: "Feature",
         properties: {
@@ -717,6 +794,10 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
       });
     }
     src("buses")?.setData({ type: "FeatureCollection", features });
+    shown = drawn;
+    // the journey line breathes gently so it stands out on any background
+    if (planActive) map.setPaintProperty("plan-glow", "line-opacity", 0.32 + 0.28 * (0.5 + 0.5 * Math.sin(now / 420)));
+    updateHover(now);
 
     // follow mode: keep the camera on the bus and draw a fading trail behind it
     if (st.follow && followPos) {
@@ -740,6 +821,77 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
     src("trail")?.setData(
       trail.length > 1 ? { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: trail } }] } : EMPTY,
     );
+  }
+
+  // ---------- hover cards (computers with a mouse; on phones a tap opens the same details) ----------
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const popup = canHover ? new ml.Popup({ closeButton: false, closeOnClick: false, className: "kc-pop", maxWidth: "290px", offset: 16 }) : null;
+  let hover: { kind: "bus" | "park"; id: string } | null = null;
+  let hoverDrawnAt = 0;
+  /** the card opens on the side that keeps it clear of the side panel, search bar and bottom sheet */
+  const fitPopup = () => popup?.setPadding({ top: 104, left: insets.left + 8, bottom: insets.bottom + 8, right: 8 });
+  fitPopup();
+
+  function hideHover() {
+    hover = null;
+    popup?.remove();
+  }
+
+  /** Keep the card on its bus (which moves) and refresh the minutes every second. */
+  function updateHover(now: number, force = false) {
+    if (!popup || !hover) return;
+    const st = useApp.getState();
+    const ix = st.net;
+    if (!ix) return;
+    const t = translator(st.locale ?? "en");
+    if (hover.kind === "bus") {
+      const b = shown.get(hover.id);
+      if (!b) return hideHover();
+      popup.setLngLat(b.pos);
+      if (force || now - hoverDrawnAt > 1000) {
+        popup.setDOMContent(busCard(ix, b.v, b.along, now, t));
+        hoverDrawnAt = now;
+      }
+    } else {
+      const park = ix.parkById.get(hover.id);
+      if (!park) return hideHover();
+      popup.setLngLat([park.lon, park.lat]);
+      if (force || now - hoverDrawnAt > 2000) {
+        const card = parkCard(ix, hover.id, [...shown.values()], t);
+        if (card) popup.setDOMContent(card);
+        hoverDrawnAt = now;
+      }
+    }
+    if (!popup.isOpen()) popup.addTo(map);
+  }
+
+  if (popup) {
+    map.on("mousemove", (e) => {
+      const { x, y } = e.point;
+      const layers = ["bus-pill", "bus-dot", "parks"].filter((l) => map.getLayer(l));
+      const hits = map.queryRenderedFeatures(
+        [
+          [x - 8, y - 8],
+          [x + 8, y + 8],
+        ],
+        { layers },
+      );
+      // a bus park is usually covered by its own buses: pointing at the park icon itself shows the park
+      const onPark = map.getLayer("parks") ? map.queryRenderedFeatures(e.point, { layers: ["parks"] })[0] : undefined;
+      const bus = hits.find((h) => h.layer.id === "bus-pill" || h.layer.id === "bus-dot");
+      const park = onPark ?? hits.find((h) => h.layer.id === "parks");
+      const next =
+        park && (onPark || !bus) ? { kind: "park" as const, id: String(park.properties.id) } : bus ? { kind: "bus" as const, id: String(bus.properties.id) } : null;
+      if (!next) {
+        if (hover) hideHover();
+        return;
+      }
+      if (!hover || hover.kind !== next.kind || hover.id !== next.id) {
+        hover = next;
+        updateHover(Date.now(), true);
+      }
+    });
+    map.getCanvas().addEventListener("mouseleave", hideHover);
   }
 
   const timer = setInterval(() => {
@@ -820,6 +972,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
     },
     setInsets(i) {
       insets = i;
+      fitPopup();
     },
     resetNorth() {
       map.easeTo({ bearing: 0, duration: 600 });

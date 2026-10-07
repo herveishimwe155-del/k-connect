@@ -202,6 +202,13 @@ const sw: Messages = {
   "layers.dataNote": "Setilaiti na 3D hutumia data zaidi.",
   "map.toggle3d": "Mwonekano wa 3D",
   "map.north": "Elekeza ramani kaskazini",
+  "hover.nextStop": "Kituo kijacho: {stop}",
+  "hover.nextStopIn": "Kituo kijacho {stop} baada ya dakika {min}",
+  "hover.arriving": "Inafika {stop}",
+  "hover.parkCount": "Mabasi yaliyopo stendi sasa: {n}",
+  "hover.parkNone": "Hakuna basi stendi kwa sasa",
+  "hover.click": "Bofya kwa maelezo zaidi",
+  "hover.more": "+{n} zaidi",
 };
 
 export default sw;

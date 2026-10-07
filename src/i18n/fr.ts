@@ -202,6 +202,13 @@ const fr: Messages = {
   "layers.dataNote": "Le satellite et la 3D consomment plus de données.",
   "map.toggle3d": "Vue 3D",
   "map.north": "Orienter la carte au nord",
+  "hover.nextStop": "Prochain arrêt : {stop}",
+  "hover.nextStopIn": "Prochain arrêt {stop} dans {min} min",
+  "hover.arriving": "Arrive à {stop}",
+  "hover.parkCount": "Bus dans la gare maintenant : {n}",
+  "hover.parkNone": "Aucun bus dans la gare pour l'instant",
+  "hover.click": "Cliquez pour les détails",
+  "hover.more": "+{n} autres",
 };
 
 export default fr;

@@ -13,7 +13,8 @@ Anyone in Kigali can open the link on their phone, with no app store and no sign
 - see buses moving on the map, with their route number, where they come from and where they go;
 - tap a **stop** to see the next buses and how many minutes away they are;
 - tap a **bus park** (Nyabugogo, Downtown, Remera, Kimironko and 19 more) to see the buses there now, the buses arriving in the next 15 minutes, and every route leaving from it;
-- plan a trip from A to B: which bus to take, any change of bus, walking, and the total fare;
+- on a computer, point the mouse at a **bus** to see where it comes from and how many minutes until its next stop, or at a **bus park** to see every bus in it (on phones, a tap opens the same details);
+- plan a trip from A to B: which bus to take, any change of bus, walking, and the total fare. The whole journey is drawn as one bright pink line from start to destination;
 - ask for a phone **alert** when a real bus is 3, 5 or 10 minutes from their stop;
 - see the fare and how full the bus is (when the conductor reports it);
 - switch to **satellite** photos or a **3D view** of Kigali's hills and buildings, and zoom out to all of Rwanda;

@@ -189,7 +189,7 @@ export default function PlanSheet() {
 
       <div className="mt-4 flex flex-col gap-3">
         {journeys.map((j, i) => (
-          <Card key={i} className={`overflow-hidden ${i === open ? "ring-2 ring-brand" : ""}`}>
+          <Card key={i} className={`overflow-hidden ${i === open ? "ring-2 ring-plan" : ""}`}>
             <button type="button" onClick={() => setOpen(i)} className="flex w-full items-center gap-3 px-3 py-3 text-left">
               <div className="min-w-0 flex-1">
                 <Summary j={j} />

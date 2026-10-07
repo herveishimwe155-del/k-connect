@@ -202,6 +202,13 @@ const rw: Messages = {
   "layers.dataNote": "Icyogajuru na 3D bikoresha interineti nyinshi.",
   "map.toggle3d": "Kureba muri 3D",
   "map.north": "Erekeza ikarita mu majyaruguru",
+  "hover.nextStop": "Icyapa gikurikiyeho: {stop}",
+  "hover.nextStopIn": "Icyapa gikurikiyeho: {stop}, mu minota {min}",
+  "hover.arriving": "Iri kugera kuri {stop}",
+  "hover.parkCount": "Bisi ziri muri gare ubu: {n}",
+  "hover.parkNone": "Nta bisi iri muri gare ubu",
+  "hover.click": "Kanda urebe ibindi",
+  "hover.more": "+{n} izindi",
 };
 
 export default rw;

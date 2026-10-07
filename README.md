@@ -31,7 +31,8 @@ The network is also published as a standard GTFS feed at `/gtfs/k-connect-gtfs.z
 - Live map of real (LIVE) and simulated (DEMO) buses, stop boards, bus park boards, route pages
 - Conductor page (`/conductor`) and owner admin page (`/admin`) — see [docs/OWNER-GUIDE.md](docs/OWNER-GUIDE.md)
 - Passengers can share the bus they are on; buses merge; privacy-preserving
-- Trip planner A → B (changes of bus, walking, fares)
+- Hover cards on desktop: a bus (from, to, minutes to its next stop) or a bus park (every bus in it)
+- Trip planner A → B (changes of bus, walking, fares), drawn as one bright line start to destination
 - Arrival alerts by phone notification (Web Push)
 - Satellite view, 3D view (hills, 3D buildings, tilt/rotate, globe) and country-wide map (Rwanda)
 - English, Kinyarwanda, French, Kiswahili; installable; offline map cache
