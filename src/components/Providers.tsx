@@ -25,6 +25,8 @@ export default function Providers({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!useApp.getState().locale) set({ locale: detectLocale() });
+    // computers (usually on wifi) get the satellite photos by default; phones keep the lighter map
+    if (!useApp.getState().lookChosen && window.innerWidth >= 1024) set({ mapStyle: "satellite" });
     ensureNetwork();
     const stopLive = startLive();
     const stopRideLoop = startRideLoop();

@@ -24,7 +24,7 @@ if (process.env.GEO) {
 if (process.env.LOCALE || process.env.STATE) {
   // STATE: extra saved settings as JSON, e.g. {"view3d":true,"mapStyle":"satellite"}
   const state = { locale: process.env.LOCALE ?? "en", demoMode: "map", theme: "auto", ...JSON.parse(process.env.STATE ?? "{}") };
-  await page.evaluateOnNewDocument((st) => localStorage.setItem("k-connect-settings", JSON.stringify({ state: st, version: 0 })), state);
+  await page.evaluateOnNewDocument((st) => localStorage.setItem("k-connect-settings", JSON.stringify({ state: st, version: 1 })), state);
 }
 await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: process.env.SCHEME ?? "light" }]);
 if (process.env.VIEW === "desktop") await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });

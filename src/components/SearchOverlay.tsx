@@ -102,9 +102,9 @@ export default function SearchOverlay({ onClose, onPick }: { onClose: () => void
   const empty = results && !results.routes.length && !results.parks.length && !results.stops.length && !results.places.length;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-surface md:inset-auto md:top-3 md:left-3 md:h-[min(640px,calc(100dvh-24px))] md:w-[400px] md:rounded-3xl md:border md:border-line md:shadow-sheet">
+    <div className="glass-strong rise fixed inset-0 z-50 flex flex-col md:inset-auto md:top-3 md:left-[100px] md:h-[min(640px,calc(100dvh-24px))] md:w-[420px] md:rounded-[28px]">
       <div className="flex items-center gap-2 border-b border-line p-3">
-        <button type="button" onClick={onClose} aria-label={t("common.back")} className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-surface-2">
+        <button type="button" onClick={onClose} aria-label={t("common.back")} className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-card-hover">
           <IconBack />
         </button>
         <input
@@ -113,7 +113,7 @@ export default function SearchOverlay({ onClose, onPick }: { onClose: () => void
           onChange={(e) => setQ(e.target.value)}
           placeholder={t("search.placeholder")}
           aria-label={t("map.search")}
-          className="h-11 min-w-0 flex-1 rounded-xl bg-surface-2 px-3.5 text-[16px] outline-none focus:ring-2 focus:ring-brand"
+          className="h-11 min-w-0 flex-1 rounded-xl bg-card px-3.5 text-[16px] outline-none focus:ring-2 focus:ring-brand"
           enterKeyHint="search"
         />
       </div>
@@ -180,7 +180,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 function Item({ icon, title, sub, onClick }: { icon: React.ReactNode; title: string; sub: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex min-h-13 w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-surface-2">
+    <button type="button" onClick={onClick} className="flex min-h-13 w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-card-hover">
       <span className="flex w-10 shrink-0 justify-center">{icon}</span>
       <span className="min-w-0">
         <span className="block truncate font-semibold">{title}</span>

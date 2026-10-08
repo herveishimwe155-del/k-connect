@@ -6,6 +6,7 @@ import { useFleet } from "@/lib/fleet.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { IconPark, IconStop, IconUmbrella } from "../icons.tsx";
 import { Card, Muted, RouteChip, SectionTitle } from "../ui.tsx";
+import ArrivalsTimeline from "../charts/ArrivalsTimeline.tsx";
 import AlertBox from "./AlertBox.tsx";
 import { BoardRowItem } from "./BoardRows.tsx";
 import { Loading, NotFound, SheetHeader, useFocus } from "./common.tsx";
@@ -58,6 +59,15 @@ export default function StopSheet({ id }: { id: string }) {
         <Link href={`/park/${park.id}`} className="mt-3 flex items-center gap-2 rounded-2xl bg-brand-soft px-3 py-2.5 text-sm font-semibold text-brand">
           <IconPark size={18} /> {t("stop.atPark", { park: park.name })}
         </Link>
+      )}
+
+      {rows.length > 0 && (
+        <>
+          <SectionTitle>{t("stop.timeline")}</SectionTitle>
+          <Card className="px-4 pt-4 pb-2">
+            <ArrivalsTimeline rows={rows} />
+          </Card>
+        </>
       )}
 
       <SectionTitle>{t("stop.next")}</SectionTitle>

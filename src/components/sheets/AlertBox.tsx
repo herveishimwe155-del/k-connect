@@ -33,7 +33,7 @@ export default function AlertBox({ rows }: { rows: BoardRow[] }) {
         return (
           <div key={a.id} className="mt-2 flex items-center gap-2 rounded-xl bg-live-soft px-3 py-2 text-sm font-semibold text-live">
             <span className="flex-1">{t("alert.on", { ref: r.pattern.pattern.ref, to: r.pattern.pattern.to, n: a.minutes })}</span>
-            <button type="button" onClick={() => removeAlert(a)} className="rounded-lg bg-surface px-2 py-1 text-xs text-danger">
+            <button type="button" onClick={() => removeAlert(a)} className="rounded-lg bg-card px-2 py-1 text-xs text-danger">
               {t("alert.cancel")}
             </button>
           </div>

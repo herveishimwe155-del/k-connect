@@ -1,6 +1,6 @@
 "use client";
-import { useSyncExternalStore } from "react";
 import type { Locale } from "@/i18n/index.ts";
+import { useHydrated } from "@/lib/hydrated.ts";
 import { useApp } from "@/lib/store.ts";
 import en, { type SiteKey, type SiteMessages } from "./en.ts";
 import fr from "./fr.ts";
@@ -20,15 +20,7 @@ export function siteTranslator(locale: Locale): SiteT {
   };
 }
 
-const noop = () => () => {};
-/** false while the server-rendered HTML is being hydrated, true afterwards */
-export function useHydrated(): boolean {
-  return useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  );
-}
+export { useHydrated };
 
 /**
  * Website translations. The page is pre-rendered in English; after it loads it switches to the
