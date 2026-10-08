@@ -84,5 +84,8 @@ check("finished passenger bus leaves the map", !rows.some((r) => r[0] === d.trip
 
 await rpc("kc_ride_end", { p_token: b.token });
 await admin("set_conductor_active", { id: c.id, active: false });
+// remove the test's own trips so they never count as real use in the control centre
+const cleaned = await rpc<RpcResult>("kc_admin_cleanup_tests", { p_pass: pass, p_trips: [a.tripId, d.tripId].filter(Boolean) });
+check("test trips removed afterwards", cleaned.ok === true, cleaned);
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll passenger checks passed.");
 process.exitCode = failures ? 1 : 0;

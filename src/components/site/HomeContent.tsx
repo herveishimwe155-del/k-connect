@@ -2,12 +2,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
+import { haversine } from "@/core/geo.ts";
 import { useFleet } from "@/lib/fleet.ts";
+import { useHydrated } from "@/lib/hydrated.ts";
+import { useApp, useT } from "@/lib/store.ts";
 import { useSiteT } from "@/site/i18n/index.ts";
-import { IconBell, IconBus, IconClock, IconDownload, IconLayers, IconPark, IconPhone, IconRoute, IconSignal, IconTicket, IconUsers } from "../icons.tsx";
+import ForecastStrip from "../charts/ForecastStrip.tsx";
+import { IconBell, IconBus, IconClock, IconDownload, IconLayers, IconPark, IconPhone, IconPlace, IconRoute, IconSignal, IconTicket, IconUsers } from "../icons.tsx";
+import { useServiceForecast } from "../shell/Chrome.tsx";
 import ContactForm from "./ContactForm.tsx";
-import { ButtonLink, Container, Eyebrow, Faq, IconTile, PhoneShot, Section, SectionHead } from "./parts.tsx";
+import { ButtonLink, Container, Eyebrow, Faq, IconTile, PhoneShot, Section, SectionHead, TiltCard } from "./parts.tsx";
 
 export interface NetworkStats {
   routes: number;
@@ -30,20 +35,107 @@ function LiveNow() {
   const { fleet } = useFleet(5000);
   if (!fleet.live.length) return null;
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-live-soft px-3 py-1.5 text-sm font-bold text-live">
+    <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold text-live">
       <span className="live-dot" />
       {t("hero.liveNow", { n: fleet.live.length })}
     </span>
   );
 }
 
-function Feature({ icon, title, body }: { icon: ReactNode; title: string; body: string }) {
+/** Right side of the hero: what is happening on the network right now (like the weather cards of a forecast app). */
+function LiveCards() {
+  const t = useT();
+  const ix = useApp((s) => s.net);
+  const { fleet } = useFleet(3000);
+  const f = useServiceForecast();
+  const hydrated = useHydrated();
+  const parks = useMemo(() => {
+    if (!ix) return [];
+    return ix.net.parks
+      .map((p) => ({ p, routes: ix.patternList.filter((g) => p.stops.includes(g.pattern.stops[0])).length }))
+      .sort((a, b) => b.routes - a.routes)
+      .slice(0, 3);
+  }, [ix]);
+  if (!hydrated || !ix) return <div className="hidden min-h-[420px] lg:block" />;
+  const total = f.live + f.demo;
   return (
-    <div className="rounded-3xl border border-line bg-surface p-6 transition-shadow hover:shadow-sheet">
-      <IconTile>{icon}</IconTile>
-      <h3 className="mt-4 text-lg font-bold">{title}</h3>
-      <p className="mt-1.5 text-pretty text-muted">{body}</p>
+    <div className="flex flex-col gap-3">
+      <TiltCard className="rise p-6">
+        <div className="pointer-events-none absolute -top-16 -right-14 h-48 w-48 rounded-full bg-brand opacity-25 blur-3xl" aria-hidden />
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          <IconPlace size={18} className="text-brand" />
+          {t("now.title")}
+        </div>
+        <div className="mt-2 flex items-end gap-3">
+          <span className="text-[84px] leading-none font-light tracking-tighter">{total}</span>
+          <span className="mb-3 text-sm text-muted">{t("now.buses")}</span>
+        </div>
+        <div className="mt-5 grid grid-cols-3 gap-2 border-t border-line pt-4 text-sm">
+          <div>
+            <div className="flex items-center gap-1.5 text-xs text-muted">
+              <span className="live-dot" /> {t("now.live")}
+            </div>
+            <div className="mt-0.5 text-lg font-semibold tabular">{f.live}</div>
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5 text-xs text-muted">
+              <IconRoute size={14} /> {t("now.routes")}
+            </div>
+            <div className="mt-0.5 text-lg font-semibold tabular">{ix.net.routes.length}</div>
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5 text-xs text-muted">
+              <IconClock size={14} /> {t("now.wait")}
+            </div>
+            <div className="mt-0.5 text-lg font-semibold tabular">{f.wait ? `~${f.wait} min` : "—"}</div>
+          </div>
+        </div>
+      </TiltCard>
+      {parks.map(({ p, routes }, i) => (
+        <Link key={p.id} href={`/park/${p.id}`} className="block">
+          <TiltCard className="rise flex items-center gap-3 px-5 py-4" style={{ animationDelay: `${100 + i * 80}ms` }}>
+            <div className="flex w-full items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="text-[11px] font-semibold text-muted">{t("park.title")}</div>
+                <div className="truncate text-lg font-semibold">{p.name}</div>
+                <div className="text-xs text-muted">
+                  {routes} {t("now.routes")} · {t("park.onMap")}
+                </div>
+              </div>
+              <span className="text-[42px] leading-none font-light tracking-tight tabular">
+                {fleet.all.filter((v) => haversine(v.pos, [p.lon, p.lat]) <= p.radius).length}
+              </span>
+              <IconPark size={20} className="text-brand" />
+            </div>
+          </TiltCard>
+        </Link>
+      ))}
     </div>
+  );
+}
+
+function Forecast() {
+  const t = useT();
+  const f = useServiceForecast();
+  if (!useHydrated() || !f.points.length) return null;
+  return (
+    <div className="glass rise rounded-[26px] px-3 pt-3 pb-1" style={{ animationDelay: "200ms" }}>
+      <div className="flex items-baseline justify-between px-2">
+        <span className="text-sm font-bold">{t("forecast.title")}</span>
+        <span className="text-xs text-faint">{t("forecast.note")}</span>
+      </div>
+      <ForecastStrip points={f.points} nowHour={f.nowHour} className="mt-1" />
+    </div>
+  );
+}
+
+function Feature({ icon, title, body, delay }: { icon: ReactNode; title: string; body: string; delay: number }) {
+  return (
+    <TiltCard className="rise p-6" style={{ animationDelay: `${delay}ms` }}>
+      <IconTile>{icon}</IconTile>
+      <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+      <p className="mt-1.5 text-pretty text-muted">{body}</p>
+    </TiltCard>
   );
 }
 
@@ -54,7 +146,7 @@ function BusPill({ kind }: { kind: "live" | "demo" }) {
       302
     </span>
   ) : (
-    <span className="inline-flex h-8 min-w-14 items-center justify-center rounded-full border-2 border-dashed border-[#12823b] bg-surface px-3 text-sm font-extrabold text-[#12823b]">
+    <span className="inline-flex h-8 min-w-14 items-center justify-center rounded-full border-2 border-dashed border-[#3ddc77] bg-card px-3 text-sm font-extrabold text-[#3ddc77]">
       302
     </span>
   );
@@ -67,22 +159,27 @@ export default function HomeContent({ stats }: { stats: NetworkStats }) {
     <>
       <OpenInstalledAppOnMap />
 
-      {/* hero: the real Kigali network as a backdrop */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-no-repeat opacity-[0.22] [background-position:right_-260px_top_-40px] [background-size:1150px] max-md:[background-position:center_top_-120px] max-md:[background-size:900px] dark:opacity-30"
-          style={{ backgroundImage: "url(/site/network.svg)" }}
-        />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" aria-hidden />
-        <Container className="relative grid items-center gap-12 pt-10 pb-14 md:grid-cols-[1.15fr_0.85fr] md:pt-20 md:pb-24">
-          <div>
+      {/* hero: Kigali's hills in 3D, the headline on the left, the network right now on the right */}
+      <section className="relative -mt-[76px] flex min-h-[100svh] flex-col overflow-hidden pt-[76px]">
+        <div className="absolute inset-0" aria-hidden>
+          <Image src="/site/hero-3d.webp" alt="" fill priority unoptimized className="ken-burns object-cover object-center" />
+          <div
+            className="absolute inset-0"
+            style={{ background: "linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 38%, color-mix(in srgb, var(--bg) 10%, transparent) 75%)" }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{ background: "linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, transparent) 0%, transparent 28%, transparent 62%, var(--bg) 100%)" }}
+          />
+        </div>
+        <Container className="relative grid flex-1 items-center gap-10 py-10 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="rise">
             <Eyebrow>
               <span className="h-2 w-2 rounded-full bg-sun" />
               {t("hero.eyebrow")}
             </Eyebrow>
-            <h1 className="mt-5 text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl">{t("hero.title")}</h1>
-            <p className="mt-5 max-w-xl text-lg text-pretty text-muted sm:text-xl">{t("hero.body")}</p>
+            <h1 className="mt-6 text-6xl leading-[0.98] font-medium tracking-tight text-balance sm:text-7xl lg:text-[88px]">{t("hero.title")}</h1>
+            <p className="mt-6 max-w-xl text-lg text-pretty text-muted sm:text-xl">{t("hero.body")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/map">{t("hero.cta")}</ButtonLink>
               <ButtonLink href="/plan" variant="secondary">
@@ -94,63 +191,69 @@ export default function HomeContent({ stats }: { stats: NetworkStats }) {
               <span className="text-sm text-muted">{t("hero.langs")}</span>
             </div>
           </div>
-          <div className="flex justify-center md:justify-end">
-            <PhoneShot src="/site/phone-map.webp" alt={t("hero.shotAlt")} priority className="rotate-[2deg]" />
-          </div>
+          <LiveCards />
         </Container>
-        <Container className="relative pb-6">
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-4">
-            {[
-              [stats.routes, t("stats.routes")],
-              [stats.stops, t("stats.stops")],
-              [stats.parks, t("stats.parks")],
-              [4, t("stats.langs")],
-            ].map(([n, label]) => (
-              <div key={String(label)} className="bg-surface px-5 py-5 text-center">
-                <dt className="sr-only">{label}</dt>
-                <dd className="text-3xl font-extrabold tracking-tight text-brand tabular">{n}</dd>
-                <dd className="text-sm font-semibold text-muted">{label}</dd>
-              </div>
-            ))}
-          </dl>
+        <Container className="relative w-full pb-8">
+          <Forecast />
         </Container>
       </section>
+
+      <Section className="pt-6 sm:pt-10">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            [stats.routes, t("stats.routes")],
+            [stats.stops, t("stats.stops")],
+            [stats.parks, t("stats.parks")],
+            [4, t("stats.langs")],
+          ].map(([n, label]) => (
+            <TiltCard key={String(label)} className="px-5 py-6 text-center">
+              <dt className="sr-only">{label}</dt>
+              <dd className="text-5xl font-light tracking-tight tabular">{n}</dd>
+              <dd className="mt-1 text-sm font-semibold text-muted">{label}</dd>
+            </TiltCard>
+          ))}
+        </dl>
+      </Section>
 
       <Section>
         <SectionHead title={t("feat.title")} sub={t("feat.sub")} />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Feature icon={<IconBus size={22} />} title={t("feat.live.t")} body={t("feat.live.b")} />
-          <Feature icon={<IconClock size={22} />} title={t("feat.minutes.t")} body={t("feat.minutes.b")} />
-          <Feature icon={<IconPark size={22} />} title={t("feat.parks.t")} body={t("feat.parks.b")} />
-          <Feature icon={<IconRoute size={22} />} title={t("feat.plan.t")} body={t("feat.plan.b")} />
-          <Feature icon={<IconBell size={22} />} title={t("feat.alerts.t")} body={t("feat.alerts.b")} />
-          <Feature icon={<IconTicket size={22} />} title={t("feat.fares.t")} body={t("feat.fares.b")} />
-          <Feature icon={<IconLayers size={22} />} title={t("feat.views.t")} body={t("feat.views.b")} />
-          <Feature icon={<IconSignal size={22} />} title={t("feat.light.t")} body={t("feat.light.b")} />
+          <Feature delay={0} icon={<IconBus size={22} />} title={t("feat.live.t")} body={t("feat.live.b")} />
+          <Feature delay={50} icon={<IconClock size={22} />} title={t("feat.minutes.t")} body={t("feat.minutes.b")} />
+          <Feature delay={100} icon={<IconPark size={22} />} title={t("feat.parks.t")} body={t("feat.parks.b")} />
+          <Feature delay={150} icon={<IconRoute size={22} />} title={t("feat.plan.t")} body={t("feat.plan.b")} />
+          <Feature delay={200} icon={<IconBell size={22} />} title={t("feat.alerts.t")} body={t("feat.alerts.b")} />
+          <Feature delay={250} icon={<IconTicket size={22} />} title={t("feat.fares.t")} body={t("feat.fares.b")} />
+          <Feature delay={300} icon={<IconLayers size={22} />} title={t("feat.views.t")} body={t("feat.views.b")} />
+          <Feature delay={350} icon={<IconSignal size={22} />} title={t("feat.light.t")} body={t("feat.light.b")} />
         </div>
       </Section>
 
-      <Section id="how" tone="surface">
+      <Section id="how">
         <SectionHead title={t("how.title")} sub={t("how.sub")} />
         <ol className="grid gap-4 md:grid-cols-3">
-          {([
-            [<IconPhone key="i" size={22} />, t("how.1.t"), t("how.1.b")],
-            [<IconUsers key="i" size={22} />, t("how.2.t"), t("how.2.b")],
-            [<IconBus key="i" size={22} />, t("how.3.t"), t("how.3.b")],
-          ] as const).map(([icon, title, body], i) => (
-            <li key={title} className="relative rounded-3xl border border-line bg-bg p-6">
-              <span className="absolute top-5 right-6 text-5xl font-extrabold text-line tabular" aria-hidden>
-                {i + 1}
-              </span>
-              <IconTile>{icon}</IconTile>
-              <h3 className="mt-4 text-lg font-bold">{title}</h3>
-              <p className="mt-1.5 text-pretty text-muted">{body}</p>
+          {(
+            [
+              [<IconPhone key="i" size={22} />, t("how.1.t"), t("how.1.b")],
+              [<IconUsers key="i" size={22} />, t("how.2.t"), t("how.2.b")],
+              [<IconBus key="i" size={22} />, t("how.3.t"), t("how.3.b")],
+            ] as const
+          ).map(([icon, title, body], i) => (
+            <li key={title}>
+              <TiltCard className="h-full p-6">
+                <span className="absolute top-3 right-5 text-7xl font-light text-line tabular" aria-hidden>
+                  {i + 1}
+                </span>
+                <IconTile>{icon}</IconTile>
+                <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+                <p className="mt-1.5 text-pretty text-muted">{body}</p>
+              </TiltCard>
             </li>
           ))}
         </ol>
 
-        <div className="mt-12 rounded-3xl border border-line bg-bg p-6 sm:p-8">
-          <h3 className="text-2xl font-extrabold tracking-tight">{t("honest.title")}</h3>
+        <div className="glass mt-12 rounded-[26px] p-6 sm:p-8">
+          <h3 className="text-2xl font-medium tracking-tight">{t("honest.title")}</h3>
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div className="flex gap-4">
               <BusPill kind="live" />
@@ -176,27 +279,29 @@ export default function HomeContent({ stats }: { stats: NetworkStats }) {
 
       <Section>
         <SectionHead title={t("shots.title")} />
-        <figure className="overflow-hidden rounded-3xl border border-line bg-surface shadow-sheet">
-          <Image src="/site/desktop-3d.webp" alt={t("shots.3d")} width={1440} height={900} unoptimized className="h-auto w-full" />
-          <figcaption className="px-5 py-4 text-sm font-semibold text-muted">{t("shots.3d")}</figcaption>
+        <figure className="[perspective:1800px]">
+          <div className="glass overflow-hidden rounded-[28px] p-2 transition-transform duration-700 [transform:rotateX(9deg)] hover:[transform:rotateX(0deg)]">
+            <Image src="/site/desktop-3d.webp" alt={t("shots.3d")} width={1440} height={900} unoptimized className="h-auto w-full rounded-[22px]" />
+          </div>
+          <figcaption className="mt-4 text-center text-sm font-semibold text-muted">{t("shots.3d")}</figcaption>
         </figure>
-        <div className="mt-10 grid justify-items-center gap-10 sm:grid-cols-3">
+        <div className="mt-16 grid justify-items-center gap-12 [perspective:1400px] sm:grid-cols-3">
           {(
             [
-              ["/site/phone-stop.webp", t("shots.stop")],
-              ["/site/phone-park.webp", t("shots.park")],
-              ["/site/phone-plan.webp", t("shots.plan")],
+              ["/site/phone-stop.webp", t("shots.stop"), "rotateY(14deg)"],
+              ["/site/phone-park.webp", t("shots.park"), "translateY(-18px)"],
+              ["/site/phone-plan.webp", t("shots.plan"), "rotateY(-14deg)"],
             ] as const
-          ).map(([src, caption]) => (
+          ).map(([src, caption, tf]) => (
             <figure key={src} className="flex max-w-[300px] flex-col items-center">
-              <PhoneShot src={src} alt={caption} />
-              <figcaption className="mt-4 text-center text-sm font-semibold text-pretty text-muted">{caption}</figcaption>
+              <PhoneShot src={src} alt={caption} className="transition-transform duration-500 hover:[transform:none]" style={{ transform: tf }} />
+              <figcaption className="mt-5 text-center text-sm font-semibold text-pretty text-muted">{caption}</figcaption>
             </figure>
           ))}
         </div>
       </Section>
 
-      <Section tone="surface">
+      <Section>
         <SectionHead title={t("install.title")} sub={t("install.sub")} />
         <div className="mx-auto grid max-w-4xl gap-4 md:grid-cols-2">
           {(
@@ -205,39 +310,44 @@ export default function HomeContent({ stats }: { stats: NetworkStats }) {
               [t("install.iphone.t"), t("install.iphone.b")],
             ] as const
           ).map(([title, body]) => (
-            <div key={title} className="flex gap-4 rounded-3xl border border-line bg-bg p-6">
-              <IconTile>
-                <IconDownload size={22} />
-              </IconTile>
-              <div>
-                <h3 className="text-lg font-bold">{title}</h3>
-                <p className="mt-1 text-pretty text-muted">{body}</p>
+            <TiltCard key={title} className="p-6">
+              <div className="flex gap-4">
+                <IconTile>
+                  <IconDownload size={22} />
+                </IconTile>
+                <div>
+                  <h3 className="text-lg font-semibold">{title}</h3>
+                  <p className="mt-1 text-pretty text-muted">{body}</p>
+                </div>
               </div>
-            </div>
+            </TiltCard>
           ))}
         </div>
       </Section>
 
       <Section>
         <div className="grid gap-4 md:grid-cols-2">
-          <Link href="/conductors" className="group rounded-3xl bg-brand p-8 text-brand-ink transition hover:brightness-110">
+          <Link href="/conductors" className="group relative overflow-hidden rounded-[26px] bg-brand p-8 text-brand-ink shadow-glass transition hover:-translate-y-1">
+            <div className="pointer-events-none absolute -right-16 -bottom-20 h-64 w-64 rounded-full bg-white opacity-20 blur-3xl" aria-hidden />
             <IconBus size={32} />
-            <h3 className="mt-6 text-2xl font-extrabold tracking-tight">{t("aud.cond.t")}</h3>
+            <h3 className="mt-6 text-3xl font-medium tracking-tight">{t("aud.cond.t")}</h3>
             <p className="mt-2 max-w-md text-pretty opacity-90">{t("aud.cond.b")}</p>
             <span className="mt-6 inline-flex items-center gap-2 font-bold underline-offset-4 group-hover:underline">{t("aud.cond.cta")} →</span>
           </Link>
-          <Link href="/partners" className="group rounded-3xl border border-line bg-surface p-8 transition hover:shadow-sheet">
-            <span className="text-brand">
-              <IconRoute size={32} />
-            </span>
-            <h3 className="mt-6 text-2xl font-extrabold tracking-tight">{t("aud.part.t")}</h3>
-            <p className="mt-2 max-w-md text-pretty text-muted">{t("aud.part.b")}</p>
-            <span className="mt-6 inline-flex items-center gap-2 font-bold text-brand underline-offset-4 group-hover:underline">{t("aud.part.cta")} →</span>
+          <Link href="/partners" className="block">
+            <TiltCard className="h-full p-8">
+              <span className="text-brand">
+                <IconRoute size={32} />
+              </span>
+              <h3 className="mt-6 text-3xl font-medium tracking-tight">{t("aud.part.t")}</h3>
+              <p className="mt-2 max-w-md text-pretty text-muted">{t("aud.part.b")}</p>
+              <span className="mt-6 inline-flex items-center gap-2 font-bold text-brand">{t("aud.part.cta")} →</span>
+            </TiltCard>
           </Link>
         </div>
       </Section>
 
-      <Section tone="surface">
+      <Section>
         <SectionHead title={t("faq.title")} />
         <Faq
           items={[
@@ -258,18 +368,22 @@ export default function HomeContent({ stats }: { stats: NetworkStats }) {
         </div>
       </Section>
 
-      <section className="bg-brand text-brand-ink">
-        <Container className="flex flex-col items-start justify-between gap-6 py-14 md:flex-row md:items-center">
-          <h2 className="max-w-xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{t("final.title")}</h2>
-          <Link
-            href="/map"
-            className="inline-flex h-14 items-center gap-2 rounded-full bg-white px-8 text-lg font-bold text-[#0072bb] shadow-lg transition hover:brightness-95"
-          >
-            <span className="live-dot" />
-            {t("final.cta")}
-          </Link>
-        </Container>
-      </section>
+      <Section className="pb-24">
+        <div className="relative overflow-hidden rounded-[32px] p-10 sm:p-14">
+          <Image src="/site/hero-3d.webp" alt="" fill unoptimized className="object-cover" aria-hidden />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#03121d]/90 via-[#03121d]/60 to-[#0072bb]/40" aria-hidden />
+          <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+            <h2 className="max-w-xl text-4xl font-medium tracking-tight text-balance text-white sm:text-5xl">{t("final.title")}</h2>
+            <Link
+              href="/map"
+              className="inline-flex h-14 shrink-0 items-center gap-2 rounded-full bg-white px-8 text-lg font-bold text-[#0072bb] shadow-lg transition hover:-translate-y-0.5"
+            >
+              <span className="live-dot" />
+              {t("final.cta")}
+            </Link>
+          </div>
+        </div>
+      </Section>
     </>
   );
 }

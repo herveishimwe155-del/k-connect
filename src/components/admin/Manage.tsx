@@ -33,7 +33,7 @@ export function LiveTrips({ data, act, onRefresh }: { data: Overview; act: Act; 
                 {t.plate ?? "no plate"} · {t.source === "conductor" ? (t.conductor ?? "conductor") : `${t.riders} passenger(s)`} · last position {ago(t.lastPing)}
               </span>
               {t.offRoute && <span className="rounded bg-demo-soft px-1.5 font-bold text-demo">off route</span>}
-              {t.crowding && <span className="rounded bg-surface-2 px-1.5">{t.crowding}</span>}
+              {t.crowding && <span className="rounded bg-card px-1.5">{t.crowding}</span>}
               <button type="button" className={`${btnGhost} ml-auto`} onClick={() => act("end_trip", { id: t.id })}>
                 End
               </button>

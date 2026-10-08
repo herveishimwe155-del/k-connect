@@ -6,6 +6,7 @@ import { join } from "node:path";
 import puppeteer from "puppeteer-core";
 import { cumulative, decodePolyline, pointAt } from "../src/core/geo.ts";
 import type { Network } from "../src/core/types.ts";
+import { rpcRetry as rpc } from "../src/lib/api.ts";
 
 const [base = "http://localhost:3100", out = "shots"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -14,6 +15,8 @@ const pattern = net.patterns.find((p) => p.id === "8115381")!; // 302 CBD → Ki
 const line = decodePolyline(pattern.shape);
 const [lon, lat] = pointAt(line, cumulative(line), 3000).pos;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const pass = readFileSync(join(import.meta.dirname, "..", ".admin-passcode.txt"), "utf8").trim().split(/\r?\n/).pop()!.trim();
+const trips: string[] = [];
 let failures = 0;
 const check = (name: string, ok: boolean, detail?: unknown) => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : `  → ${JSON.stringify(detail)}`}`);
@@ -43,6 +46,8 @@ try {
   check("rider sees the sharing banner", text.includes("Stop sharing") && text.includes("→ Kimironko"), text.slice(0, 400));
   check("rider gets a thank-you", text.includes("People waiting for this bus can now see it"));
   await rider.screenshot({ path: join(out, "ride-sharing.png") });
+  const tripId = await rider.evaluate(() => JSON.parse(localStorage.getItem("k-connect-settings") ?? "{}")?.state?.ride?.tripId as string | undefined);
+  if (tripId) trips.push(tripId);
 
   const other = await phone();
   await other.goto(`${base}/route/302?dir=${pattern.id}`, { waitUntil: "domcontentloaded", timeout: 120000 });
@@ -61,6 +66,8 @@ try {
   check("the bus leaves the other phone's map", /0 live/.test(await other.evaluate(() => document.body.innerText)));
 } finally {
   await browser.close();
+  // remove the test's own trip so it never counts as real use in the control centre
+  if (trips.length) await rpc("kc_admin_cleanup_tests", { p_pass: pass, p_trips: trips }).catch(() => {});
 }
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll ride end-to-end checks passed.");
 process.exitCode = failures ? 1 : 0;

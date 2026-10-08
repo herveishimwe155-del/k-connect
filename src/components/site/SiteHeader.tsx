@@ -12,7 +12,7 @@ export function LanguageSelect({ className = "" }: { className?: string }) {
   const { t, locale } = useSiteT();
   const set = useApp((s) => s.set);
   return (
-    <label className={`relative h-10 items-center gap-1.5 rounded-full border border-line bg-surface pr-3 pl-3 text-sm font-semibold ${className}`}>
+    <label className={`relative h-10 items-center gap-1.5 rounded-full border border-card-line bg-card pr-3 pl-3 text-sm font-semibold ${className}`}>
       <IconGlobe size={16} className="text-muted" />
       <span className="sr-only">{t("nav.language")}</span>
       <select
@@ -41,8 +41,8 @@ export default function SiteHeader() {
     { href: "/#contact", label: t("nav.contact") },
   ];
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+    <header className="sticky top-0 z-40 px-3 pt-3">
+      <div className="glass mx-auto flex h-16 max-w-6xl items-center gap-3 rounded-full pr-3 pl-3">
         <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
           <BrandMark size={36} />
           <span className="text-lg font-extrabold tracking-tight whitespace-nowrap">K-connect</span>
@@ -52,7 +52,7 @@ export default function SiteHeader() {
             <Link
               key={l.href}
               href={l.href}
-              className={`rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-surface-2 ${path === l.href ? "text-brand" : "text-muted hover:text-text"}`}
+              className={`rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-card-hover ${path === l.href ? "text-brand" : "text-muted hover:text-text"}`}
             >
               {l.label}
             </Link>
@@ -71,7 +71,7 @@ export default function SiteHeader() {
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-card-line bg-card lg:hidden"
             aria-expanded={open}
             aria-label={t("nav.menu")}
           >
@@ -80,9 +80,9 @@ export default function SiteHeader() {
         </div>
       </div>
       {open && (
-        <nav className="border-t border-line bg-bg px-4 pt-2 pb-4 lg:hidden">
+        <nav className="glass-strong rise mx-auto mt-2 max-w-6xl rounded-[26px] px-3 pt-2 pb-4 lg:hidden">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3 text-base font-semibold hover:bg-surface-2">
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3 text-base font-semibold hover:bg-card-hover">
               {l.label}
             </Link>
           ))}
