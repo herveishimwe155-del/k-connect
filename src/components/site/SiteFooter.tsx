@@ -35,7 +35,7 @@ export default function SiteFooter() {
     },
   ];
   return (
-    <footer className="border-t border-line bg-surface">
+    <footer className="glass mt-8 rounded-none border-x-0 border-b-0">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">

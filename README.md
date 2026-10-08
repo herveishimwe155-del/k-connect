@@ -28,6 +28,7 @@ The network is also published as a standard GTFS feed at `/gtfs/k-connect-gtfs.z
 
 ## Features
 
+- Glass 3D design: frosted panels over the live 3D map, a time-of-day "service forecast", interactive charts
 - Website at `/` (conductors, partners, privacy, terms, contact form → owner's inbox); the map lives at `/map`
 - Live map of real (LIVE) and simulated (DEMO) buses, stop boards, bus park boards, route pages
 - Conductor page (`/conductor`) and owner control center (`/admin`: anonymous usage stats, inbox, conductors, announcements, routes) — see [docs/OWNER-GUIDE.md](docs/OWNER-GUIDE.md)

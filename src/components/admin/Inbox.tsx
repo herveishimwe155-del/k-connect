@@ -3,10 +3,10 @@ import { useState } from "react";
 import { ago, btnGhost, Panel, type Message, type Prefill } from "./shared.tsx";
 
 const KIND: Record<Message["kind"], { label: string; cls: string }> = {
-  rider: { label: "Rider", cls: "bg-surface-2 text-text" },
+  rider: { label: "Rider", cls: "bg-card text-text" },
   conductor: { label: "Conductor", cls: "bg-live-soft text-live" },
   partner: { label: "Partner", cls: "bg-brand-soft text-brand" },
-  other: { label: "Other", cls: "bg-surface-2 text-muted" },
+  other: { label: "Other", cls: "bg-card text-muted" },
 };
 const LANG: Record<string, string> = { en: "English", rw: "Kinyarwanda", fr: "French", sw: "Kiswahili" };
 
@@ -35,13 +35,13 @@ export default function InboxPanel({
       title="Inbox"
       sub="Messages from the website's contact form"
       right={
-        <div className="flex gap-1 rounded-xl bg-surface-2 p-1">
+        <div className="flex gap-1 rounded-xl bg-card p-1">
           {(["new", "done", "all"] as const).map((f) => (
             <button
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`h-8 rounded-lg px-3 text-sm font-semibold ${filter === f ? "bg-surface shadow-sm" : "text-muted"}`}
+              className={`h-8 rounded-lg px-3 text-sm font-semibold ${filter === f ? "bg-card shadow-sm" : "text-muted"}`}
             >
               {f === "new" ? "New" : f === "done" ? "Handled" : "All"} <span className="tabular text-faint">{counts[f]}</span>
             </button>

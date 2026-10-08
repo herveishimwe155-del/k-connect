@@ -77,11 +77,11 @@ async function webp(page: Page, name: string) {
 }
 
 // ---------- 3. app screenshots ----------
-const STATE = { locale: "en", demoMode: "map", demoModeChosen: true, theme: "light", mapStyle: "map", view3d: false };
+const STATE = { locale: "en", demoMode: "map", demoModeChosen: true, theme: "dark", mapStyle: "map", view3d: true, lookChosen: true };
 async function appPage(opts: { phone: boolean; state?: Record<string, unknown> }) {
   const page = await browser.newPage();
   await page.evaluateOnNewDocument((st) => localStorage.setItem("k-connect-settings", JSON.stringify({ state: st, version: 1 })), { ...STATE, ...opts.state });
-  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
   if (opts.phone) await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   else await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
   return page;
@@ -115,15 +115,15 @@ try {
   await cond.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "Seats available")?.click());
   await sleep(3000);
 
-  // phone: the map around the live bus
+  // phone: the map around the live bus (satellite photos for the pictures)
   {
-    const p = await appPage({ phone: true });
+    const p = await appPage({ phone: true, state: { mapStyle: "satellite" } });
     await open(p, "/map");
     await p.evaluate(async () => {
       const m = (window as unknown as Win).__kmap;
       const live = m.querySourceFeatures("buses").find((f) => f.properties.kind === "live");
       const c = live ? ((live.geometry as GeoJSON.Point).coordinates as [number, number]) : ([30.105, -1.9505] as [number, number]);
-      m.jumpTo({ center: c, zoom: 14.2, padding: { top: 0, bottom: 300, left: 0, right: 0 } });
+      m.jumpTo({ center: c, zoom: 14.4, pitch: 58, bearing: -20, padding: { top: 0, bottom: 300, left: 0, right: 0 } });
     });
     await sleep(7000);
     await webp(p, "phone-map.webp");
@@ -150,29 +150,38 @@ try {
     await webp(p, "phone-plan.webp");
     await p.close();
   }
-  // desktop: 3D satellite view of the city centre with a bus hover card
+  // desktop: the home screen as people see it on a computer (3D satellite, headline, live cards, forecast)
   {
     const p = await appPage({ phone: false, state: { view3d: true, mapStyle: "satellite" } });
-    await open(p, "/map", 4000);
-    await p.evaluate(() => (window as unknown as Win).__kmap.jumpTo({ center: [30.0619, -1.9465], zoom: 14.6, pitch: 62, bearing: -28 }));
-    await sleep(16000);
-    const bus = await p.evaluate(() => {
-      const m = (window as unknown as Win).__kmap;
-      const c = m.getCanvas();
-      const r = c.getBoundingClientRect();
-      // the bus nearest the middle of the open map (right of the side panel)
-      const f = m
-        .queryRenderedFeatures({ layers: ["bus-pill"] })
-        .map((b) => m.project((b.geometry as GeoJSON.Point).coordinates as [number, number]))
-        .filter((pt) => pt.x > 600 && pt.y > 250 && pt.y < c.clientHeight - 120)
-        .sort((a, b) => Math.hypot(a.x - 980, a.y - 560) - Math.hypot(b.x - 980, b.y - 560))[0];
-      return f ? { x: r.left + f.x, y: r.top + f.y } : null;
-    });
-    if (bus) {
-      await p.mouse.move(bus.x, bus.y);
-      await sleep(1500);
-    }
+    await open(p, "/map", 16000);
     await webp(p, "desktop-3d.webp");
+    await p.close();
+  }
+  // wide photo for the website backgrounds: Kigali's hills towards the horizon, no buttons or panels
+  {
+    const p = await appPage({ phone: false, state: { view3d: true, mapStyle: "satellite" } });
+    await p.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
+    await open(p, "/map", 3000);
+    await p.addStyleTag({ content: "main > :not(:first-child), main button, .maplibregl-control-container, .maplibregl-popup { display: none !important; }" });
+    await p.evaluate(() => {
+      const m = (window as unknown as Win).__kmap;
+      // no labels, stops or buses: just the hills, the city and the coloured bus routes
+      for (const l of m.getStyle().layers) if (l.type === "symbol" || l.type === "circle") m.setLayoutProperty(l.id, "visibility", "none");
+      // golden hour on the horizon
+      m.setSky({
+        "sky-color": "#0b1733",
+        "horizon-color": "#e39a57",
+        "fog-color": "#33405a",
+        "sky-horizon-blend": 0.55,
+        "horizon-fog-blend": 0.45,
+        "fog-ground-blend": 0.25,
+        "atmosphere-blend": 0.9,
+      });
+      m.jumpTo({ center: [30.075, -1.962], zoom: 13.1, pitch: 72, bearing: -32, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+    });
+    await sleep(18000);
+    await p.screenshot({ path: join(OUT, "hero-3d.webp"), type: "webp", quality: 78 });
+    console.log("hero-3d.webp");
     await p.close();
   }
 } finally {
@@ -189,16 +198,19 @@ try {
   await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
   const svg = readFileSync(join(OUT, "network.svg"), "utf8");
   const phone = `data:image/webp;base64,${readFileSync(join(OUT, "phone-map.webp")).toString("base64")}`;
+  const hero = `data:image/webp;base64,${readFileSync(join(OUT, "hero-3d.webp")).toString("base64")}`;
   await page.setContent(
-    `<html><head><style>
-      body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#eef2f6;color:#0d1726;position:relative}
-      .net{position:absolute;right:-180px;top:-60px;width:1100px;opacity:.28}
+    `<html data-hero="1"><head><style>
+      body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#070b12 url(HERO) center/cover;color:#eef3f9;position:relative}
+      body:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#070b12 0%,rgba(7,11,18,.78) 45%,rgba(7,11,18,.2) 100%)}
+      .net{display:none}
       .txt{position:absolute;left:72px;top:96px;width:620px}
       .brand{display:flex;align-items:center;gap:18px;font-size:40px;font-weight:800;letter-spacing:-.02em}
       .mark{width:76px;height:76px;border-radius:23px;background:#0072bb;display:flex;align-items:center;justify-content:center}
-      h1{font-size:76px;line-height:1.02;letter-spacing:-.035em;margin:44px 0 22px;font-weight:800}
-      p{font-size:30px;color:#566274;margin:0;line-height:1.3}
-      .phone{position:absolute;right:86px;top:56px;width:300px;border-radius:44px;background:#0d1726;padding:11px;transform:rotate(3deg);box-shadow:0 30px 60px -20px rgba(13,23,38,.5)}
+      h1{font-size:80px;line-height:1;letter-spacing:-.04em;margin:44px 0 22px;font-weight:500}
+      p{font-size:29px;color:#a9b5c4;margin:0;line-height:1.3}
+      .txt,.phone{z-index:1}
+      .phone{position:absolute;right:86px;top:56px;width:300px;border-radius:44px;background:#05080d;padding:11px;transform:perspective(1200px) rotateY(-14deg) rotate(2deg);box-shadow:0 40px 80px -20px rgba(0,0,0,.8);border:1px solid rgba(255,255,255,.15)}
       .phone img{width:100%;display:block;border-radius:34px}
     </style></head><body>
       <div class="net">${svg}</div>
@@ -208,7 +220,7 @@ try {
         <p>Live buses in Kigali, minutes to your stop and every bus park. Free, in 4 languages.</p>
       </div>
       <div class="phone"><img src="${phone}"></div>
-    </body></html>`,
+    </body></html>`.replace("url(HERO)", `url(${hero})`),
   );
   await sleep(800);
   await page.screenshot({ path: join(ROOT, "src", "app", "opengraph-image.jpg"), type: "jpeg", quality: 86 });

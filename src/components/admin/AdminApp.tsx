@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { rpc, type RpcResult } from "@/lib/api.ts";
 import BrandMark from "../BrandMark.tsx";
+import { Backdrop } from "../site/parts.tsx";
 import InboxPanel from "./Inbox.tsx";
 import { Announcements, Conductors, DemoSetting, LiveTrips, RoutesTable } from "./Manage.tsx";
 import OverviewPanel from "./Overview.tsx";
@@ -136,8 +137,9 @@ export default function AdminApp() {
 
   if (!pass) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-bg px-4">
-        <div className="w-full max-w-sm rounded-3xl border border-line bg-surface p-6 shadow-sheet">
+      <main className="relative isolate flex min-h-dvh items-center justify-center bg-bg px-4">
+        <Backdrop />
+        <div className="glass rise w-full max-w-sm rounded-[28px] p-7">
           <BrandMark size={48} />
           <h1 className="mt-4 text-2xl font-extrabold tracking-tight">K-connect control center</h1>
           <p className="mt-1 text-sm text-muted">For the K-connect owner only.</p>
@@ -162,9 +164,10 @@ export default function AdminApp() {
   const unread = stats?.unread ?? messages?.filter((m) => !m.done).length ?? 0;
 
   return (
-    <div className="min-h-dvh bg-bg">
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
+    <div className="relative isolate min-h-dvh bg-bg">
+      <Backdrop />
+      <header className="sticky top-0 z-30 px-3 pt-3">
+        <div className="glass mx-auto flex h-16 max-w-7xl items-center gap-3 rounded-full pr-3 pl-3">
           <BrandMark size={36} />
           <div className="leading-tight">
             <div className="font-extrabold tracking-tight">K-connect</div>
@@ -183,13 +186,13 @@ export default function AdminApp() {
           </nav>
         </div>
         {/* phones: the sections as a scrolling row */}
-        <div className="no-scrollbar flex gap-1 overflow-x-auto px-4 pb-2 lg:hidden">
+        <div className="no-scrollbar mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-1 pt-2 pb-1 lg:hidden">
           {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold ${tab === t.id ? "bg-brand text-brand-ink" : "border border-line bg-surface"}`}
+              className={`h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold ${tab === t.id ? "bg-brand text-brand-ink" : "glass"}`}
             >
               {t.label}
               {t.id === "inbox" && unread > 0 && <span className="ml-1.5 rounded-full bg-danger px-1.5 text-xs text-white">{unread}</span>}
@@ -200,14 +203,14 @@ export default function AdminApp() {
 
       <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6">
         <nav className="hidden w-52 shrink-0 lg:block" aria-label="Control center sections">
-          <ul className="sticky top-24 space-y-1">
+          <ul className="glass sticky top-24 space-y-1 rounded-[24px] p-2">
             {TABS.map((t) => (
               <li key={t.id}>
                 <button
                   type="button"
                   onClick={() => setTab(t.id)}
                   className={`flex h-10 w-full items-center justify-between rounded-xl px-3 text-left text-sm font-semibold ${
-                    tab === t.id ? "bg-brand-soft text-brand" : "text-muted hover:bg-surface-2 hover:text-text"
+                    tab === t.id ? "bg-brand-soft text-brand" : "text-muted hover:bg-card-hover hover:text-text"
                   }`}
                 >
                   {t.label}

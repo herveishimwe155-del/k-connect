@@ -99,7 +99,7 @@ export function DailyColumns({ data, label }: { data: { day: string; value: numb
         </svg>
         {h && hover != null && (
           <div
-            className="pointer-events-none absolute top-0 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs shadow-sheet"
+            className="pointer-events-none absolute top-0 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs shadow-sheet"
             style={{ left: `${((pad.l + hover * slot + slot / 2) / W) * 100}%`, transform: `translateX(${hover > data.length * 0.7 ? "-100%" : hover < data.length * 0.3 ? "0" : "-50%"})` }}
           >
             <div className="text-sm font-extrabold tabular">{fmtInt(h.value)}</div>
@@ -144,7 +144,7 @@ export function RankedBars({ rows, empty }: { rows: { key: string; label: ReactN
             <span className="min-w-0 truncate">{r.label}</span>
             <span className="shrink-0 font-bold tabular">{fmtInt(r.value)}</span>
           </div>
-          <div className="mt-1 h-2 rounded-full bg-surface-2">
+          <div className="mt-1 h-2 rounded-full bg-card">
             <div className="h-2 rounded-full bg-chart" style={{ width: `${Math.max(3, (r.value / max) * 100)}%` }} />
           </div>
         </li>

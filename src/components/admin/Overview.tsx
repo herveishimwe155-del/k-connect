@@ -9,16 +9,16 @@ function Tile({ label, value, note, onClick }: { label: string; value: ReactNode
   const body = (
     <>
       <div className="text-sm font-semibold text-muted">{label}</div>
-      <div className="mt-1 text-3xl font-extrabold tracking-tight">{value}</div>
+      <div className="mt-1 text-4xl font-light tracking-tight">{value}</div>
       {note && <div className="mt-1 text-xs text-muted">{note}</div>}
     </>
   );
   return onClick ? (
-    <button type="button" onClick={onClick} className="rounded-2xl border border-line bg-surface p-4 text-left transition hover:border-brand hover:shadow-sheet">
+    <button type="button" onClick={onClick} className="glass rounded-[22px] p-4 text-left transition hover:-translate-y-0.5 hover:border-brand">
       {body}
     </button>
   ) : (
-    <div className="rounded-2xl border border-line bg-surface p-4">{body}</div>
+    <div className="glass rounded-[22px] p-4">{body}</div>
   );
 }
 
@@ -37,9 +37,10 @@ export default function OverviewPanel({ stats, onInbox }: { stats: Stats | null;
     <div className="flex flex-col gap-4">
       {/* the one headline number, then today's tiles */}
       <div className="grid gap-3 lg:grid-cols-[1.2fr_2fr]">
-        <div className="flex flex-col justify-between rounded-2xl bg-brand p-5 text-brand-ink">
+        <div className="relative flex flex-col justify-between overflow-hidden rounded-[24px] bg-brand p-6 text-brand-ink shadow-glass [&>:not([aria-hidden])]:relative">
+          <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white opacity-25 blur-3xl" aria-hidden />
           <div className="text-sm font-semibold opacity-90">Phones using K-connect today</div>
-          <div className="mt-2 text-6xl font-extrabold tracking-tight">{fmtInt(t.visitors)}</div>
+          <div className="relative mt-2 text-[84px] leading-none font-light tracking-tighter">{fmtInt(t.visitors)}</div>
           <div className="mt-2 text-sm opacity-90">
             {fmtInt(v.map ?? 0)} map opens · {fmtInt((v.stop ?? 0) + (v.park ?? 0))} stop and bus park boards · {fmtInt(v.plan ?? 0)} trip plans
           </div>

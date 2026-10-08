@@ -9,7 +9,7 @@ export type ContactKind = "rider" | "conductor" | "partner" | "other";
 const KINDS: ContactKind[] = ["rider", "conductor", "partner", "other"];
 
 const field =
-  "w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base outline-none transition-shadow placeholder:text-faint focus:border-brand focus:ring-4 focus:ring-brand/15";
+  "w-full rounded-xl border border-card-line bg-card px-3.5 py-3 text-base outline-none transition-shadow placeholder:text-faint focus:border-brand focus:ring-4 focus:ring-brand/15";
 
 /** Contact form: messages go to the owner's inbox in the control centre. */
 export default function ContactForm({ kind: initialKind = "rider" }: { kind?: ContactKind }) {
@@ -58,7 +58,7 @@ export default function ContactForm({ kind: initialKind = "rider" }: { kind?: Co
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-3xl border border-line bg-surface p-5 shadow-sheet sm:p-7" noValidate>
+    <form onSubmit={submit} className="glass space-y-4 rounded-[26px] p-5 sm:p-7" noValidate>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-muted">{t("contact.as")}</legend>
         <div className="flex flex-wrap gap-2">
@@ -69,7 +69,7 @@ export default function ContactForm({ kind: initialKind = "rider" }: { kind?: Co
               onClick={() => setKind(k)}
               aria-pressed={kind === k}
               className={`h-10 rounded-full border px-4 text-sm font-semibold transition-colors ${
-                kind === k ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface hover:bg-surface-2"
+                kind === k ? "border-brand bg-brand text-brand-ink" : "border-card-line bg-card hover:bg-card-hover"
               }`}
             >
               {t(`contact.kind.${k}`)}
