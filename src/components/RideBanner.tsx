@@ -35,13 +35,13 @@ export default function RideBanner() {
             <RouteChip route={g.route} size="sm" />
             <span className="truncate">→ {g.pattern.to}</span>
           </Link>
-          <button type="button" onClick={() => stopRide()} className="shrink-0 rounded-xl bg-surface px-3 py-1.5 text-sm font-bold text-danger">
+          <button type="button" onClick={() => stopRide()} className="shrink-0 rounded-xl bg-card px-3 py-1.5 text-sm font-bold text-danger">
             {t("ride.stop")}
           </button>
         </div>
       )}
       {notice && (
-        <div role="status" className="pointer-events-auto flex items-start gap-2 rounded-2xl border border-line bg-surface px-3 py-2.5 text-sm shadow-sheet">
+        <div role="status" className="pointer-events-auto flex items-start gap-2 rounded-2xl border border-line bg-card px-3 py-2.5 text-sm shadow-sheet">
           <p className="flex-1">{t(notice.key, notice.vars)}</p>
           <button type="button" aria-label={t("common.close")} onClick={() => set({ rideNotice: null })} className="text-muted">
             <IconClose size={18} />

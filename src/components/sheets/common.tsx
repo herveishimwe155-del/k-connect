@@ -18,18 +18,18 @@ export function SheetHeader({ icon, title, sub, right }: { icon?: ReactNode; tit
   const t = useT();
   const router = useRouter();
   return (
-    <header className="sticky top-0 z-10 -mx-4 mb-1 flex items-start gap-2 bg-surface px-4 pt-1 pb-3">
+    <header className="sticky top-0 z-10 -mx-4 -mt-4 mb-2 flex items-start gap-2 border-b border-line px-4 pt-4 pb-3 backdrop-blur-2xl" style={{ background: "var(--glass-strong)" }}>
       <button
         type="button"
         onClick={() => (window.history.length > 1 ? router.back() : router.push("/map"))}
         aria-label={t("common.back")}
-        className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-surface-2"
+        className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card hover:bg-card-hover"
       >
         <IconBack />
       </button>
       {icon && <div className="mt-1 shrink-0">{icon}</div>}
       <div className="min-w-0 flex-1 pt-1">
-        <h1 className="text-xl leading-tight font-extrabold break-words">{title}</h1>
+        <h1 className="text-2xl leading-tight font-semibold tracking-tight break-words">{title}</h1>
         {sub && <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">{sub}</div>}
       </div>
       {right}

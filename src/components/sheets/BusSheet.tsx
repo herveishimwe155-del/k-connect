@@ -8,6 +8,7 @@ import { startRide } from "@/lib/ride.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { IconShare } from "../icons.tsx";
 import { Card, CrowdBadge, KindTag, Muted, RouteChip, SectionTitle } from "../ui.tsx";
+import TripProgress from "../charts/TripProgress.tsx";
 import { Loading, SheetHeader, useFocus } from "./common.tsx";
 
 export default function BusSheet({ id }: { id: string }) {
@@ -66,11 +67,11 @@ export default function BusSheet({ id }: { id: string }) {
           type="button"
           onClick={() => set({ follow: following ? null : v.id })}
           aria-pressed={following}
-          className={`h-11 flex-1 rounded-2xl text-sm font-bold ${following ? "bg-brand text-brand-ink" : "border border-line bg-surface"}`}
+          className={`h-11 flex-1 rounded-2xl text-sm font-bold ${following ? "bg-brand text-brand-ink" : "border border-line bg-card"}`}
         >
           {following ? t("common.following") : t("common.follow")}
         </button>
-        <button type="button" onClick={share} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-sm font-bold">
+        <button type="button" onClick={share} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-line bg-card text-sm font-bold">
           <IconShare size={18} /> {t("common.share")}
         </button>
       </div>
@@ -88,7 +89,20 @@ export default function BusSheet({ id }: { id: string }) {
         </div>
       )}
 
-      <Card className="mt-3 px-3 py-2.5 text-sm">
+      <SectionTitle>{t("bus.progress")}</SectionTitle>
+      <Card className="px-5 py-4">
+        <TripProgress
+          g={g}
+          along={along}
+          live={v.kind === "live"}
+          label={(() => {
+            const eta = etaSeconds(v, g, p.stops.length - 1, now);
+            return eta != null && eta > 0 ? t("bus.toEnd", { min: Math.max(1, Math.round(eta / 60)), place: p.to }) : undefined;
+          })()}
+        />
+      </Card>
+
+      <Card className="mt-3 px-3.5 py-3 text-sm">
         {v.kind === "demo" ? (
           <p className="text-muted">{t("bus.simulated")}</p>
         ) : (
@@ -129,7 +143,7 @@ export default function BusSheet({ id }: { id: string }) {
             <li key={`${si}-${k}`} className="relative flex min-h-11 items-center gap-3 pl-6">
               <span className="absolute top-0 bottom-0 left-[7px] w-1 rounded" style={{ background: passed ? "var(--border)" : g.route.color }} />
               <span
-                className="absolute left-0 h-[18px] w-[18px] rounded-full border-4 bg-surface"
+                className="absolute left-0 h-[18px] w-[18px] rounded-full border-4 bg-card"
                 style={{ borderColor: passed ? "var(--border)" : g.route.color }}
               />
               <Link href={`/stop/${s.id}`} className={`min-w-0 flex-1 truncate py-2 ${passed ? "text-faint" : "font-semibold"}`}>

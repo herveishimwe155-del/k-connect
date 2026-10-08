@@ -41,6 +41,8 @@ interface Settings {
   mapStyle: MapStyle;
   /** hills, 3D buildings, tilt and rotate */
   view3d: boolean;
+  /** the rider picked the map style or 3D themselves (otherwise computers get satellite photos) */
+  lookChosen: boolean;
 }
 
 interface AppState extends Settings {
@@ -101,9 +103,10 @@ export const useApp = create<AppState>()(
       locale: null,
       demoMode: "map",
       demoModeChosen: false,
-      theme: "auto",
+      theme: "dark",
       mapStyle: "map",
-      view3d: false,
+      view3d: true,
+      lookChosen: false,
       cameraGoto: null,
       net: null,
       netError: false,
@@ -127,7 +130,28 @@ export const useApp = create<AppState>()(
     {
       name: "k-connect-settings",
       storage: safeStorage,
-      partialize: (s) => ({ alerts: s.alerts.filter((a) => a.expiresAt > Date.now()), ride: s.ride, locale: s.locale, demoMode: s.demoMode, demoModeChosen: s.demoModeChosen, theme: s.theme, mapStyle: s.mapStyle, view3d: s.view3d }),
+      // v1 (Oct 2026 redesign): the cinematic dark 3D look becomes the default for everyone who had not chosen
+      version: 1,
+      migrate: (persisted, version) => {
+        const s = (persisted ?? {}) as Partial<Settings>;
+        if (version < 1) {
+          if (!s.theme || s.theme === "auto") s.theme = "dark";
+          s.view3d = true;
+          s.lookChosen = false;
+        }
+        return s as AppState;
+      },
+      partialize: (s) => ({
+        alerts: s.alerts.filter((a) => a.expiresAt > Date.now()),
+        ride: s.ride,
+        locale: s.locale,
+        demoMode: s.demoMode,
+        demoModeChosen: s.demoModeChosen,
+        theme: s.theme,
+        mapStyle: s.mapStyle,
+        view3d: s.view3d,
+        lookChosen: s.lookChosen,
+      }),
     },
   ),
 );

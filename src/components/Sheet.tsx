@@ -1,5 +1,5 @@
 "use client";
-// Bottom sheet on phones (drag between peek / half / full), side panel on wider screens.
+// Bottom sheet on phones (drag between peek / half / full), a glass panel on the right on wider screens.
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
@@ -18,7 +18,10 @@ export function useIsWide() {
   return wide;
 }
 
-export default function Sheet({ children, onInsets }: { children: ReactNode; onInsets: (i: { bottom: number; left: number }) => void }) {
+/** Width of the right-hand panel plus its margin (wider screens). */
+export const PANEL_W = 424;
+
+export default function Sheet({ children, onInsets }: { children: ReactNode; onInsets: (i: { bottom: number; right: number }) => void }) {
   const wide = useIsWide();
   const pathname = usePathname();
   const [snap, setSnap] = useState<Snap>(() => (pathname === "/map" ? "peek" : "half"));
@@ -47,7 +50,7 @@ export default function Sheet({ children, onInsets }: { children: ReactNode; onI
   const height = dragH ?? Math.round(vh * FRACTION[snap]);
 
   useLayoutEffect(() => {
-    onInsets(wide ? { bottom: 0, left: 420 } : { bottom: Math.min(height, vh * 0.6), left: 0 });
+    onInsets(wide ? { bottom: 0, right: PANEL_W } : { bottom: Math.min(height, vh * 0.6), right: 0 });
   }, [wide, height, vh, onInsets]);
 
   const onDown = (e: React.PointerEvent) => {
@@ -77,8 +80,8 @@ export default function Sheet({ children, onInsets }: { children: ReactNode; onI
 
   if (wide) {
     return (
-      <aside className="absolute top-3 bottom-3 left-3 z-20 flex w-[400px] flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-sheet">
-        <div ref={scroller} className="flex-1 overflow-y-auto px-4 pt-[76px] pb-6">
+      <aside className="glass rise absolute top-3 right-3 bottom-3 z-20 flex w-[400px] flex-col overflow-hidden rounded-[28px]">
+        <div ref={scroller} className="no-scrollbar flex-1 overflow-y-auto px-4 pt-4 pb-6">
           {children}
         </div>
       </aside>
@@ -87,11 +90,11 @@ export default function Sheet({ children, onInsets }: { children: ReactNode; onI
 
   return (
     <section
-      className="absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-3xl border-t border-line bg-surface shadow-sheet"
+      className="glass-strong absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-[28px] border-b-0"
       style={{ height, transition: dragH == null ? "height 220ms cubic-bezier(.2,.8,.2,1)" : "none" }}
     >
       <div
-        className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center"
+        className="flex h-6 shrink-0 cursor-grab touch-none items-center justify-center"
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -99,9 +102,9 @@ export default function Sheet({ children, onInsets }: { children: ReactNode; onI
         role="button"
         aria-label="Resize panel"
       >
-        <span className="h-1.5 w-10 rounded-full bg-surface-3" />
+        <span className="h-1.5 w-10 rounded-full bg-faint/50" />
       </div>
-      <div ref={scroller} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(env(safe-area-inset-bottom),16px)]">
+      <div ref={scroller} className="no-scrollbar flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[max(env(safe-area-inset-bottom),16px)]">
         {children}
       </div>
     </section>

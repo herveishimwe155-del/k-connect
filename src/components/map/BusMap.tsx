@@ -3,9 +3,10 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { version as MAPLIBRE_VERSION } from "maplibre-gl/package.json";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useApp, useT } from "@/lib/store.ts";
+import { locateUser, useApp, useT } from "@/lib/store.ts";
+import { IconLocate } from "../icons.tsx";
 import { useDark } from "@/lib/theme.ts";
-import { createMapController, type MapController, type MapLibre } from "./controller.ts";
+import { createMapController, type Insets, type MapController, type MapLibre } from "./controller.ts";
 
 // MapLibre 6 ships as ES modules: a main file and a worker that share one chunk. Loading them
 // from the same folder (copied to /public by scripts/copy-maplibre.ts) means phones download
@@ -20,11 +21,11 @@ function loadMapLibre(): Promise<MapLibre> {
   return runtime;
 }
 
-const mapButton = "flex h-11 w-11 items-center justify-center rounded-2xl border shadow-sheet transition-[bottom] duration-200";
-const idle = "border-line bg-surface text-text";
-const active = "border-brand bg-brand text-brand-ink";
+const mapButton = "flex h-11 w-11 items-center justify-center rounded-2xl transition";
+const idle = "glass text-text hover:bg-card-hover";
+const active = "border border-brand bg-brand text-brand-ink shadow-glass";
 
-export default function BusMap({ insets }: { insets: { bottom: number; left: number } }) {
+export default function BusMap({ insets }: { insets: Insets }) {
   const t = useT();
   const el = useRef<HTMLDivElement>(null);
   const ctl = useRef<MapController | null>(null);
@@ -71,37 +72,43 @@ export default function BusMap({ insets }: { insets: { bottom: number; left: num
     ctl.current?.setInsets(insets);
   }, [insets]);
 
-  // the locate button sits at the bottom right (MapShell); these stack above it
-  const base = insets.left > 0 ? 24 : insets.bottom + 12;
-
-  // MapLibre's CSS sets position:relative on its container, so size it from a wrapper
+  // locate, 3D and compass stack in the bottom-right corner of the open map (clear of every panel)
   return (
     <div className="absolute inset-0">
       <div ref={el} className="h-full w-full" role="application" aria-label="Map of Kigali buses" />
-      <button
-        type="button"
-        onClick={() => set({ view3d: !view3d })}
-        aria-pressed={view3d}
-        aria-label={t("map.toggle3d")}
-        className={`${mapButton} ${view3d ? active : idle} absolute right-3 z-10 text-sm font-extrabold`}
-        style={{ bottom: base + 52 }}
+      <div
+        className="absolute z-10 flex flex-col-reverse gap-2 transition-[bottom,right] duration-200"
+        style={{ right: insets.right + 12, bottom: insets.bottom + (insets.bottom > 0 ? 12 : 20) }}
       >
-        3D
-      </button>
-      {view3d && Math.abs(bearing) > 0.5 && (
         <button
           type="button"
-          onClick={() => ctl.current?.resetNorth()}
-          aria-label={t("map.north")}
-          className={`${mapButton} ${idle} absolute right-3 z-10`}
-          style={{ bottom: base + 104 }}
+          aria-label={t("map.locate")}
+          onClick={async () => {
+            const pos = await locateUser();
+            if (pos) set({ focus: { kind: "near", at: pos } });
+          }}
+          className={`${mapButton} ${idle} text-brand`}
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden style={{ transform: `rotate(${-bearing}deg)` }}>
-            <path d="M12 2 16 12H8Z" fill="#c62828" />
-            <path d="M12 22 8 12h8Z" fill="currentColor" opacity="0.45" />
-          </svg>
+          <IconLocate />
         </button>
-      )}
+        <button
+          type="button"
+          onClick={() => set({ view3d: !view3d, lookChosen: true })}
+          aria-pressed={view3d}
+          aria-label={t("map.toggle3d")}
+          className={`${mapButton} ${view3d ? active : idle} text-sm font-extrabold`}
+        >
+          3D
+        </button>
+        {view3d && Math.abs(bearing) > 0.5 && (
+          <button type="button" onClick={() => ctl.current?.resetNorth()} aria-label={t("map.north")} className={`${mapButton} ${idle}`}>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden style={{ transform: `rotate(${-bearing}deg)` }}>
+              <path d="M12 2 16 12H8Z" fill="#ff5a5a" />
+              <path d="M12 22 8 12h8Z" fill="currentColor" opacity="0.45" />
+            </svg>
+          </button>
+        )}
+      </div>
     </div>
   );
 }

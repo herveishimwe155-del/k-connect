@@ -66,20 +66,20 @@ export function Minutes({ seconds, kind }: { seconds: number; kind: Vehicle["kin
 
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
-    <div className="mt-5 mb-2 flex items-center justify-between px-1">
-      <h3 className="text-[13px] font-bold uppercase tracking-wider text-muted">{children}</h3>
+    <div className="mt-6 mb-2.5 flex items-center justify-between px-1">
+      <h3 className="text-[12px] font-bold tracking-[0.12em] text-muted uppercase">{children}</h3>
       {right}
     </div>
   );
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-line bg-surface ${className}`}>{children}</div>;
+  return <div className={`rounded-3xl border border-card-line bg-card ${className}`}>{children}</div>;
 }
 
 export function RowLink({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
   return (
-    <Link href={href} className={`flex min-h-14 items-center gap-3 px-3 py-2.5 transition-colors hover:bg-surface-2 active:bg-surface-3 ${className}`}>
+    <Link href={href} className={`flex min-h-14 items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-card-hover active:bg-card-hover ${className}`}>
       {children}
     </Link>
   );
@@ -91,7 +91,7 @@ export function Muted({ children, className = "" }: { children: ReactNode; class
 
 export function Pill({ children, onClick, active, href }: { children: ReactNode; onClick?: () => void; active?: boolean; href?: string }) {
   const cls = `inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-sm font-semibold transition-colors ${
-    active ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-text hover:bg-surface-2"
+    active ? "border-brand bg-brand text-brand-ink" : "border-card-line bg-card text-text hover:bg-card-hover"
   }`;
   return href ? (
     <Link href={href} className={cls}>

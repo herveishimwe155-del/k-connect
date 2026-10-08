@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* K-connect design tokens. Light by default (readable in Kigali sunshine), dark on request. */
+/* K-connect design tokens: cinematic glass over the live 3D map. Dark by default, light on request. */
 :root {
   --bg: #eef2f6;
   --surface: #ffffff;
@@ -20,56 +20,84 @@
   --demo-soft: #fff1c7;
   --danger: #c62828;
   --plan: #ff2e93; /* planned journey: one bright colour from start to destination */
-  --chart: #0072bb; /* control-centre charts (validated against the surface) */
+  --chart: #0072bb; /* charts (validated against the surface) */
   --shadow: 0 10px 30px -12px rgb(13 23 38 / 0.35);
+  /* glass panels floating over the map */
+  --glass: rgb(255 255 255 / 0.64);
+  --glass-strong: rgb(255 255 255 / 0.86);
+  --glass-border: rgb(255 255 255 / 0.75);
+  --glass-hi: rgb(255 255 255 / 0.9);
+  --glass-shadow: 0 18px 50px -18px rgb(13 23 38 / 0.38);
+  --card: rgb(255 255 255 / 0.62);
+  --card-hover: rgb(255 255 255 / 0.92);
+  --card-border: rgb(13 23 38 / 0.07);
+  --scrim: linear-gradient(180deg, rgb(238 242 246 / 0.75), rgb(238 242 246 / 0));
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b1118;
-    --surface: #121a24;
-    --surface-2: #18222e;
-    --surface-3: #212d3b;
-    --text: #e8eef5;
-    --muted: #a3afbe;
-    --faint: #6f7b8b;
-    --border: #253141;
-    --brand: #3aa7ec;
-    --brand-soft: #10324a;
-    --brand-ink: #04121c;
+    --bg: #070b12;
+    --surface: #0f1620;
+    --surface-2: #151e2a;
+    --surface-3: #1d2836;
+    --text: #eef3f9;
+    --muted: #a9b5c4;
+    --faint: #6c7a8c;
+    --border: rgb(255 255 255 / 0.1);
+    --brand: #47b3f5;
+    --brand-soft: rgb(71 179 245 / 0.16);
+    --brand-ink: #03121d;
     --live: #3ddc77;
-    --live-soft: #0f3420;
+    --live-soft: rgb(61 220 119 / 0.15);
     --demo: #f5c451;
-    --demo-soft: #3a2c07;
+    --demo-soft: rgb(245 196 81 / 0.15);
     --danger: #ff6b6b;
     --plan: #ff4fa6;
     --chart: #2f95d6;
     --shadow: 0 10px 30px -12px rgb(0 0 0 / 0.7);
+    --glass: rgb(12 18 28 / 0.48);
+    --glass-strong: rgb(10 15 24 / 0.76);
+    --glass-border: rgb(255 255 255 / 0.12);
+    --glass-hi: rgb(255 255 255 / 0.1);
+    --glass-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.75);
+    --card: rgb(255 255 255 / 0.05);
+    --card-hover: rgb(255 255 255 / 0.1);
+    --card-border: rgb(255 255 255 / 0.08);
+    --scrim: linear-gradient(180deg, rgb(7 11 18 / 0.7), rgb(7 11 18 / 0));
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0b1118;
-  --surface: #121a24;
-  --surface-2: #18222e;
-  --surface-3: #212d3b;
-  --text: #e8eef5;
-  --muted: #a3afbe;
-  --faint: #6f7b8b;
-  --border: #253141;
-  --brand: #3aa7ec;
-  --brand-soft: #10324a;
-  --brand-ink: #04121c;
+  --bg: #070b12;
+  --surface: #0f1620;
+  --surface-2: #151e2a;
+  --surface-3: #1d2836;
+  --text: #eef3f9;
+  --muted: #a9b5c4;
+  --faint: #6c7a8c;
+  --border: rgb(255 255 255 / 0.1);
+  --brand: #47b3f5;
+  --brand-soft: rgb(71 179 245 / 0.16);
+  --brand-ink: #03121d;
   --live: #3ddc77;
-  --live-soft: #0f3420;
+  --live-soft: rgb(61 220 119 / 0.15);
   --demo: #f5c451;
-  --demo-soft: #3a2c07;
+  --demo-soft: rgb(245 196 81 / 0.15);
   --danger: #ff6b6b;
   --plan: #ff4fa6;
   --chart: #2f95d6;
   --shadow: 0 10px 30px -12px rgb(0 0 0 / 0.7);
+  --glass: rgb(12 18 28 / 0.48);
+  --glass-strong: rgb(10 15 24 / 0.76);
+  --glass-border: rgb(255 255 255 / 0.12);
+  --glass-hi: rgb(255 255 255 / 0.1);
+  --glass-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.75);
+  --card: rgb(255 255 255 / 0.05);
+  --card-hover: rgb(255 255 255 / 0.1);
+  --card-border: rgb(255 255 255 / 0.08);
+  --scrim: linear-gradient(180deg, rgb(7 11 18 / 0.7), rgb(7 11 18 / 0));
   color-scheme: dark;
 }
 
@@ -93,9 +121,34 @@
   --color-danger: var(--danger);
   --color-plan: var(--plan);
   --color-chart: var(--chart);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-card-line: var(--card-border);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --shadow-sheet: var(--shadow);
+  --shadow-glass: var(--glass-shadow);
 }
+
+/* frosted glass: the panels float over the live map (and photos on the website) */
+@utility glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-hi);
+}
+@utility glass-strong {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-hi);
+}
+
 
 html,
 body {
@@ -177,12 +230,16 @@ body {
   display: none;
 }
 .kc-pop .maplibregl-popup-content {
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--surface);
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
   color: var(--text);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-hi);
   font-family: var(--font-sans);
   font-size: 13px;
   line-height: 1.35;
@@ -273,4 +330,36 @@ body {
 }
 .no-scrollbar {
   scrollbar-width: none;
+}
+
+/* entrance: panels rise softly into place */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes ken-burns {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-1.5%, -1%, 0);
+  }
+}
+.ken-burns {
+  animation: ken-burns 28s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .ken-burns {
+    animation: none;
+  }
 }

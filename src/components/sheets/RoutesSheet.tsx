@@ -30,7 +30,7 @@ export default function RoutesSheet() {
         onChange={(e) => setQ(e.target.value)}
         placeholder={t("routes.filter")}
         aria-label={t("routes.filter")}
-        className="h-11 w-full rounded-xl bg-surface-2 px-3.5 text-[16px] outline-none focus:ring-2 focus:ring-brand"
+        className="h-11 w-full rounded-xl bg-card px-3.5 text-[16px] outline-none focus:ring-2 focus:ring-brand"
       />
       {operators.map((op) => (
         <section key={op}>

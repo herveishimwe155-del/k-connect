@@ -40,9 +40,17 @@ type Nav = (href: string) => void;
 export interface MapController {
   destroy: () => void;
   setDark: (dark: boolean) => void;
-  setInsets: (insets: { bottom: number; left: number }) => void;
+  /** screen space covered by panels (the camera keeps things out from under them) */
+  setInsets: (insets: Insets) => void;
   /** turn the map back to north-up */
   resetNorth: () => void;
+}
+
+export interface Insets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
 }
 
 export type CameraListener = (c: { bearing: number; pitch: number }) => void;
@@ -204,7 +212,9 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
   let dark = initialDark;
   let destroyed = false;
   let styleReady = false;
-  let insets = { bottom: 0, left: 0 };
+  let insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
+  /** camera padding: the visible map area between the panels, plus a margin */
+  const pad = (m: number) => ({ top: insets.top + m, bottom: insets.bottom + m, left: insets.left + m, right: insets.right + m });
   const display = new Map<string, number>(); // smoothed along-distance of live buses
   let trail: LngLat[] = [];
   let trailFor: string | null = null;
@@ -599,7 +609,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
   }
 
   function gotoView(target: "kigali" | "rwanda") {
-    const padding = { top: 110, bottom: insets.bottom + 20, left: insets.left + 20, right: 20 };
+    const padding = pad(24);
     if (target === "rwanda") {
       map.fitBounds(RWANDA_BOUNDS, { padding, duration: 1600 });
       return;
@@ -625,7 +635,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
   }
 
   function frameCamera(focus: Focus, ix: NetIndex, fleet: Vehicle[]) {
-    const padding = { top: 90, bottom: insets.bottom + 24, left: insets.left + 24, right: 24 };
+    const padding = pad(24);
     const fly = (center: LngLat, zoom: number) => map.flyTo({ center, zoom: Math.max(map.getZoom(), zoom), padding, duration: 900, essential: true });
     switch (focus.kind) {
       case "stop": {
@@ -709,7 +719,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
         if (pts.length && first) {
           const b = new ml.LngLatBounds(pts[0], pts[0]);
           for (const p of pts) b.extend(p);
-          map.fitBounds(b, { padding: { top: 110, bottom: insets.bottom + 30, left: insets.left + 30, right: 30 }, duration: 900, maxZoom: 15.5 });
+          map.fitBounds(b, { padding: pad(30), duration: 900, maxZoom: 15.5 });
         }
       }
       return;
@@ -743,9 +753,15 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
     if (moveCamera) {
       if (st.focus.kind === "none" && !framedNetwork) {
         framedNetwork = true;
-        const b = new ml.LngLatBounds([ix.net.stops[0].lon, ix.net.stops[0].lat], [ix.net.stops[0].lon, ix.net.stops[0].lat]);
-        for (const s of ix.net.stops) b.extend([s.lon, s.lat]);
-        map.fitBounds(b, { padding: { top: 110, bottom: insets.bottom + 20, left: insets.left + 20, right: 20 }, duration: 0 });
+        if (st.view3d) {
+          // the cinematic opening: Kigali's hills tilted towards the horizon, the city centre in view
+          const small = container.clientWidth < 768;
+          map.jumpTo({ center: KIGALI_CENTER, zoom: small ? 11.9 : 12.5, pitch: small ? 60 : 64, bearing: -18, padding: pad(0) });
+        } else {
+          const b = new ml.LngLatBounds([ix.net.stops[0].lon, ix.net.stops[0].lat], [ix.net.stops[0].lon, ix.net.stops[0].lat]);
+          for (const s of ix.net.stops) b.extend([s.lon, s.lat]);
+          map.fitBounds(b, { padding: pad(20), duration: 0 });
+        }
       } else frameCamera(st.focus, ix, fleet);
     }
   }
@@ -812,7 +828,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
       }
       if (now - lastFollowMove > 800) {
         lastFollowMove = now;
-        map.easeTo({ center: followPos, duration: 750, padding: { top: 90, bottom: insets.bottom + 24, left: insets.left + 24, right: 24 } });
+        map.easeTo({ center: followPos, duration: 750, padding: pad(24) });
       }
     } else if (trail.length) {
       trail = [];
@@ -829,7 +845,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
   let hover: { kind: "bus" | "park"; id: string } | null = null;
   let hoverDrawnAt = 0;
   /** the card opens on the side that keeps it clear of the side panel, search bar and bottom sheet */
-  const fitPopup = () => popup?.setPadding({ top: 104, left: insets.left + 8, bottom: insets.bottom + 8, right: 8 });
+  const fitPopup = () => popup?.setPadding(pad(8));
   fitPopup();
 
   function hideHover() {

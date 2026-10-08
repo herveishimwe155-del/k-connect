@@ -7,14 +7,14 @@ import { DemoTag, LiveTag } from "./ui.tsx";
 
 function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="grid gap-1 rounded-2xl bg-surface-2 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0,1fr))` }}>
+    <div className="grid gap-1 rounded-2xl bg-card p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0,1fr))` }}>
       {options.map((o) => (
         <button
           key={o.v}
           type="button"
           onClick={() => onChange(o.v)}
           aria-pressed={value === o.v}
-          className={`h-10 rounded-xl px-2 text-sm font-semibold transition-colors ${value === o.v ? "bg-surface text-text shadow-sm" : "text-muted"}`}
+          className={`h-10 rounded-xl px-2 text-sm font-semibold transition-colors ${value === o.v ? "bg-brand text-brand-ink shadow-sm" : "text-muted hover:text-text"}`}
         >
           {o.label}
         </button>
@@ -28,17 +28,17 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
   const { demoMode, theme, locale, mapStyle, view3d, set } = useApp();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 md:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/35 backdrop-blur-[2px] md:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t("layers.title")}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-5 pb-[max(env(safe-area-inset-bottom),20px)] shadow-sheet md:rounded-3xl"
+        className="glass-strong rise max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] p-5 pb-[max(env(safe-area-inset-bottom),20px)] md:rounded-[28px]"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-extrabold">{t("layers.title")}</h2>
-          <button type="button" onClick={onClose} aria-label={t("common.close")} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-2">
+          <button type="button" onClick={onClose} aria-label={t("common.close")} className="flex h-10 w-10 items-center justify-center rounded-full bg-card">
             <IconClose />
           </button>
         </div>
@@ -46,7 +46,7 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
         <h3 className="mb-2 text-sm font-bold text-muted">{t("layers.mapStyle")}</h3>
         <Segmented<MapStyle>
           value={mapStyle}
-          onChange={(v) => set({ mapStyle: v })}
+          onChange={(v) => set({ mapStyle: v, lookChosen: true })}
           options={[
             { v: "map", label: t("style.map") },
             { v: "satellite", label: t("style.satellite") },
@@ -56,7 +56,7 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
         <h3 className="mt-5 mb-2 text-sm font-bold text-muted">{t("layers.view")}</h3>
         <Segmented<"2d" | "3d">
           value={view3d ? "3d" : "2d"}
-          onChange={(v) => set({ view3d: v === "3d" })}
+          onChange={(v) => set({ view3d: v === "3d", lookChosen: true })}
           options={[
             { v: "2d", label: "2D" },
             { v: "3d", label: "3D" },
@@ -74,7 +74,7 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
                 set({ cameraGoto: { target, seq: Date.now() } });
                 onClose();
               }}
-              className="h-11 rounded-xl border border-line text-sm font-semibold hover:bg-surface-2"
+              className="h-11 rounded-xl border border-line text-sm font-semibold hover:bg-card-hover"
             >
               {t(target === "kigali" ? "goto.kigali" : "goto.rwanda")}
             </button>
@@ -123,7 +123,7 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
           ]}
         />
 
-        <div className="mt-6 rounded-2xl bg-surface-2 p-4">
+        <div className="mt-6 rounded-2xl bg-card p-4">
           <h3 className="mb-2 font-bold">{t("home.howItWorks")}</h3>
           <div className="mb-2 flex gap-2">
             <LiveTag />

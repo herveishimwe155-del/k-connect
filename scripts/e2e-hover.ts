@@ -23,7 +23,7 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 await page.evaluateOnNewDocument(() =>
-  localStorage.setItem("k-connect-settings", JSON.stringify({ state: { locale: "en", demoMode: "map", demoModeChosen: true, theme: "light" }, version: 0 })),
+  localStorage.setItem("k-connect-settings", JSON.stringify({ state: { locale: "en", demoMode: "map", demoModeChosen: true, theme: "light", view3d: false, lookChosen: true }, version: 1 })),
 );
 await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
 await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });

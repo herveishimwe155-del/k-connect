@@ -9,6 +9,8 @@ import { fmtFare } from "@/lib/format.ts";
 import { startRide } from "@/lib/ride.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { Card, Muted, RouteChip, SectionTitle } from "../ui.tsx";
+import { departuresPerHour } from "@/lib/service-forecast.ts";
+import HourBars from "../charts/HourBars.tsx";
 import { Loading, NotFound, SheetHeader, useFocus } from "./common.tsx";
 
 export default function RouteSheet({ refId }: { refId: string }) {
@@ -74,11 +76,21 @@ export default function RouteSheet({ refId }: { refId: string }) {
         })}
       </div>
 
-      <Card className="mt-3 px-3 py-2.5 text-sm">
-        <p className="font-semibold">{hw ? t("route.frequencyNow", { n: hw }) : t("common.closed")}</p>
-        <p className="text-muted">
-          {t("route.busesOnRoute", { n: onRoute.length })} · {t("route.stops", { n: p.stops.length })} · {(p.length / 1000).toFixed(1)} km
+      <Card className="relative mt-3 overflow-hidden px-5 py-4">
+        <div className="pointer-events-none absolute -top-14 -right-10 h-40 w-40 rounded-full opacity-30 blur-3xl" style={{ background: route.color }} aria-hidden />
+        <div className="relative flex items-end gap-3">
+          <span className="text-[56px] leading-none font-light tracking-tight tabular">{onRoute.length}</span>
+          <span className="mb-1.5 text-sm text-muted">{t("route.onLineNow")}</span>
+        </div>
+        <p className="relative mt-2 text-sm font-semibold">{hw ? t("route.frequencyNow", { n: hw }) : t("common.closed")}</p>
+        <p className="relative text-sm text-muted">
+          {t("route.stops", { n: p.stops.length })} · {(p.length / 1000).toFixed(1)} km
         </p>
+      </Card>
+
+      <SectionTitle>{t("route.byHour")}</SectionTitle>
+      <Card className="px-4 pt-5 pb-3">
+        <HourBars points={departuresPerHour([{ headway: route.headway }])} nowHour={Math.floor(kigaliSeconds(now) / 3600)} unit={(n) => t("forecast.buses", { n })} />
       </Card>
 
       {!ride && (
@@ -102,7 +114,7 @@ export default function RouteSheet({ refId }: { refId: string }) {
                 >
                   <span className="absolute top-0 bottom-0 -left-[17px] w-1 rounded" style={{ background: g.route.color }} />
                   <span
-                    className={`rounded-full px-2 py-0.5 ${v.kind === "live" ? "text-white" : "border border-dashed bg-surface"}`}
+                    className={`rounded-full px-2 py-0.5 ${v.kind === "live" ? "text-white" : "border border-dashed bg-card"}`}
                     style={v.kind === "live" ? { background: g.route.color } : { borderColor: g.route.color, color: g.route.color }}
                   >
                     {p.ref} {v.kind === "live" ? t("tag.live") : t("tag.demo")}
@@ -111,7 +123,7 @@ export default function RouteSheet({ refId }: { refId: string }) {
               ))}
               <div className="relative flex min-h-10 items-center pl-6">
                 <span className="absolute top-0 bottom-0 left-[7px] w-1 rounded" style={{ background: g.route.color }} />
-                <span className="absolute left-0 h-[18px] w-[18px] rounded-full border-4 bg-surface" style={{ borderColor: g.route.color }} />
+                <span className="absolute left-0 h-[18px] w-[18px] rounded-full border-4 bg-card" style={{ borderColor: g.route.color }} />
                 <Link href={`/stop/${s.id}`} className="min-w-0 flex-1 truncate py-2 font-semibold">
                   {s.approx ? t("stop.nearPlace", { place: s.name }) : s.name}
                 </Link>

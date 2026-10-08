@@ -169,3 +169,17 @@ export const IconArrowRight = ({ size, ...p }: P) => (
     <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 );
+export const IconMap = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2Z" />
+    <path d="M9 4v14M15 6v14" />
+  </svg>
+);
+export const IconGrid = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" />
+    <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" />
+    <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" />
+    <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" />
+  </svg>
+);
