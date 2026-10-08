@@ -180,6 +180,7 @@ try {
   await cond.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "End trip")?.click()).catch(() => {});
   await sleep(3000);
   await admin("set_conductor_active", { id: added.id, active: false });
+  await rpc("kc_admin_cleanup_tests", { p_pass: pass }); // keep test trips out of the owner's statistics
 }
 
 // ---------- 4. link preview image (WhatsApp, Facebook, X) ----------

@@ -82,6 +82,7 @@ try {
 } finally {
   await browser.close();
   await admin("set_conductor_active", { id: added.id, active: false });
+  await rpc("kc_admin_cleanup_tests", { p_pass: pass }); // keep test trips out of the owner's statistics
 }
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll live end-to-end checks passed.");
 process.exitCode = failures ? 1 : 0;

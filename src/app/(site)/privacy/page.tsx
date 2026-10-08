@@ -31,6 +31,20 @@ export default function PrivacyPage() {
       </section>
 
       <section>
+        <h2>Counting visitors, without knowing who they are</h2>
+        <p>
+          To know whether K-connect is useful, your phone makes up a random number and sends it to us with the kinds of pages you open (for
+          example &ldquo;a stop page&rdquo;, &ldquo;the trip planner&rdquo;, or which bus park). We keep only a scrambled code made from that
+          number and the date. That lets us count how many phones used K-connect each day and which stops are looked at most, but we cannot link
+          one day to the next or connect anything to you.
+        </p>
+        <p>
+          The scrambled codes are deleted after 90 days; only daily totals remain. Nothing is sent if your browser asks websites not to track
+          you.
+        </p>
+      </section>
+
+      <section>
         <h2>If you share the bus you are on</h2>
         <p>
           When you tap &ldquo;I&apos;m on this bus&rdquo;, your phone sends its position every few seconds while you ride. Everyone else sees only the

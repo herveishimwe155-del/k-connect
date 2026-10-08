@@ -30,7 +30,7 @@ The network is also published as a standard GTFS feed at `/gtfs/k-connect-gtfs.z
 
 - Website at `/` (conductors, partners, privacy, terms, contact form → owner's inbox); the map lives at `/map`
 - Live map of real (LIVE) and simulated (DEMO) buses, stop boards, bus park boards, route pages
-- Conductor page (`/conductor`) and owner admin page (`/admin`) — see [docs/OWNER-GUIDE.md](docs/OWNER-GUIDE.md)
+- Conductor page (`/conductor`) and owner control center (`/admin`: anonymous usage stats, inbox, conductors, announcements, routes) — see [docs/OWNER-GUIDE.md](docs/OWNER-GUIDE.md)
 - Passengers can share the bus they are on; buses merge; privacy-preserving
 - Hover cards on desktop: a bus (from, to, minutes to its next stop) or a bus park (every bus in it)
 - Trip planner A → B (changes of bus, walking, fares), drawn as one bright line start to destination

@@ -4,6 +4,7 @@
 import { project } from "@/core/geo.ts";
 import type { MessageKey } from "@/i18n/index.ts";
 import { rpc, type RpcResult } from "./api.ts";
+import { track } from "./usage.ts";
 import { useApp } from "./store.ts";
 
 const REPORT_MS = 8000;
@@ -56,6 +57,7 @@ export async function startRide(patternId: string, tripId?: string): Promise<voi
       return;
     }
     set({ ride: { token: String(r.token), tripId: String(r.tripId), patternId, startedAt: Date.now() }, rideNotice: { key: "ride.thanks" } });
+    track("share");
   } catch {
     set({ rideNotice: { key: "cond.error" } });
   }

@@ -99,5 +99,11 @@ check("deactivated conductor's session no longer works", (await rpc<RpcResult>("
 const cfg = await rpc<RpcResult>("kc_config");
 check("public config readable", cfg.demoMode === "map" && Array.isArray(cfg.alerts), cfg);
 
+const stats = await rpc<RpcResult>("kc_admin_stats", { p_pass: pass });
+check("control centre statistics work", stats.ok && Array.isArray(stats.days) && (stats.days as unknown[]).length === 30, stats.error);
+check("statistics refuse a wrong passcode", (await rpc<RpcResult>("kc_admin_stats", { p_pass: "wrong" })).error === "bad_passcode");
+const cleaned = await rpc<RpcResult>("kc_admin_cleanup_tests", { p_pass: pass });
+check("test conductor and its trips removed", cleaned.ok && Number(cleaned.removed) >= 1, cleaned);
+
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll backend checks passed.");
 process.exitCode = failures ? 1 : 0;

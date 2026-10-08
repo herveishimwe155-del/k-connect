@@ -2,6 +2,7 @@
 // Arrival alerts on this phone: browser push subscription + K-connect alert subscriptions.
 import { b64uDecode } from "@/core/webpush.ts";
 import { rpc, SUPABASE_URL, type RpcResult } from "./api.ts";
+import { track } from "./usage.ts";
 import { useApp } from "./store.ts";
 
 export interface ActiveAlert {
@@ -46,6 +47,7 @@ export async function addAlert(patternId: string, k: number, minutes: number): P
     if (!r.ok) return "alert.failed";
     const alert: ActiveAlert = { id: Number(r.id), patternId, k, minutes, endpoint: sub.endpoint, expiresAt: Date.now() + 2 * 3600 * 1000 };
     set({ alerts: [...useApp.getState().alerts.filter((a) => !(a.patternId === patternId && a.k === k)), alert] });
+    track("alert");
     // a confirmation notification proves alerts work on this phone
     fetch(`${SUPABASE_URL}/functions/v1/kc-alerts`, {
       method: "POST",

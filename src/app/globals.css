@@ -20,6 +20,7 @@
   --demo-soft: #fff1c7;
   --danger: #c62828;
   --plan: #ff2e93; /* planned journey: one bright colour from start to destination */
+  --chart: #0072bb; /* control-centre charts (validated against the surface) */
   --shadow: 0 10px 30px -12px rgb(13 23 38 / 0.35);
   color-scheme: light;
 }
@@ -43,6 +44,7 @@
     --demo-soft: #3a2c07;
     --danger: #ff6b6b;
     --plan: #ff4fa6;
+    --chart: #2f95d6;
     --shadow: 0 10px 30px -12px rgb(0 0 0 / 0.7);
     color-scheme: dark;
   }
@@ -66,6 +68,7 @@
   --demo-soft: #3a2c07;
   --danger: #ff6b6b;
   --plan: #ff4fa6;
+  --chart: #2f95d6;
   --shadow: 0 10px 30px -12px rgb(0 0 0 / 0.7);
   color-scheme: dark;
 }
@@ -89,6 +92,7 @@
   --color-demo-soft: var(--demo-soft);
   --color-danger: var(--danger);
   --color-plan: var(--plan);
+  --color-chart: var(--chart);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --shadow-sheet: var(--shadow);
 }

@@ -34,26 +34,27 @@ There are 41 routes, 371 stops and 23 bus parks, all taken from OpenStreetMap. F
 
 **Minutes are only shown for LIVE buses.** When a route has no live bus, the stop says *"usually every ~X min"*. Those frequencies are estimates from a 2019 World Bank survey of real Kigali bus trips. Once a real bus shares its position on a route, the demo buses on that route disappear.
 
-## 3. Your admin page
+## 3. Your control center (admin page)
 
 Open **/admin** and enter your passcode. The passcode is saved only on your computer, in this file:
-`C:\Users\herve\Bustrack\.admin-passcode.txt`
+`C:UsersherveBustrack.admin-passcode.txt`
 Keep it private. After 8 wrong tries the page locks for 30 minutes.
 
-On the admin page you can:
+The control center has five sections:
 
-- **Live trips:** see every bus sharing its position right now and end a trip if needed.
-- **Conductors:** add a conductor (name, phone, operator). You get a code like `ABCD-2345`, which is **shown only once**. Use **"Send by WhatsApp"** to send it to the conductor. You can also make a new code, or turn a conductor off.
+- **Overview:** how many phones used K-connect today and over the last 30 days, live buses now, trips shared, active conductors, arrival alerts, the most viewed stops, bus parks and routes, and each conductor's trips this week. Hover over a bar to see its exact number, or open "Show as a table". Phones are counted anonymously (see the website's privacy page), so the numbers show use without identifying anyone.
+- **Inbox:** messages from the website's contact form. Reply on WhatsApp or by email with one tap, mark them handled, or delete them. For a conductor asking to join, **Create conductor code** fills in the conductor form for you.
+- **Buses & conductors:**
+  - *Live trips:* every bus sharing its position right now. You can end a trip if needed.
+  - *Conductors:* add a conductor (name, phone, operator). You get a code like `ABCD-2345`, which is **shown only once**. Use **"Send by WhatsApp"** to send it. You can also make a new code, or turn a conductor off.
 - **Announcements:** post a message that scrolls at the top of everyone's screen, for example *"Road closed at Sonatubes until 14:00"*. English is required; the other languages are optional.
-- **Demo buses:** choose what riders see by default:
-  - *Hidden*;
-  - *On the map only*, the normal setting;
-  - *Map + minutes*, for presentations to Ecofleet, investors or the City. Demo buses then also give minutes, still labelled DEMO.
-- **Routes:** correct a fare, or add Ecofleet's new code (A1, B2…) next to a route number. Riders see it immediately.
+- **Routes & settings:**
+  - *Demo buses:* choose what riders see by default: *Hidden*; *On the map only* (the normal setting); or *Map + minutes*, for presentations to Ecofleet, investors or the City (demo buses then also give minutes, still labelled DEMO).
+  - *Routes:* correct a fare, or add Ecofleet's new code (A1, B2…) next to a route number. Riders see it immediately.
 
 ## 4. Signing up a conductor (5 minutes)
 
-1. In **/admin → Conductors**, type their name and phone, choose the operator, and press **Add**.
+1. In **/admin → Buses & conductors**, type their name and phone, choose the operator, and press **Add**. (If they wrote through the website, use **Create conductor code** in the Inbox instead.)
 2. Press **Send by WhatsApp**. The message contains the code and the link.
 3. On the conductor's phone (any Android smartphone with internet and GPS):
    - Open the link and enter the code. This is needed only once on that phone.
