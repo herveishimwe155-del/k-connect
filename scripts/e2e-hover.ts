@@ -70,7 +70,8 @@ if (parkAt) {
 
 // 2. a bus on the road (not inside a park)
 await settle("window.__kmap.jumpTo({ center: [30.0815, -1.9535], zoom: 14 })");
-const busAt = await page.evaluate(() => {
+// the map redraws buses every 100 ms; give a slow (software-rendered) map a few tries
+const findBuses = () => page.evaluate(() => {
   const m = (window as unknown as Win).__kmap;
   const parks = m.queryRenderedFeatures({ layers: ["parks"] }).map((p) => m.project((p.geometry as GeoJSON.Point).coordinates as [number, number]));
   const c = m.getCanvas();
@@ -84,6 +85,11 @@ const busAt = await page.evaluate(() => {
   buses.splice(0, buses.length, ...buses.filter((b) => document.elementFromPoint(r.left + b.pt.x, r.top + b.pt.y) === c));
   return buses.slice(0, 4).map((b) => ({ id: b.id, x: r.left + b.pt.x, y: r.top + b.pt.y }));
 });
+let busAt = await findBuses();
+for (let i = 0; i < 5 && !busAt.length; i++) {
+  await wait(1500);
+  busAt = await findBuses();
+}
 check(!!busAt?.length, "buses on the road are visible");
 let minutesSeen = false;
 for (const [i, { id }] of (busAt ?? []).entries()) {
