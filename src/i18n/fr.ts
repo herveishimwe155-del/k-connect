@@ -104,6 +104,7 @@ const fr: Messages = {
   "ticker.preview": "Aperçu de K-connect : les vrais bus apparaissent en DIRECT quand le receveur ou des passagers partagent leur position. Les bus DÉMO sont simulés.",
   "about.data": "Données des lignes © contributeurs OpenStreetMap",
   "about.gtfs": "Télécharger le réseau (GTFS)",
+  "about.site": "À propos de K-connect, confidentialité et contact",
   "map.locate": "Afficher ma position",
   "map.layers": "Carte et réglages",
   "map.search": "Rechercher",

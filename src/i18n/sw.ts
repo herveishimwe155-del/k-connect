@@ -104,6 +104,7 @@ const sw: Messages = {
   "ticker.preview": "Toleo la majaribio la K-connect: mabasi halisi yanaonekana kama MUBASHARA kondakta au abiria wanaposhiriki mahali yalipo. Mabasi ya MAJARIBIO yanaigwa.",
   "about.data": "Data ya njia © wachangiaji wa OpenStreetMap",
   "about.gtfs": "Pakua mtandao wa njia (GTFS)",
+  "about.site": "Kuhusu K-connect, faragha na mawasiliano",
   "map.locate": "Onyesha mahali nilipo",
   "map.layers": "Ramani na mipangilio",
   "map.search": "Tafuta",

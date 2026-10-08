@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Providers from "@/components/Providers.tsx";
+import { SITE_URL } from "@/site/url.ts";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://k-connect-sigma.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: { default: "K-connect · Live buses in Kigali", template: "%s · K-connect" },
   description:
     "See Kigali buses live on the map, how many minutes until the next bus reaches your stop, and what's waiting at each bus park. In English, Kinyarwanda, French and Kiswahili.",

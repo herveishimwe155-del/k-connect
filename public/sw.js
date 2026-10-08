@@ -1,5 +1,5 @@
 // K-connect service worker: offline app shell + bus network, cached map tiles, and push alerts.
-const VERSION = "k2";
+const VERSION = "k3";
 const SHELL = `shell-${VERSION}`;
 const DATA = `data-${VERSION}`;
 const TILES = "tiles-v1";
@@ -9,7 +9,7 @@ self.addEventListener("install", (e) => {
   e.waitUntil(
     caches
       .open(SHELL)
-      .then((c) => c.addAll(["/", "/data/network.json", "/manifest.webmanifest", "/icons/icon-192.png"]))
+      .then((c) => c.addAll(["/map", "/", "/data/network.json", "/manifest.webmanifest", "/icons/icon-192.png"]))
       .then(() => self.skipWaiting()),
   );
 });
@@ -100,7 +100,7 @@ self.addEventListener("fetch", (e) => {
           caches.open(SHELL).then((c) => c.put(req, copy));
           return res;
         })
-        .catch(async () => (await caches.match(req)) || (await caches.match("/"))),
+        .catch(async () => (await caches.match(req)) || (await caches.match("/map")) || (await caches.match("/"))),
     );
   }
 });
@@ -127,7 +127,7 @@ self.addEventListener("push", (e) => {
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || "/";
+  const url = (e.notification.data && e.notification.data.url) || "/map";
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
       for (const w of wins) {

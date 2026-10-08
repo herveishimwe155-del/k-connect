@@ -43,7 +43,7 @@ async function settle(fn: string) {
 const popupText = () => page.evaluate(() => document.querySelector(".kc-pop")?.textContent ?? null);
 
 // 1. bus park: Nyabugogo, close up
-await page.goto(base + "/", { waitUntil: "networkidle2", timeout: 60000 });
+await page.goto(base + "/map", { waitUntil: "networkidle2", timeout: 60000 });
 await mapReady(page);
 await settle("window.__kmap.jumpTo({ center: [30.0447, -1.9393], zoom: 15.2 })");
 const parkAt = await page.evaluate(() => {

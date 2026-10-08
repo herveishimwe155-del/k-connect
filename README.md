@@ -28,6 +28,7 @@ The network is also published as a standard GTFS feed at `/gtfs/k-connect-gtfs.z
 
 ## Features
 
+- Website at `/` (conductors, partners, privacy, terms, contact form → owner's inbox); the map lives at `/map`
 - Live map of real (LIVE) and simulated (DEMO) buses, stop boards, bus park boards, route pages
 - Conductor page (`/conductor`) and owner admin page (`/admin`) — see [docs/OWNER-GUIDE.md](docs/OWNER-GUIDE.md)
 - Passengers can share the bus they are on; buses merge; privacy-preserving
@@ -49,6 +50,7 @@ node scripts/check-network.ts   # sanity checks on the built network
 node scripts/test-backend.ts     # live backend checks (needs .admin-passcode.txt)
 node scripts/test-passengers.ts  # "I'm on this bus" checks
 node scripts/test-alerts.ts      # arrival alert checks
+node scripts/make-site-assets.ts http://localhost:3100  # website pictures (needs the dev server)
 bash scripts/deploy.sh           # deploy to Vercel production
 ```
 

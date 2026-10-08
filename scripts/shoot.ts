@@ -1,5 +1,6 @@
 // Phone-sized screenshots of the running app with headless Chrome (for checking the UI).
-// Usage: node scripts/shoot.ts <baseUrl> <outDir> [path ...]   e.g. node scripts/shoot.ts http://localhost:3100 shots / /park/nyabugogo
+// Usage: node scripts/shoot.ts <baseUrl> <outDir> [path ...]   e.g. node scripts/shoot.ts http://localhost:3100 shots /map /park/nyabugogo
+// Env: VIEW=desktop (1280×800 instead of a phone), FULL=1 (whole page, for website pages), SCHEME=dark
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import puppeteer from "puppeteer-core";
@@ -26,16 +27,19 @@ if (process.env.LOCALE || process.env.STATE) {
   await page.evaluateOnNewDocument((st) => localStorage.setItem("k-connect-settings", JSON.stringify({ state: st, version: 0 })), state);
 }
 await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: process.env.SCHEME ?? "light" }]);
-await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+if (process.env.VIEW === "desktop") await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
+else await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+// website pages have no map
+const SITE = new Set(["/", "/conductors", "/partners", "/privacy", "/terms"]);
 const errors: string[] = [];
 page.on("pageerror", (e) => errors.push(`pageerror: ${(e as Error).message}`));
 page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
 
-for (const p of paths.length ? paths : ["/"]) {
+for (const p of paths.length ? paths : ["/map"]) {
   const [path, actions] = p.split("#");
   await page.goto(base + path, { waitUntil: "networkidle2", timeout: 60000 });
   // wait for the map to finish loading tiles
-  await page
+  if (!SITE.has(path)) await page
     .waitForFunction(() => {
       const m = (window as unknown as { __kmap?: { loaded(): boolean } }).__kmap;
       return m && m.loaded();
@@ -70,8 +74,19 @@ for (const p of paths.length ? paths : ["/"]) {
       await new Promise((r) => setTimeout(r, 2000));
     }
   }
-  const name = (path === "/" ? "home" : path.replace(/[^\w]+/g, "_").replace(/^_/, "")) + (actions ? "_" + actions.replace(/[^\w]+/g, "_") : "");
-  await page.screenshot({ path: join(out, `${name}.png`) });
+  const name = (path === "/map" ? "home" : path === "/" ? "site" : path.replace(/[^\w]+/g, "_").replace(/^_/, "")) + (actions ? "_" + actions.replace(/[^\w]+/g, "_") : "");
+  if (process.env.FULL === "1") {
+    // scroll through once so lazy images load, then back to the top
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 600) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      window.scrollTo(0, 0);
+    });
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  await page.screenshot({ path: join(out, `${name}.png`), fullPage: process.env.FULL === "1" });
   console.log(`saved ${name}.png`);
 }
 if (errors.length) console.log(errors.join("\n"));

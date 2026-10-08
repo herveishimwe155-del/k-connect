@@ -104,6 +104,7 @@ const rw: Messages = {
   "ticker.preview": "K-connect iri mu igerageza: bisi nyazo zigaragara nka LIVE iyo konvayeri cyangwa abagenzi bohereje aho ziri. Bisi z'IGERAGEZA si nyazo.",
   "about.data": "Amakuru y'imihanda © abaterankunga ba OpenStreetMap",
   "about.gtfs": "Kuramo imirongo yose (GTFS)",
+  "about.site": "Ibyerekeye K-connect, ibanga no kutwandikira",
   "map.locate": "Erekana aho ndi",
   "map.layers": "Ikarita n'igenamiterere",
   "map.search": "Shakisha",

@@ -125,3 +125,47 @@ export const IconDownload = ({ size, ...p }: P) => (
     <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
   </svg>
 );
+export const IconClock = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
+export const IconTicket = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z" />
+    <path d="M14 6v2M14 11v2M14 16v2" />
+  </svg>
+);
+export const IconGlobe = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+  </svg>
+);
+export const IconSignal = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M5 20v-3M10 20v-7M15 20V9M20 20V4" />
+  </svg>
+);
+export const IconCheck = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+);
+export const IconMenu = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);
+export const IconPhone = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+    <path d="M10.5 18.5h3" />
+  </svg>
+);
+export const IconArrowRight = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);

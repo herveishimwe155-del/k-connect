@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { LOCALES, LOCALE_NAMES } from "@/i18n/index.ts";
 import { useApp, useT, type DemoMode, type MapStyle, type Theme } from "@/lib/store.ts";
 import { IconClose, IconDownload } from "./icons.tsx";
@@ -132,6 +133,9 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="mt-4 flex flex-col gap-2 text-sm text-muted">
+          <Link href="/" className="font-semibold text-brand underline">
+            {t("about.site")}
+          </Link>
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">
             {t("about.data")}
           </a>

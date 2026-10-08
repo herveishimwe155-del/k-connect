@@ -21,7 +21,7 @@ export function SheetHeader({ icon, title, sub, right }: { icon?: ReactNode; tit
     <header className="sticky top-0 z-10 -mx-4 mb-1 flex items-start gap-2 bg-surface px-4 pt-1 pb-3">
       <button
         type="button"
-        onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
+        onClick={() => (window.history.length > 1 ? router.back() : router.push("/map"))}
         aria-label={t("common.back")}
         className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-surface-2"
       >

@@ -102,6 +102,7 @@ const en = {
   "ticker.preview": "K-connect preview: real buses appear as LIVE when conductors or passengers share their position. DEMO buses are simulated.",
   "about.data": "Route data © OpenStreetMap contributors",
   "about.gtfs": "Download the network (GTFS)",
+  "about.site": "About K-connect, privacy and contact",
   "map.locate": "Show my location",
   "map.layers": "Map & settings",
   "map.search": "Search",

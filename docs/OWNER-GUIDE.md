@@ -1,8 +1,11 @@
 # K-connect: owner's guide
 
-**Live app:** https://k-connect-sigma.vercel.app
+**Website:** https://k-connect-sigma.vercel.app (front page, plus /conductors, /partners, /privacy and /terms)
+**Live map:** https://k-connect-sigma.vercel.app/map
 **Your admin page:** https://k-connect-sigma.vercel.app/admin
 **Conductor page:** https://k-connect-sigma.vercel.app/conductor
+
+The website explains K-connect to riders, conductors and partners in the 4 languages. Its contact form lands in your admin page. People who installed K-connect on their home screen open straight onto the map.
 
 ---
 

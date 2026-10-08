@@ -21,7 +21,7 @@ export function useIsWide() {
 export default function Sheet({ children, onInsets }: { children: ReactNode; onInsets: (i: { bottom: number; left: number }) => void }) {
   const wide = useIsWide();
   const pathname = usePathname();
-  const [snap, setSnap] = useState<Snap>(() => (pathname === "/" ? "peek" : "half"));
+  const [snap, setSnap] = useState<Snap>(() => (pathname === "/map" ? "peek" : "half"));
   const [seenPath, setSeenPath] = useState(pathname);
   const [dragH, setDragH] = useState<number | null>(null);
   const [vh, setVh] = useState(800);
@@ -38,7 +38,7 @@ export default function Sheet({ children, onInsets }: { children: ReactNode; onI
   // new page → half height (adjusted during render, not in an effect), scrolled to the top
   if (seenPath !== pathname) {
     setSeenPath(pathname);
-    setSnap(pathname === "/" ? "peek" : "half");
+    setSnap(pathname === "/map" ? "peek" : "half");
   }
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useState, type ReactNode } from "react";
 import { useFleet } from "@/lib/fleet.ts";
 import { locateUser, useApp, useT } from "@/lib/store.ts";
+import BrandMark from "./BrandMark.tsx";
 import { IconLayers, IconLocate, IconSearch } from "./icons.tsx";
 import LayersPanel from "./LayersPanel.tsx";
 import RideBanner from "./RideBanner.tsx";
@@ -15,11 +16,8 @@ const BusMap = dynamic(() => import("./map/BusMap.tsx"), { ssr: false });
 
 function Logo() {
   return (
-    <Link href="/" aria-label="K-connect home" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand text-brand-ink shadow-sheet">
-      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
-        <path d="M8 6v20M8 16l9-10M8 16l9 10" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <circle cx="24" cy="16" r="3.6" fill="var(--sun)" />
-      </svg>
+    <Link href="/map" aria-label="K-connect home" className="shrink-0 rounded-2xl shadow-sheet">
+      <BrandMark />
     </Link>
   );
 }
