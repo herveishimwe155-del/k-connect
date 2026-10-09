@@ -149,6 +149,13 @@ try {
     await webp(p, "phone-plan.webp");
     await p.close();
   }
+  // phone: route 302 with its stops and the LIVE bus on it
+  {
+    const p = await appPage({ phone: true });
+    await open(p, "/route/302", 9000);
+    await webp(p, "phone-route.webp");
+    await p.close();
+  }
   // desktop: the home screen as people see it on a computer (3D satellite, headline, live cards, forecast)
   {
     const p = await appPage({ phone: false, state: { view3d: true, mapStyle: "satellite" } });

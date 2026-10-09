@@ -64,6 +64,12 @@ const fr: SiteMessages = {
   "shots.park": "Tableau d'une gare routière : ce qui attend et ce qui arrive",
   "shots.plan": "Planificateur : tout votre trajet en une ligne bien visible",
   "shots.3d": "Vue 3D des collines de Kigali",
+  "shots.map": "Carte en direct : chaque bus sur sa route",
+  "shots.route": "Page d'une ligne : chaque arrêt et les bus qui y roulent",
+  "shots.drag": "Faites glisser pour tourner · ou utilisez les flèches",
+  "shots.prev": "Écran précédent",
+  "shots.next": "Écran suivant",
+  "ribbon.label": "Les lignes de bus de Kigali",
 
   "install.title": "Mettez K-connect sur votre écran d'accueil",
   "install.sub": "Il s'ouvre comme une application et fonctionne avec une connexion faible.",

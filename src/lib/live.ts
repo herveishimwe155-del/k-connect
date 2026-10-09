@@ -10,6 +10,7 @@ import { rpc } from "./api.ts";
 import { useApp, type DemoMode } from "./store.ts";
 
 const LIVE_MS = 5000;
+const LIVE_SAVER_MS = 15000; // data saver: a third of the requests
 const CONFIG_MS = 5 * 60 * 1000;
 
 // [id, pattern, along, speed, updated (or departed, for agent rows), source, crowding, riders, plate]
@@ -99,7 +100,7 @@ export function startLive(): () => void {
         if ((e as Error).name !== "AbortError") useApp.getState().set({ liveError: true });
       }
     }
-    if (!stopped) liveTimer = setTimeout(pollLive, LIVE_MS);
+    if (!stopped) liveTimer = setTimeout(pollLive, useApp.getState().dataSaver ? LIVE_SAVER_MS : LIVE_MS);
   };
 
   const pollConfig = async () => {

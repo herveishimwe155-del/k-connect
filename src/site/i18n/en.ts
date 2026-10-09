@@ -63,6 +63,12 @@ const en = {
   "shots.park": "Bus park board: what's waiting and what's coming",
   "shots.plan": "Trip planner: your whole journey in one bright line",
   "shots.3d": "3D view of Kigali's hills",
+  "shots.map": "Live map: every bus moving on its road",
+  "shots.route": "Route page: every stop and the buses on it",
+  "shots.drag": "Drag to spin · or use the arrows",
+  "shots.prev": "Previous screen",
+  "shots.next": "Next screen",
+  "ribbon.label": "Kigali's bus routes",
 
   "install.title": "Put K-connect on your home screen",
   "install.sub": "It opens like an app and works on a weak connection.",

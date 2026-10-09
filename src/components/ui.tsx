@@ -119,3 +119,42 @@ export function Pill({ children, onClick, active, href }: { children: ReactNode;
     </button>
   );
 }
+
+/** A row of choices where exactly one is picked (like iOS's segmented control). */
+export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void; label?: string }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="grid gap-1 rounded-xl bg-card p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0,1fr))` }}>
+      {options.map((o) => (
+        <button
+          key={o.v}
+          type="button"
+          role="radio"
+          aria-checked={value === o.v}
+          onClick={() => onChange(o.v)}
+          className={`h-9 rounded-[9px] px-2 text-sm font-semibold transition-colors ${value === o.v ? "bg-surface text-text shadow-[0_1px_3px_rgb(0_0_0/0.15)]" : "text-muted hover:text-text"}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** An on/off switch. */
+export function Switch({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+      className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 active:scale-100 ${on ? "bg-live" : "bg-card-hover"}`}
+    >
+      <span
+        className="absolute top-[2px] left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.25)] transition-transform duration-300 ease-[var(--ease-out)]"
+        style={{ transform: on ? "translateX(20px)" : "none" }}
+      />
+    </button>
+  );
+}

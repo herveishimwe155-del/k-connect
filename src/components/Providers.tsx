@@ -21,6 +21,8 @@ function UsageCounter() {
 export default function Providers({ children }: { children: ReactNode }) {
   const locale = useApp((s) => s.locale);
   const theme = useApp((s) => s.theme);
+  const textSize = useApp((s) => s.textSize);
+  const reduceMotion = useApp((s) => s.reduceMotion);
   const set = useApp((s) => s.set);
 
   useEffect(() => {
@@ -54,6 +56,15 @@ export default function Providers({ children }: { children: ReactNode }) {
     if (theme === "auto") el.removeAttribute("data-theme");
     else el.setAttribute("data-theme", theme);
   }, [theme]);
+
+  // everything is sized in rem, so one root size scales the whole app
+  useEffect(() => {
+    document.documentElement.style.fontSize = textSize === "large" ? "112.5%" : "";
+  }, [textSize]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("reduce-motion", reduceMotion);
+  }, [reduceMotion]);
 
   return (
     <>

@@ -34,6 +34,7 @@ describe("Spring", () => {
     now = 0;
     frames.length = 0;
     vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
+    vi.stubGlobal("document", { documentElement: { classList: { contains: () => false } } });
     vi.stubGlobal("performance", { now: () => now });
     vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
     vi.stubGlobal("cancelAnimationFrame", () => {});
