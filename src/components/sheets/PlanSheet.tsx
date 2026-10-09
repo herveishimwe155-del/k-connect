@@ -8,7 +8,7 @@ import { useFleet, useNow } from "@/lib/fleet.ts";
 import { fmtClock, fmtDistance } from "@/lib/format.ts";
 import { locateUser, useApp, useT } from "@/lib/store.ts";
 import { IconChevron, IconLocate, IconPlace, IconWalk } from "../icons.tsx";
-import { Card, KindTag, Muted, RouteChip } from "../ui.tsx";
+import { Card, KindTag, kindText, Muted, RouteChip } from "../ui.tsx";
 import { Loading, SheetHeader } from "./common.tsx";
 
 const parseLL = (s: string | null): LngLat | null => {
@@ -84,7 +84,7 @@ function Steps({ j, now }: { j: Journey; now: number }) {
             {l.vehicle ? (
               <>
                 <KindTag v={l.vehicle} />
-                <span className={l.vehicle.kind === "live" ? "font-semibold text-live" : "text-demo"}>{t("plan.busIn", { min: busIn ?? 0 })}</span>
+                <span className={`font-semibold ${kindText(l.vehicle.kind)}`}>{t("plan.busIn", { min: busIn ?? 0 })}</span>
               </>
             ) : (
               <span>{l.headway ? t("plan.usually", { n: l.headway }) : t("common.closed")}</span>
@@ -165,7 +165,7 @@ export default function PlanSheet() {
       <Card className="divide-y divide-line overflow-hidden">
         <button type="button" onClick={() => pick("from")} className="flex min-h-13 w-full items-center gap-3 px-3 py-2.5 text-left">
           <span className="h-3 w-3 shrink-0 rounded-full bg-live" />
-          <span className="w-14 shrink-0 text-xs font-bold uppercase text-muted">{t("plan.from")}</span>
+          <span className="w-14 shrink-0 text-sm font-semibold text-muted">{t("plan.from")}</span>
           <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate font-semibold">
             {fromParam === "me" && <IconLocate size={16} className="text-brand" />}
             {fromName || "—"}
@@ -173,7 +173,7 @@ export default function PlanSheet() {
         </button>
         <button type="button" onClick={() => pick("to")} className="flex min-h-13 w-full items-center gap-3 px-3 py-2.5 text-left">
           <span className="h-3 w-3 shrink-0 rounded-full bg-danger" />
-          <span className="w-14 shrink-0 text-xs font-bold uppercase text-muted">{t("plan.to")}</span>
+          <span className="w-14 shrink-0 text-sm font-semibold text-muted">{t("plan.to")}</span>
           <span className={`min-w-0 flex-1 truncate font-semibold ${toName ? "" : "text-faint"}`}>{toName || t("plan.whereTo")}</span>
         </button>
       </Card>

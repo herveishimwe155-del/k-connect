@@ -10,7 +10,7 @@ export default function TripProgress({ g, along, live, label }: { g: PatternGeo;
     <div>
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="min-w-0 truncate font-semibold">{p.from}</span>
-        <span className="text-2xl font-light tracking-tight tabular">{Math.round(pct)}%</span>
+        <span className="text-2xl font-semibold tracking-[-0.03em] tabular">{Math.round(pct)}%</span>
         <span className="min-w-0 truncate text-right font-semibold">{p.to}</span>
       </div>
       <div className="relative mt-3 h-3 rounded-full bg-card">

@@ -77,9 +77,8 @@ export default function RouteSheet({ refId }: { refId: string }) {
       </div>
 
       <Card className="relative mt-3 overflow-hidden px-5 py-4">
-        <div className="pointer-events-none absolute -top-14 -right-10 h-40 w-40 rounded-full opacity-30 blur-3xl" style={{ background: route.color }} aria-hidden />
         <div className="relative flex items-end gap-3">
-          <span className="text-[56px] leading-none font-light tracking-tight tabular">{onRoute.length}</span>
+          <span className="text-[56px] leading-none font-semibold tracking-[-0.03em] tabular">{onRoute.length}</span>
           <span className="mb-1.5 text-sm text-muted">{t("route.onLineNow")}</span>
         </div>
         <p className="relative mt-2 text-sm font-semibold">{hw ? t("route.frequencyNow", { n: hw }) : t("common.closed")}</p>
@@ -114,10 +113,10 @@ export default function RouteSheet({ refId }: { refId: string }) {
                 >
                   <span className="absolute top-0 bottom-0 -left-[17px] w-1 rounded" style={{ background: g.route.color }} />
                   <span
-                    className={`rounded-full px-2 py-0.5 ${v.kind === "live" ? "text-white" : "border border-dashed bg-card"}`}
-                    style={v.kind === "live" ? { background: g.route.color } : { borderColor: g.route.color, color: g.route.color }}
+                    className={`rounded-full px-2 py-0.5 ${v.kind === "demo" ? "border border-dashed bg-card" : "text-white"} ${v.kind === "estimated" ? "border border-dashed border-white/80" : ""}`}
+                    style={v.kind === "demo" ? { borderColor: g.route.color, color: g.route.color } : { background: g.route.color, opacity: v.kind === "estimated" ? 0.8 : 1 }}
                   >
-                    {p.ref} {v.kind === "live" ? t("tag.live") : t("tag.demo")}
+                    {p.ref} {v.kind === "live" ? t("tag.live") : v.kind === "estimated" ? `≈ ${t("tag.estimated")}` : t("tag.demo")}
                   </span>
                 </Link>
               ))}

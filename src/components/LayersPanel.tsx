@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LOCALES, LOCALE_NAMES } from "@/i18n/index.ts";
 import { useApp, useT, type DemoMode, type MapStyle, type Theme } from "@/lib/store.ts";
 import { IconClose, IconDownload } from "./icons.tsx";
-import { DemoTag, LiveTag } from "./ui.tsx";
+import { DemoTag, EstimatedTag, LiveTag } from "./ui.tsx";
 
 function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
   return (
@@ -34,7 +34,7 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-label={t("layers.title")}
         onClick={(e) => e.stopPropagation()}
-        className="glass-strong rise max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] p-5 pb-[max(env(safe-area-inset-bottom),20px)] md:rounded-[28px]"
+        className="glass-strong rise max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[24px] p-5 pb-[max(env(safe-area-inset-bottom),20px)] md:rounded-[22px]"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-extrabold">{t("layers.title")}</h2>
@@ -115,7 +115,7 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
         <h3 className="mt-5 mb-2 text-sm font-bold text-muted">{t("settings.theme")}</h3>
         <Segmented<Theme>
           value={theme}
-          onChange={(v) => set({ theme: v })}
+          onChange={(v) => set({ theme: v, themeChosen: v !== "auto" })}
           options={[
             { v: "auto", label: t("theme.auto") },
             { v: "light", label: t("theme.light") },
@@ -127,6 +127,7 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
           <h3 className="mb-2 font-bold">{t("home.howItWorks")}</h3>
           <div className="mb-2 flex gap-2">
             <LiveTag />
+            <EstimatedTag />
             <DemoTag />
           </div>
           <p className="text-sm leading-relaxed text-muted">{t("home.howItWorksBody")}</p>

@@ -7,7 +7,7 @@ import { fmtAge, fmtClock, fmtEta, fmtFare } from "@/lib/format.ts";
 import { startRide } from "@/lib/ride.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { IconShare } from "../icons.tsx";
-import { Card, CrowdBadge, KindTag, Muted, RouteChip, SectionTitle } from "../ui.tsx";
+import { Card, CrowdBadge, KindTag, kindText, Muted, RouteChip, SectionTitle } from "../ui.tsx";
 import TripProgress from "../charts/TripProgress.tsx";
 import { Loading, SheetHeader, useFocus } from "./common.tsx";
 
@@ -105,6 +105,8 @@ export default function BusSheet({ id }: { id: string }) {
       <Card className="mt-3 px-3.5 py-3 text-sm">
         {v.kind === "demo" ? (
           <p className="text-muted">{t("bus.simulated")}</p>
+        ) : v.kind === "estimated" ? (
+          <p className="text-muted">{t("bus.estimatedNote", { place: p.from, time: v.departs ? fmtClock(v.departs) : "—" })}</p>
         ) : (
           <p className="text-muted">
             {t("common.updated", { t: fmtAge(t, now - v.updatedAt) })}
@@ -151,7 +153,10 @@ export default function BusSheet({ id }: { id: string }) {
               </Link>
               {eta != null && (
                 <span className="shrink-0 text-right">
-                  <span className={`block text-sm font-extrabold tabular ${v.kind === "live" ? "text-live" : "text-demo"}`}>{fmtEta(t, eta)}</span>
+                  <span className={`block text-sm font-extrabold tabular ${kindText(v.kind)}`}>
+                    {v.kind === "estimated" ? "~" : ""}
+                    {fmtEta(t, eta)}
+                  </span>
                   <span className="block text-[11px] text-faint tabular">{fmtClock(now + eta * 1000)}</span>
                 </span>
               )}

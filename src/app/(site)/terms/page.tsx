@@ -30,8 +30,8 @@ export default function TermsPage() {
       <section>
         <h2>Safety first</h2>
         <ul>
-          <li>Drivers must never use K-connect while driving.</li>
-          <li>Conductors should only share the bus they are working on, and keep their personal code to themselves.</li>
+          <li>Drivers start a trip only while parked, then put the phone in a holder. Never touch the phone while driving.</li>
+          <li>Drivers and bus park agents should only share or record the buses they work with, and keep their personal code to themselves.</li>
           <li>Passengers should only share a bus while they are on it.</li>
         </ul>
       </section>

@@ -1,11 +1,14 @@
 # K-connect: owner's guide
 
-**Website:** https://k-connect-sigma.vercel.app (front page, plus /conductors, /partners, /privacy and /terms)
+**Website:** https://k-connect-sigma.vercel.app (front page, plus /drivers, /partners, /privacy and /terms)
 **Live map:** https://k-connect-sigma.vercel.app/map
-**Your admin page:** https://k-connect-sigma.vercel.app/admin
-**Conductor page:** https://k-connect-sigma.vercel.app/conductor
+**Your control center:** https://k-connect-sigma.vercel.app/admin
+**Driver page:** https://k-connect-sigma.vercel.app/driver
+**Bus park agent page:** https://k-connect-sigma.vercel.app/agent
 
-The website explains K-connect to riders, conductors and partners in the 4 languages. Its contact form lands in your admin page. People who installed K-connect on their home screen open straight onto the map.
+The website explains K-connect to riders, drivers, bus park agents and partners in the 4 languages. Its contact form lands in your control center. People who installed K-connect on their home screen open straight onto the map.
+
+**Light and dark:** every screen follows the phone's own light or dark setting. The sun/moon button (top of the map, website, control center and staff pages) switches it by hand.
 
 ---
 
@@ -15,11 +18,11 @@ Anyone in Kigali can open the link on their phone, with no app store and no sign
 
 - see buses moving on the map, with their route number, where they come from and where they go;
 - tap a **stop** to see the next buses and how many minutes away they are;
-- tap a **bus park** (Nyabugogo, Downtown, Remera, Kimironko and 19 more) to see the buses there now, the buses arriving in the next 15 minutes, and every route leaving from it;
+- tap a **bus park** (Nyabugogo, Downtown, Remera, Kimironko and 19 more) to see the buses there now, what the bus park agent reports (buses waiting per route, when the next one leaves, buses that left in the last hour), the buses arriving in the next 15 minutes, and every route leaving from it;
 - on a computer, point the mouse at a **bus** to see where it comes from and how many minutes until its next stop, or at a **bus park** to see every bus in it (on phones, a tap opens the same details);
 - plan a trip from A to B: which bus to take, any change of bus, walking, and the total fare. The whole journey is drawn as one bright pink line from start to destination;
 - ask for a phone **alert** when a real bus is 3, 5 or 10 minutes from their stop;
-- see the fare and how full the bus is (when the conductor reports it);
+- see the fare and how full the bus is (when the bus park agent or a passenger reports it);
 - switch to **satellite** photos or a **3D view** of Kigali's hills and buildings, and zoom out to all of Rwanda;
 - use it in **English, Kinyarwanda, French or Kiswahili**. They can also install it on their home screen ("Add to Home Screen") so it opens like an app and uses little data.
 
@@ -29,60 +32,73 @@ There are 41 routes, 371 stops and 23 bus parks, all taken from OpenStreetMap. F
 
 | Label on the map | What it is |
 | --- | --- |
-| **LIVE** (solid colour, green dot) | A real bus. Either its **conductor** shares the position, or **passengers** on it do ("I'm on this bus"). |
+| **LIVE** (solid colour, green dot) | A real bus whose position is shared right now: by its **driver**'s phone, or by **passengers** on it ("I'm on this bus"). |
+| **ESTIMATED** (faded, dashed white edge, "≈" tag) | A real bus that a **bus park agent** saw leave. K-connect places it on the route at the usual speed, so its minutes are shown with "~" (for example "~8 min"). If its driver starts sharing, it becomes LIVE. |
 | **DEMO** (dashed outline, yellow tag) | A simulated bus that moves on the real routes at realistic speeds. It exists so the app can be tried before many real buses join. |
 
-**Minutes are only shown for LIVE buses.** When a route has no live bus, the stop says *"usually every ~X min"*. Those frequencies are estimates from a 2019 World Bank survey of real Kigali bus trips. Once a real bus shares its position on a route, the demo buses on that route disappear.
+**Minutes are only shown for LIVE and ESTIMATED buses.** When a route has neither, the stop says *"usually every ~X min"*. Those frequencies are estimates from a 2019 World Bank survey of real Kigali bus trips. Once a real bus appears on a route, the demo buses on that route disappear.
 
-## 3. Your control center (admin page)
+## 3. Your control center
 
 Open **/admin** and enter your passcode. The passcode is saved only on your computer, in this file:
-`C:UsersherveBustrack.admin-passcode.txt`
+`C:\Users\herve\Bustrack\.admin-passcode.txt`
 Keep it private. After 8 wrong tries the page locks for 30 minutes.
 
-The control center has five sections:
+The control center has these sections:
 
-- **Overview:** how many phones used K-connect today and over the last 30 days, live buses now, trips shared, active conductors, arrival alerts, the most viewed stops, bus parks and routes, and each conductor's trips this week. Hover over a bar to see its exact number, or open "Show as a table". Phones are counted anonymously (see the website's privacy page), so the numbers show use without identifying anyone.
-- **Inbox:** messages from the website's contact form. Reply on WhatsApp or by email with one tap, mark them handled, or delete them. For a conductor asking to join, **Create conductor code** fills in the conductor form for you.
-- **Buses & conductors:**
-  - *Live trips:* every bus sharing its position right now. You can end a trip if needed.
-  - *Conductors:* add a conductor (name, phone, operator). You get a code like `ABCD-2345`, which is **shown only once**. Use **"Send by WhatsApp"** to send it. You can also make a new code, or turn a conductor off.
-- **Announcements:** post a message that scrolls at the top of everyone's screen, for example *"Road closed at Sonatubes until 14:00"*. English is required; the other languages are optional.
+- **Overview:** how many phones used K-connect today and over the last 30 days, live buses now, trips shared, active drivers, arrival alerts, the most viewed stops, bus parks and routes, and each driver's trips this week. Hover over a bar to see its exact number, or open "Show as a table". Phones are counted anonymously (see the website's privacy page), so the numbers show use without identifying anyone.
+- **Inbox:** messages from the website's contact form. Reply on WhatsApp or by email with one tap, mark them handled, or delete them. For a driver or agent asking to join, **Create driver code** fills in the form for you.
+- **Live buses:** every bus sharing its position right now. You can end a trip if needed.
+- **Drivers & agents:** add a driver, or a bus park agent (choose their bus park). Each gets a personal code like `ABCD-2345`, **shown only once**; use **"Send by WhatsApp"** to send it with the right link. You can move an agent to another bus park, make a new code, or turn someone off. The drivers list shows who is sharing right now and who added them.
+- **Bus parks:** every bus park with its agent (and when they were last seen), how many departures were recorded today, and the latest board.
+- **Departures:** every bus the agents recorded today: time, bus park, route, plate, how full and which agent. A wrong one can be cancelled.
+- **Buses:** the number plates seen in the last 30 days, with their last route, how many driver trips and recorded departures, and when they were last seen.
+- **Announcements:** post a short message shown at the top of everyone's screen, for example *"Road closed at Sonatubes until 14:00"*. English is required; the other languages are optional.
 - **Routes & settings:**
   - *Demo buses:* choose what riders see by default: *Hidden*; *On the map only* (the normal setting); or *Map + minutes*, for presentations to Ecofleet, investors or the City (demo buses then also give minutes, still labelled DEMO).
   - *Routes:* correct a fare, or add Ecofleet's new code (A1, B2…) next to a route number. Riders see it immediately.
+  - *Agents can sign up drivers:* on or off (at most 20 new drivers per agent per day).
 
-## 4. Signing up a conductor (5 minutes)
+## 4. Drivers (hands-free)
 
-1. In **/admin → Buses & conductors**, type their name and phone, choose the operator, and press **Add**. (If they wrote through the website, use **Create conductor code** in the Inbox instead.)
-2. Press **Send by WhatsApp**. The message contains the code and the link.
-3. On the conductor's phone (any Android smartphone with internet and GPS):
+Signing up takes 5 minutes:
+
+1. In **/admin → Drivers & agents**, choose **Driver**, type their name and phone, choose the operator, and press **Add**. (A bus park agent can also do this from their own page, if you allow it.)
+2. Press **Send by WhatsApp**. The message contains the code and the link to **/driver**.
+3. On the driver's phone (any smartphone with internet and GPS), **while parked at the bus park**:
    - Open the link and enter the code. This is needed only once on that phone.
    - Choose the **route**, the **direction** and the **bus number plate**, then tap **Start trip** and allow location.
-   - Keep the page open. The screen stays on by itself.
-   - Tap **Seats available / Few seats / Full** when it changes.
-   - Tap **End trip** at the last stop.
-4. The screen turns green with "Sharing your bus's position". Within a few seconds the bus appears as **LIVE** for everyone.
+   - Put the phone in a holder. **The driver never touches it while driving.** The screen stays on by itself.
+   - The trip **ends by itself** at the last stop. A "return trip" button is ready for the way back.
+4. Within a few seconds the bus appears as **LIVE** for everyone. The driver's page also shows today's trips and minutes shared.
 
-**Practical tips for conductors:**
+**Practical tips for drivers:**
 
-- **Battery:** keep the phone on a charger in the bus. GPS with the screen on uses battery.
-- **Data:** it uses only about **1 MB per hour**, so a full day is roughly 10–15 MB.
-- **If the phone locks or the page is closed, sharing stops.** A small Android app that keeps sharing in the background is a good next step once you have regular conductors.
-- **Wrong route or direction:** the page warns "You seem to be off route". The bus is hidden from riders until the conductor is back on the route.
+- **Battery:** keep the phone on a charger. GPS with the screen on uses battery.
+- **Data:** about **1 MB per hour**, so a full day is roughly 10–15 MB.
+- **If the phone locks or the page is closed, sharing stops.** The planned Android app will keep sharing in the background.
+- **Wrong route or direction:** the page warns "You seem to be off route". The bus is hidden from riders until it is back on the route.
 
-## 5. Passengers sharing ("I'm on this bus")
+## 5. Bus park agents
+
+Agents coordinate buses at a bus park. Add them in **/admin → Drivers & agents** (choose **Bus park agent** and their park) and send the code by WhatsApp; it links to **/agent**. On their page they:
+
+- **Record departures:** tap the route, type the plate if they want, choose how full the bus is, and tap **Bus left now**. Riders immediately see it as an ESTIMATED bus with "~" minutes. A mistake can be undone within the hour.
+- **Update the park board:** for each route, how many buses are waiting and when the next one leaves. Riders see it on the bus park page.
+- **Sign up drivers** (if you allow it in Routes & settings): the driver gets a code to send by WhatsApp.
+
+## 6. Passengers sharing ("I'm on this bus")
 
 Any rider can tap **"I'm on this bus"** on a bus, or **"I'm on a 302 bus to…"** on a route page, while riding. Their phone then shares the bus position.
 
 - Several riders on the same bus are merged into **one** bus.
-- If a conductor is also sharing that bus, the conductor's position wins.
+- If the driver is also sharing that bus, the driver's position wins.
 - Privacy:
   - Only the bus is shown, never the person.
   - Raw positions are deleted after 24 hours.
   - Sharing stops by itself at the end of the route or when the rider leaves the bus.
 
-## 6. Arrival alerts
+## 7. Arrival alerts
 
 On a stop page, under **"Alert me when the bus is near"**:
 
@@ -95,9 +111,9 @@ The phone immediately gets a confirmation notification, then one alert when a **
 - **Android:** works in Chrome straight away.
 - **iPhone:** the rider must first use **Share → Add to Home Screen**, then open K-connect from that icon. This is an Apple rule.
 
-## 7. What to ask Ecofleet for
+## 8. What to ask Ecofleet for
 
-Ecofleet has GPS trackers on its buses. With a data feed, every Ecofleet bus would appear LIVE without needing conductors. K-connect is already built to plug it in. Ask for any one of these:
+Ecofleet has GPS trackers on its buses. With a data feed, every Ecofleet bus would appear LIVE without needing drivers' phones. K-connect is already built to plug it in. Ask for any one of these:
 
 1. **A GTFS-Realtime "VehiclePositions" feed** (a web link). This is the world standard, the same feed Google Maps uses.
 2. Or **any web link (API)** that returns each bus's position, route and time, updated every 10–30 seconds.
@@ -111,7 +127,7 @@ Arguments that may help:
 - It's already live in 4 languages.
 - **"Map + minutes" mode** is useful for showing them the experience.
 
-## 8. Costs today, and when they grow
+## 9. Costs today, and when they grow
 
 | Service | What it does | Cost now |
 | --- | --- | --- |
@@ -121,14 +137,19 @@ Arguments that may help:
 
 **When K-connect has many daily users** (hundreds of people at the same time), move it to its own Supabase project on the Pro plan, about **$25/month**. Later, a small dedicated "live" server costs about $5–20/month. Nothing needs to change for riders when that happens.
 
-## 9. Known limits (honest list)
+## 10. Known limits (honest list)
 
 - **Bus stops:** route and stop data come from OpenStreetMap volunteers. A few stop names are approximate (shown as "Near …"). Some routes in the 2019 survey (14 of them) aren't mapped in OpenStreetMap yet. New stops can be added on OpenStreetMap by anyone with a free account. Tell your developer to re-import afterwards.
 - **"Every ~X min":** these are estimates from 2019 data. They will improve once real buses report positions over time.
+- **ESTIMATED buses** assume the usual speed. Traffic can make them a few minutes early or late, which is why their minutes carry "~".
 - **Translations:** **Kinyarwanda and Kiswahili** were written by Claude and should be checked by native speakers before a public launch.
-- **Conductor sharing:** the conductor page works in the phone's browser, so the page must stay open (see section 4).
+- **Driver sharing:** the driver page works in the phone's browser, so the page must stay open (see section 4).
 
-## 10. Where everything lives (for a future developer)
+## 11. How it looks, and why
+
+The design follows Apple's interface principles: content first, on plain surfaces; see-through panels only for the controls that float over the map; the phone's own font (nothing to download); the bottom panel follows the finger, can be flicked, and eases softly into place; and it respects the phone's settings for less motion, less transparency and more contrast.
+
+## 12. Where everything lives (for a future developer)
 
 | What | Where |
 | --- | --- |
@@ -137,4 +158,5 @@ Arguments that may help:
 | Database | Supabase project "TImetracker" (shared), schema `kconnect`; changes are in `supabase/migrations/` |
 | Alerts | Supabase Edge Function `kc-alerts`, called every 30 seconds while alerts are waiting |
 | Refresh route data | `npm run data:fetch`, then `npm run data:build`, then `node scripts/seed-patterns.ts --upload`, then deploy |
-| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts` |
+| Website pictures | `node scripts/make-site-assets.ts http://localhost:3100` (with the app running), and `node scripts/make-driver-sheet.ts` for the driver sheet |
+| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts`, `node scripts/test-roles.ts`, and the browser checks `scripts/e2e-*.ts` |

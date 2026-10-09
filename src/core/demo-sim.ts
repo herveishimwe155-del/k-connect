@@ -123,6 +123,45 @@ export function demoVehicles(ix: NetIndex, now: number, suppress?: Set<string>):
   return out;
 }
 
+/**
+ * A bus a bus park agent saw leave at `departMs`: placed along its route at the usual speed for that
+ * time of day (no live GPS). Gone once it should have reached the end of the route.
+ */
+export function estimatedVehicle(
+  g: PatternGeo,
+  id: string,
+  departMs: number,
+  now: number,
+  extra: { crowding?: Vehicle["crowding"]; plate?: string | null } = {},
+): Vehicle | null {
+  const p = g.pattern;
+  const v = speedMs(g.route, kigaliSeconds(departMs));
+  const arr: number[] = [0];
+  for (let i = 1; i < p.stops.length; i++) arr.push(arr[i - 1] + (p.dists[i] - p.dists[i - 1]) / v + (i > 1 ? DWELL_S : 0));
+  const trip: Trip = { k: 0, depart: 0, arr, layover: 0 };
+  const tau = (now - departMs) / 1000;
+  if (tau > arr[arr.length - 1] + ARRIVED_LINGER_S) return null;
+  const { along, status, speed } = placeOnTrip(g, trip, Math.max(0, tau));
+  const at = pointAt(g.line, g.cum, along);
+  return {
+    id,
+    kind: "estimated",
+    source: "agent",
+    patternId: p.id,
+    ref: p.ref,
+    along,
+    pos: at.pos,
+    heading: at.heading,
+    speed,
+    updatedAt: now,
+    status,
+    crowding: extra.crowding ?? null,
+    plate: extra.plate ?? null,
+    arrivals: arr.map((a) => departMs + a * 1000),
+    departs: departMs,
+  };
+}
+
 /** Next demo departures of a pattern from its first stop after `now` (epoch ms). */
 export function demoDepartures(g: PatternGeo, now: number, count = 3): number[] {
   const day = kigaliDay(now);

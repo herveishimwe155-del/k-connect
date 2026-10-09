@@ -9,16 +9,16 @@ function Tile({ label, value, note, onClick }: { label: string; value: ReactNode
   const body = (
     <>
       <div className="text-sm font-semibold text-muted">{label}</div>
-      <div className="mt-1 text-4xl font-light tracking-tight">{value}</div>
+      <div className="mt-1 text-4xl font-semibold tracking-[-0.03em]">{value}</div>
       {note && <div className="mt-1 text-xs text-muted">{note}</div>}
     </>
   );
   return onClick ? (
-    <button type="button" onClick={onClick} className="glass rounded-[22px] p-4 text-left transition hover:-translate-y-0.5 hover:border-brand">
+    <button type="button" onClick={onClick} className="panel rounded-[20px] p-4 text-left transition-colors hover:bg-surface-2">
       {body}
     </button>
   ) : (
-    <div className="glass rounded-[22px] p-4">{body}</div>
+    <div className="panel rounded-[20px] p-4">{body}</div>
   );
 }
 
@@ -37,18 +37,17 @@ export default function OverviewPanel({ stats, onInbox }: { stats: Stats | null;
     <div className="flex flex-col gap-4">
       {/* the one headline number, then today's tiles */}
       <div className="grid gap-3 lg:grid-cols-[1.2fr_2fr]">
-        <div className="relative flex flex-col justify-between overflow-hidden rounded-[24px] bg-brand p-6 text-brand-ink shadow-glass [&>:not([aria-hidden])]:relative">
-          <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white opacity-25 blur-3xl" aria-hidden />
-          <div className="text-sm font-semibold opacity-90">Phones using K-connect today</div>
-          <div className="relative mt-2 text-[84px] leading-none font-light tracking-tighter">{fmtInt(t.visitors)}</div>
-          <div className="mt-2 text-sm opacity-90">
+        <div className="panel flex flex-col justify-between rounded-[20px] p-6">
+          <div className="text-sm font-semibold text-muted">Phones using K-connect today</div>
+          <div className="mt-2 text-7xl leading-none font-semibold tracking-[-0.04em] tabular">{fmtInt(t.visitors)}</div>
+          <div className="mt-3 text-sm text-muted">
             {fmtInt(v.map ?? 0)} map opens · {fmtInt((v.stop ?? 0) + (v.park ?? 0))} stop and bus park boards · {fmtInt(v.plan ?? 0)} trip plans
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Tile label="Live buses now" value={fmtInt(t.liveNow)} note="sharing in the last 2 minutes" />
-          <Tile label="Trips shared today" value={fmtInt(t.trips)} note={`${t.conductorTrips} by conductors · ${t.passengerTrips} by passengers`} />
-          <Tile label="Conductors active today" value={fmtInt(t.conductorsActive)} note={`${fmtMinutes(t.sharedMinutes)} of live position shared`} />
+          <Tile label="Trips shared today" value={fmtInt(t.trips)} note={`${t.conductorTrips} by drivers · ${t.passengerTrips} by passengers`} />
+          <Tile label="Drivers active today" value={fmtInt(t.conductorsActive)} note={`${fmtMinutes(t.sharedMinutes)} of live position shared`} />
           <Tile label="Arrival alerts set today" value={fmtInt(t.alerts)} />
           <Tile label="Opened from home screen" value={fmtInt(v.install ?? 0)} note="installed app, today" />
           <Tile label="New messages" value={fmtInt(stats.unread)} note={stats.unread ? "Open the inbox →" : "Inbox is clear"} onClick={onInbox} />
@@ -59,7 +58,7 @@ export default function OverviewPanel({ stats, onInbox }: { stats: Stats | null;
         <Panel title="Phones using K-connect" sub="Each phone counted once per day · last 30 days">
           <DailyColumns label="Phones" data={stats.days.map((d) => ({ day: d.day, value: d.visitors }))} />
         </Panel>
-        <Panel title="Trips shared live" sub="Conductor and passenger trips started each day · last 30 days">
+        <Panel title="Trips shared live" sub="Driver and passenger trips started each day · last 30 days">
           <DailyColumns label="Trips" data={stats.days.map((d) => ({ day: d.day, value: d.trips }))} />
         </Panel>
       </div>
@@ -114,14 +113,14 @@ export default function OverviewPanel({ stats, onInbox }: { stats: Stats | null;
             })}
           />
         </Panel>
-        <Panel title="Conductors this week" sub="Trips and time spent sharing · last 7 days">
+        <Panel title="Drivers this week" sub="Trips and time spent sharing · last 7 days">
           {stats.conductors.length === 0 ? (
-            <p className="text-sm text-muted">No conductor has shared a trip this week yet.</p>
+            <p className="text-sm text-muted">No driver has shared a trip this week yet.</p>
           ) : (
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="text-faint">
-                  <th className="pb-2 font-semibold">Conductor</th>
+                  <th className="pb-2 font-semibold">Driver</th>
                   <th className="pb-2 text-right font-semibold">Trips</th>
                   <th className="pb-2 text-right font-semibold">Sharing</th>
                   <th className="pb-2 text-right font-semibold">Last trip</th>

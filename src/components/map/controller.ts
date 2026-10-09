@@ -90,6 +90,17 @@ function addBusImage(map: MLMap, id: string) {
     ctx.strokeStyle = "#ffffff";
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
+  } else if (kind === "estimated") {
+    // a real bus seen leaving the park: route colour, softer, with a dashed white edge
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([3 * r, 2 * r]);
+    ctx.lineWidth = b;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
   } else {
     ctx.fillStyle = dark ? "#18222e" : "#ffffff";
     ctx.globalAlpha = 0.92;
@@ -523,9 +534,9 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
       maxzoom: 13,
       paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 2.5, 13, 4.5],
-        "circle-color": ["case", ["==", ["get", "kind"], "live"], ["get", "color"], dark ? "#18222e" : "#ffffff"],
+        "circle-color": ["case", ["==", ["get", "kind"], "demo"], dark ? "#18222e" : "#ffffff", ["get", "color"]],
         "circle-stroke-color": ["get", "color"],
-        "circle-stroke-width": ["case", ["==", ["get", "kind"], "live"], 1, 1.6],
+        "circle-stroke-width": ["case", ["==", ["get", "kind"], "demo"], 1.6, 1],
       },
     });
     map.addLayer({
@@ -804,7 +815,7 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
           color: g.route.color,
           kind: v.kind,
           heading,
-          sort: (v.kind === "live" ? 2 : 1) + (st.focus.kind === "bus" && st.focus.id === v.id ? 10 : 0),
+          sort: (v.kind === "live" ? 3 : v.kind === "estimated" ? 2 : 1) + (st.focus.kind === "bus" && st.focus.id === v.id ? 10 : 0),
         },
         geometry: { type: "Point", coordinates: pos },
       });

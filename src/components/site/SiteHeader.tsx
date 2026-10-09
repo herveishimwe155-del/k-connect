@@ -6,14 +6,15 @@ import { LOCALE_NAMES, LOCALES, type Locale } from "@/i18n/index.ts";
 import { useApp } from "@/lib/store.ts";
 import { useSiteT } from "@/site/i18n/index.ts";
 import BrandMark from "../BrandMark.tsx";
+import ThemeToggle from "../ThemeToggle.tsx";
 import { IconClose, IconGlobe, IconMenu } from "../icons.tsx";
 
 export function LanguageSelect({ className = "" }: { className?: string }) {
   const { t, locale } = useSiteT();
   const set = useApp((s) => s.set);
   return (
-    <label className={`relative h-10 items-center gap-1.5 rounded-full border border-card-line bg-card pr-3 pl-3 text-sm font-semibold ${className}`}>
-      <IconGlobe size={16} className="text-muted" />
+    <label className={`relative h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-muted hover:bg-card hover:text-text ${className}`}>
+      <IconGlobe size={16} />
       <span className="sr-only">{t("nav.language")}</span>
       <select
         value={locale}
@@ -36,42 +37,42 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const links = [
     { href: "/#how", label: t("nav.how") },
-    { href: "/conductors", label: t("nav.conductors") },
+    { href: "/drivers", label: t("nav.conductors") },
     { href: "/partners", label: t("nav.partners") },
     { href: "/#contact", label: t("nav.contact") },
   ];
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3">
-      <div className="glass mx-auto flex h-16 max-w-6xl items-center gap-3 rounded-full pr-3 pl-3">
-        <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <BrandMark size={36} />
-          <span className="text-lg font-extrabold tracking-tight whitespace-nowrap">K-connect</span>
+    <header className="sticky top-0 z-40 border-b border-line bg-[var(--glass)] backdrop-blur-xl backdrop-saturate-[1.8]">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <Link href="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
+          <BrandMark size={30} />
+          <span className="headline whitespace-nowrap">K-connect</span>
         </Link>
         <nav className="ml-6 hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className={`rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-card-hover ${path === l.href ? "text-brand" : "text-muted hover:text-text"}`}
+              className={`rounded-full px-3 py-1.5 text-sm transition-colors ${path === l.href ? "font-semibold text-text" : "text-muted hover:text-text"}`}
             >
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5">
           <LanguageSelect className="hidden sm:inline-flex" />
+          <ThemeToggle className="h-9! w-9! text-muted hover:text-text" />
           <Link
             href="/map"
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-brand-ink shadow-sm transition-transform hover:brightness-110 active:scale-[0.98]"
+            className="press ml-1 inline-flex h-8 items-center rounded-full bg-brand px-3.5 text-sm font-semibold text-brand-ink hover:brightness-110"
           >
-            <span className="h-2 w-2 rounded-full bg-sun" />
             <span className="whitespace-nowrap sm:hidden">{t("nav.mapShort")}</span>
             <span className="hidden whitespace-nowrap sm:inline">{t("nav.open")}</span>
           </Link>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-card-line bg-card lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-card hover:text-text lg:hidden"
             aria-expanded={open}
             aria-label={t("nav.menu")}
           >
@@ -80,9 +81,9 @@ export default function SiteHeader() {
         </div>
       </div>
       {open && (
-        <nav className="glass-strong rise mx-auto mt-2 max-w-6xl rounded-[26px] px-3 pt-2 pb-4 lg:hidden">
+        <nav className="mx-auto max-w-6xl border-t border-line px-4 pt-1 pb-4 sm:px-6 lg:hidden">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-3 text-base font-semibold hover:bg-card-hover">
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="headline block border-b border-line py-3.5 last-of-type:border-b-0">
               {l.label}
             </Link>
           ))}

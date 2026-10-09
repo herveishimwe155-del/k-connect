@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/map", 0.9, "daily"),
     page("/plan", 0.7),
     page("/routes", 0.7),
-    page("/conductors", 0.6, "monthly"),
+    page("/drivers", 0.6, "monthly"),
     page("/partners", 0.6, "monthly"),
     page("/privacy", 0.2, "monthly"),
     page("/terms", 0.2, "monthly"),

@@ -37,6 +37,8 @@ interface Settings {
   /** the rider picked a demo mode themselves (otherwise the admin's default applies) */
   demoModeChosen: boolean;
   theme: Theme;
+  /** the person picked light or dark themselves (otherwise the phone's setting is followed) */
+  themeChosen: boolean;
   /** street map or satellite photos */
   mapStyle: MapStyle;
   /** hills, 3D buildings, tilt and rotate */
@@ -103,7 +105,8 @@ export const useApp = create<AppState>()(
       locale: null,
       demoMode: "map",
       demoModeChosen: false,
-      theme: "dark",
+      theme: "auto",
+      themeChosen: false,
       mapStyle: "map",
       view3d: true,
       lookChosen: false,
@@ -130,15 +133,16 @@ export const useApp = create<AppState>()(
     {
       name: "k-connect-settings",
       storage: safeStorage,
-      // v1 (Oct 2026 redesign): the cinematic dark 3D look becomes the default for everyone who had not chosen
-      version: 1,
+      // v1 (Oct 2026): the 3D map becomes the default for everyone who had not chosen.
+      // v2: light or dark follows the phone, unless the person picked one themselves.
+      version: 2,
       migrate: (persisted, version) => {
         const s = (persisted ?? {}) as Partial<Settings>;
         if (version < 1) {
-          if (!s.theme || s.theme === "auto") s.theme = "dark";
           s.view3d = true;
           s.lookChosen = false;
         }
+        if (version < 2 && !s.themeChosen) s.theme = "auto";
         return s as AppState;
       },
       partialize: (s) => ({
@@ -148,6 +152,7 @@ export const useApp = create<AppState>()(
         demoMode: s.demoMode,
         demoModeChosen: s.demoModeChosen,
         theme: s.theme,
+        themeChosen: s.themeChosen,
         mapStyle: s.mapStyle,
         view3d: s.view3d,
         lookChosen: s.lookChosen,

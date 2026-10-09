@@ -1,14 +1,16 @@
 import type { LngLat } from "./geo.ts";
 
 export type Crowding = "many" | "some" | "full";
-export type VehicleKind = "live" | "demo";
+/** live: GPS from the bus · estimated: a bus park agent saw it leave, position from the usual speed · demo: simulated */
+export type VehicleKind = "live" | "estimated" | "demo";
 export type VehicleStatus = "layover" | "moving" | "atStop";
 
-/** One bus on the map — real (conductor/passenger/feed) or simulated demo. */
+/** One bus on the map: real (driver/passenger/feed), estimated (departure recorded by a bus park agent) or simulated demo. */
 export interface Vehicle {
   id: string;
   kind: VehicleKind;
-  source?: "conductor" | "passenger" | "feed";
+  /** "conductor" is the driver's phone (the role was renamed; the stored value stayed) */
+  source?: "conductor" | "passenger" | "feed" | "agent";
   patternId: string;
   ref: string;
   /** distance along the pattern shape (m) */
@@ -24,9 +26,9 @@ export interface Vehicle {
   /** number of riders sharing this bus (passenger-sourced buses) */
   riders?: number;
   plate?: string | null;
-  /** demo only: planned epoch-ms arrival at each stop of the pattern */
+  /** demo and estimated: planned epoch-ms arrival at each stop of the pattern */
   arrivals?: number[];
-  /** demo only: planned departure from the first stop */
+  /** demo and estimated: (planned or recorded) departure from the first stop */
   departs?: number;
 }
 

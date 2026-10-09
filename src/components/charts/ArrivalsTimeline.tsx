@@ -34,8 +34,8 @@ export default function ArrivalsTimeline({ rows }: { rows: BoardRow[] }) {
     <div>
       <div className="relative" style={{ height: laneCount * 34 + 8 }}>
         {placed.map((a) => {
-          const live = a.vehicle.kind === "live";
-          const label = `${a.g.pattern.ref} → ${a.g.pattern.to} · ${fmtEta(t, a.seconds)} · ${live ? t("tag.live") : t("tag.demo")}`;
+          const kind = a.vehicle.kind;
+          const label = `${a.g.pattern.ref} → ${a.g.pattern.to} · ${fmtEta(t, a.seconds)} · ${kind === "live" ? t("tag.live") : kind === "estimated" ? t("tag.estimated") : t("tag.demo")}`;
           return (
             <Link
               key={a.vehicle.id}
@@ -49,9 +49,11 @@ export default function ArrivalsTimeline({ rows }: { rows: BoardRow[] }) {
               style={{
                 left: `clamp(22px, ${a.x}%, calc(100% - 22px))`,
                 top: a.lane * 34,
-                ...(live
+                ...(kind === "live"
                   ? { background: a.g.route.color, color: "#fff", border: "2px solid rgb(255 255 255 / 0.85)" }
-                  : { background: "var(--glass-strong)", color: a.g.route.color, border: `2px dashed ${a.g.route.color}` }),
+                  : kind === "estimated"
+                    ? { background: a.g.route.color, color: "#fff", border: "2px dashed rgb(255 255 255 / 0.85)", opacity: 0.85 }
+                    : { background: "var(--glass-strong)", color: a.g.route.color, border: `2px dashed ${a.g.route.color}` }),
               }}
             >
               {a.g.pattern.ref}

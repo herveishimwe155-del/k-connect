@@ -24,7 +24,7 @@ export function RouteChip({ route, size = "md" }: { route: Pick<RouteInfo, "ref"
 export function LiveTag() {
   const t = useT();
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-live-soft px-2 py-0.5 text-[11px] font-bold tracking-wide text-live">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-live-soft px-2 py-0.5 text-[11px] font-bold tracking-[0.02em] text-live">
       <span className="live-dot" />
       {t("tag.live")}
     </span>
@@ -34,15 +34,28 @@ export function LiveTag() {
 export function DemoTag({ title }: { title?: string }) {
   const t = useT();
   return (
-    <span title={title ?? t("tag.demoExplain")} className="inline-flex items-center rounded-full border border-dashed border-demo/60 bg-demo-soft px-2 py-0.5 text-[11px] font-bold tracking-wide text-demo">
+    <span title={title ?? t("tag.demoExplain")} className="inline-flex items-center rounded-full border border-dashed border-demo/60 bg-demo-soft px-2 py-0.5 text-[11px] font-bold tracking-[0.02em] text-demo">
       {t("tag.demo")}
     </span>
   );
 }
 
-export function KindTag({ v }: { v: Pick<Vehicle, "kind"> }) {
-  return v.kind === "live" ? <LiveTag /> : <DemoTag />;
+/** A real bus a bus park agent saw leave; its position comes from the usual speed. */
+export function EstimatedTag() {
+  const t = useT();
+  return (
+    <span title={t("tag.estimatedExplain")} className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold tracking-[0.02em] text-brand">
+      ≈ {t("tag.estimated")}
+    </span>
+  );
 }
+
+export function KindTag({ v }: { v: Pick<Vehicle, "kind"> }) {
+  return v.kind === "live" ? <LiveTag /> : v.kind === "estimated" ? <EstimatedTag /> : <DemoTag />;
+}
+
+/** Text colour for a bus kind: green LIVE, blue ESTIMATED, amber DEMO. */
+export const kindText = (k: Vehicle["kind"]) => (k === "live" ? "text-live" : k === "estimated" ? "text-brand" : "text-demo");
 
 export function CrowdBadge({ c }: { c?: Crowding | null }) {
   const t = useT();
@@ -60,26 +73,29 @@ export function CrowdBadge({ c }: { c?: Crowding | null }) {
 export function Minutes({ seconds, kind }: { seconds: number; kind: Vehicle["kind"] }) {
   const t = useT();
   return (
-    <span className={`text-lg font-extrabold tabular leading-none ${kind === "live" ? "text-live" : "text-demo"}`}>{fmtEta(t, seconds)}</span>
+    <span className={`text-lg font-extrabold tabular leading-none ${kindText(kind)}`}>
+      {kind === "estimated" ? "~" : ""}
+      {fmtEta(t, seconds)}
+    </span>
   );
 }
 
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
-    <div className="mt-6 mb-2.5 flex items-center justify-between px-1">
-      <h3 className="text-[12px] font-bold tracking-[0.12em] text-muted uppercase">{children}</h3>
+    <div className="mt-6 mb-2 flex items-center justify-between px-1">
+      <h3 className="footnote font-semibold text-muted">{children}</h3>
       {right}
     </div>
   );
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-3xl border border-card-line bg-card ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl bg-card ${className}`}>{children}</div>;
 }
 
 export function RowLink({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
   return (
-    <Link href={href} className={`flex min-h-14 items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-card-hover active:bg-card-hover ${className}`}>
+    <Link href={href} className={`flex min-h-14 items-center gap-3 px-3.5 py-2.5 transition-colors duration-150 hover:bg-card-hover active:bg-card-hover active:duration-0 ${className}`}>
       {children}
     </Link>
   );

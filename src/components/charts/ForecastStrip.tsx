@@ -53,11 +53,11 @@ export default function ForecastStrip({ points, nowHour, className = "" }: { poi
                     onBlur={() => setHover(null)}
                     aria-label={`${String(p.hour).padStart(2, "0")}:00 · ${t("forecast.buses", { n: p.buses })}`}
                     className={`mx-1 flex w-[60px] flex-col items-center rounded-2xl py-2 transition ${
-                      isNow ? "bg-brand text-brand-ink shadow-glass" : hover === i ? "bg-card-hover" : ""
+                      isNow ? "bg-brand text-brand-ink" : hover === i ? "bg-card-hover" : ""
                     } ${past && !isNow ? "opacity-55" : ""}`}
                   >
                     <span className={`text-[11px] font-semibold ${isNow ? "" : "text-muted"}`}>{isNow ? t("forecast.now") : `${String(p.hour).padStart(2, "0")}h`}</span>
-                    <span className="mt-0.5 text-2xl font-light tracking-tight tabular">{p.buses}</span>
+                    <span className="mt-0.5 text-2xl font-semibold tracking-[-0.03em] tabular">{p.buses}</span>
                   </button>
                 </li>
               );

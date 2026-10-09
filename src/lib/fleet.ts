@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { demoVehicles } from "@/core/demo-sim.ts";
+import { demoVehicles, estimatedVehicle } from "@/core/demo-sim.ts";
 import type { NetIndex } from "@/core/network.ts";
 import { LIVE_STALE_MS, LIVE_SUPPRESSES_DEMO_MS, type Vehicle } from "@/core/vehicles.ts";
 import { useApp, type DemoMode } from "./store.ts";
@@ -11,18 +11,29 @@ export interface Fleet {
   /** buses allowed to give minutes on boards (live, plus demo in showcase mode) */
   timed: Vehicle[];
   live: Vehicle[];
+  /** buses a bus park agent saw leave (position from the usual speed) */
+  estimated: Vehicle[];
   demo: Vehicle[];
 }
 
 export function computeFleet(ix: NetIndex | null, live: Vehicle[], demoMode: DemoMode, now: number): Fleet {
-  if (!ix) return { all: [], timed: [], live: [], demo: [] };
-  const fresh = live.filter((v) => now - v.updatedAt < LIVE_STALE_MS);
-  const suppress = new Set(live.filter((v) => now - v.updatedAt < LIVE_SUPPRESSES_DEMO_MS).map((v) => v.patternId));
+  if (!ix) return { all: [], timed: [], live: [], estimated: [], demo: [] };
+  const gps = live.filter((v) => v.kind === "live");
+  const fresh = gps.filter((v) => now - v.updatedAt < LIVE_STALE_MS);
+  const estimated = live.flatMap((v) => {
+    const g = v.kind === "estimated" && v.departs != null ? ix.patterns.get(v.patternId) : undefined;
+    const e = g ? estimatedVehicle(g, v.id, v.departs!, now, { crowding: v.crowding, plate: v.plate }) : null;
+    return e ? [e] : [];
+  });
+  // real buses (GPS or recorded departures) replace the simulated ones on their route direction
+  const suppress = new Set([...gps.filter((v) => now - v.updatedAt < LIVE_SUPPRESSES_DEMO_MS), ...estimated].map((v) => v.patternId));
   const demo = demoMode === "off" ? [] : demoVehicles(ix, now, suppress);
+  const real = [...fresh, ...estimated];
   return {
-    all: [...fresh, ...demo],
-    timed: demoMode === "showcase" ? [...fresh, ...demo] : fresh,
+    all: [...real, ...demo],
+    timed: demoMode === "showcase" ? [...real, ...demo] : real,
     live: fresh,
+    estimated,
     demo,
   };
 }
