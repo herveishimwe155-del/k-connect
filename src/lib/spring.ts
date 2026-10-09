@@ -38,7 +38,9 @@ export class VelocityTracker {
   }
 }
 
-export const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** The phone asks for less motion, or the rider switched it on in Settings. */
+export const reducedMotion = () =>
+  typeof window !== "undefined" && (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("reduce-motion"));
 
 /**
  * One animated number. `to()` re-targets from the current value and velocity (no jumps, no

@@ -31,6 +31,8 @@ The network is also published as a standard GTFS feed at `/gtfs/k-connect-gtfs.z
 
 - Design after Apple's interface principles: solid content surfaces, translucent controls only over the map, system font, spring-driven bottom sheet (flick, momentum, soft edges), light/dark following the phone, reduced motion/transparency/contrast respected
 - Website at `/` (drivers, partners, privacy, terms, contact form → owner's inbox); the map lives at `/map`
+- Settings page (`/settings`: theme, text size, reduce motion, map look, on-screen panels, language, data saver, alerts, privacy) and a hide-all-panels mode for a clean full-screen map
+- Website motion: word-by-word headlines, scroll reveals, tilting cards, a 3D phone stack and a draggable 3D ring of app screens
 - Live map of real (LIVE) and simulated (DEMO) buses, stop boards, bus park boards, route pages
 - Hands-free driver page (`/driver`), bus park agent page (`/agent`: departures, park board, sign up drivers) and owner control center (`/admin`: usage stats, inbox, live buses, drivers & agents, bus parks, departures, buses, announcements, routes) — see [docs/OWNER-GUIDE.md](docs/OWNER-GUIDE.md)
 - Passengers can share the bus they are on; buses merge; privacy-preserving

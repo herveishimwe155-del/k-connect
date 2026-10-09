@@ -2,11 +2,12 @@
 import { useSiteT } from "@/site/i18n/index.ts";
 import { IconCheck, IconDownload, IconSignal } from "../icons.tsx";
 import ContactForm from "./ContactForm.tsx";
-import { ButtonLink, Container, Eyebrow, IconTile, PageHero, Section, SectionHead, Tile } from "./parts.tsx";
+import { Reveal, SplitText, Tilt } from "./motion.tsx";
+import { ButtonLink, Container, Eyebrow, IconTile, PageHero, Section, SectionHead } from "./parts.tsx";
 
 function List({ title, keys, tone }: { title: string; keys: string[]; tone: "brand" | "live" }) {
   return (
-    <Tile className="h-full p-6 sm:p-8">
+    <Tilt className="panel h-full rounded-[20px] p-6 sm:p-8">
       <h2 className="title-2">{title}</h2>
       <ul className="mt-5 space-y-4">
         {keys.map((text) => (
@@ -16,7 +17,7 @@ function List({ title, keys, tone }: { title: string; keys: string[]; tone: "bra
           </li>
         ))}
       </ul>
-    </Tile>
+    </Tilt>
   );
 }
 
@@ -26,15 +27,21 @@ export default function PartnersContent() {
     <>
       <PageHero>
         <Container className="pt-10 pb-10 sm:pt-16">
-          <Eyebrow>{t("part.eyebrow")}</Eyebrow>
-          <h1 className="display mt-4 max-w-4xl text-balance">{t("part.title")}</h1>
-          <p className="mt-5 max-w-2xl text-xl leading-relaxed text-pretty text-muted">{t("part.body")}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Reveal>
+            <Eyebrow>{t("part.eyebrow")}</Eyebrow>
+          </Reveal>
+          <h1 className="display mt-4 max-w-4xl text-balance">
+            <SplitText text={t("part.title")} delay={100} />
+          </h1>
+          <Reveal delay={400}>
+            <p className="mt-5 max-w-2xl text-xl leading-relaxed text-pretty text-muted">{t("part.body")}</p>
+          </Reveal>
+          <Reveal delay={550} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <ButtonLink href="#contact">{t("part.contact")}</ButtonLink>
             <ButtonLink href="/map" variant="link">
               {t("nav.open")}
             </ButtonLink>
-          </div>
+          </Reveal>
         </Container>
       </PageHero>
 

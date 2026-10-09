@@ -124,6 +124,7 @@ export default function HomeSheet() {
   const denied = useApp((s) => s.locationDenied);
   const params = useSearchParams();
   const cinema = useIsCinema();
+  const showForecast = useApp((s) => s.showForecast);
   const { fleet } = useFleet(2000);
   const [allParks, setAllParks] = useState(false);
 
@@ -150,7 +151,7 @@ export default function HomeSheet() {
 
   return (
     <div className="pb-4">
-      <CompactHero withForecast={!cinema} />
+      <CompactHero withForecast={!cinema && showForecast} />
       <NowCard />
 
       <button

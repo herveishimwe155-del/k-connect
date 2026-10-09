@@ -4,7 +4,7 @@ import { version as MAPLIBRE_VERSION } from "maplibre-gl/package.json";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { locateUser, useApp, useT } from "@/lib/store.ts";
-import { IconLocate } from "../icons.tsx";
+import { IconCollapse, IconExpand, IconLocate } from "../icons.tsx";
 import { useDark } from "@/lib/theme.ts";
 import { createMapController, type Insets, type MapController, type MapLibre } from "./controller.ts";
 
@@ -34,6 +34,7 @@ export default function BusMap({ insets }: { insets: Insets }) {
   const darkRef = useRef(dark);
   const insetsRef = useRef(insets);
   const view3d = useApp((s) => s.view3d);
+  const hidden = useApp((s) => s.chromeHidden);
   const set = useApp((s) => s.set);
   const [bearing, setBearing] = useState(0);
 
@@ -72,7 +73,7 @@ export default function BusMap({ insets }: { insets: Insets }) {
     ctl.current?.setInsets(insets);
   }, [insets]);
 
-  // locate, 3D and compass stack in the bottom-right corner of the open map (clear of every panel)
+  // locate, 3D, compass and "hide panels" stack in the bottom-right corner of the open map (clear of every panel)
   return (
     <div className="absolute inset-0">
       <div ref={el} className="h-full w-full" role="application" aria-label="Map of Kigali buses" />
@@ -99,6 +100,16 @@ export default function BusMap({ insets }: { insets: Insets }) {
           className={`${mapButton} ${view3d ? active : idle} text-sm font-extrabold`}
         >
           3D
+        </button>
+        <button
+          type="button"
+          onClick={() => set({ chromeHidden: !hidden })}
+          aria-pressed={hidden}
+          aria-label={t(hidden ? "map.showPanels" : "map.hidePanels")}
+          title={t(hidden ? "map.showPanels" : "map.hidePanels")}
+          className={`${mapButton} ${idle}`}
+        >
+          {hidden ? <IconCollapse /> : <IconExpand />}
         </button>
         {view3d && Math.abs(bearing) > 0.5 && (
           <button type="button" onClick={() => ctl.current?.resetNorth()} aria-label={t("map.north")} className={`${mapButton} ${idle}`}>

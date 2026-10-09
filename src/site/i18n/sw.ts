@@ -65,6 +65,12 @@ const sw: SiteMessages = {
   "shots.park": "Ubao wa stendi: kinachosubiri na kinachokuja",
   "shots.plan": "Mpangaji wa safari: safari yako yote kwa mstari mmoja unaong'aa",
   "shots.3d": "Mwonekano wa 3D wa milima ya Kigali",
+  "shots.map": "Ramani ya moja kwa moja: kila basi likisonga barabarani",
+  "shots.route": "Ukurasa wa njia: kila kituo na mabasi yaliyo juu yake",
+  "shots.drag": "Buruta kuzungusha · au tumia mishale",
+  "shots.prev": "Skrini iliyotangulia",
+  "shots.next": "Skrini inayofuata",
+  "ribbon.label": "Njia za mabasi za Kigali",
 
   "install.title": "Weka K-connect kwenye skrini ya simu",
   "install.sub": "Inafunguka kama programu na inafanya kazi hata mtandao ukiwa dhaifu.",

@@ -16,6 +16,7 @@ import { detectLocale, translator, type Locale, type TFn } from "@/i18n/index.ts
 export type DemoMode = "off" | "map" | "showcase";
 export type MapStyle = "map" | "satellite";
 export type Theme = "auto" | "light" | "dark";
+export type TextSize = "normal" | "large";
 
 /** What the bottom sheet is about, so the map can highlight and frame it. */
 export type Focus =
@@ -45,6 +46,17 @@ interface Settings {
   view3d: boolean;
   /** the rider picked the map style or 3D themselves (otherwise computers get satellite photos) */
   lookChosen: boolean;
+  /** bigger text everywhere */
+  textSize: TextSize;
+  /** fewer animations (the phone's own setting is always followed too) */
+  reduceMotion: boolean;
+  /** on the map screen: the live count + news line, and today's buses by the hour */
+  showStatus: boolean;
+  showForecast: boolean;
+  /** buses refresh less often, to save mobile data and battery */
+  dataSaver: boolean;
+  /** anonymous visit counting (see lib/usage.ts) */
+  countVisits: boolean;
 }
 
 interface AppState extends Settings {
@@ -68,6 +80,8 @@ interface AppState extends Settings {
   /** search is picking a trip-planner field instead of navigating */
   pickFor: "from" | "to" | null;
   layersOpen: boolean;
+  /** every panel tucked away so the whole map shows */
+  chromeHidden: boolean;
   /** one-off camera jump requested from the layers panel */
   cameraGoto: { target: "kigali" | "rwanda"; seq: number } | null;
   online: boolean;
@@ -110,6 +124,12 @@ export const useApp = create<AppState>()(
       mapStyle: "map",
       view3d: true,
       lookChosen: false,
+      textSize: "normal",
+      reduceMotion: false,
+      showStatus: true,
+      showForecast: true,
+      dataSaver: false,
+      countVisits: true,
       cameraGoto: null,
       net: null,
       netError: false,
@@ -127,6 +147,7 @@ export const useApp = create<AppState>()(
       searchOpen: false,
       pickFor: null,
       layersOpen: false,
+      chromeHidden: false,
       online: true,
       set: (p) => set(p),
     }),
@@ -156,6 +177,12 @@ export const useApp = create<AppState>()(
         mapStyle: s.mapStyle,
         view3d: s.view3d,
         lookChosen: s.lookChosen,
+        textSize: s.textSize,
+        reduceMotion: s.reduceMotion,
+        showStatus: s.showStatus,
+        showForecast: s.showForecast,
+        dataSaver: s.dataSaver,
+        countVisits: s.countVisits,
       }),
     },
   ),

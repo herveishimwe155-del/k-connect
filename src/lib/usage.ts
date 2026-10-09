@@ -16,10 +16,20 @@ const FLUSH_MS = 15000;
 let queue: View[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 
+/** The rider can switch counting off in Settings (read straight from the saved settings). */
+function countingAllowed(): boolean {
+  try {
+    return JSON.parse(localStorage.getItem("k-connect-settings") ?? "{}")?.state?.countVisits !== false;
+  } catch {
+    return true;
+  }
+}
+
 function enabled(): boolean {
   if (typeof window === "undefined" || process.env.NODE_ENV !== "production") return false;
   const n = navigator as Navigator & { globalPrivacyControl?: boolean };
   if (n.webdriver || n.globalPrivacyControl || n.doNotTrack === "1") return false;
+  if (!countingAllowed()) return false;
   return !/^(localhost|127\.|\[::1\])/.test(location.hostname);
 }
 

@@ -8,7 +8,15 @@
 
 The website explains K-connect to riders, drivers, bus park agents and partners in the 4 languages. Its contact form lands in your control center. People who installed K-connect on their home screen open straight onto the map.
 
-**Light and dark:** every screen follows the phone's own light or dark setting. The sun/moon button (top of the map, website, control center and staff pages) switches it by hand.
+**Light and dark:** every screen follows the phone's own light or dark setting. The sun/moon button (website, control center, staff pages, and the map on computers) switches it by hand; on phones it is in Settings.
+
+**Settings** (the gear: top right of the map on phones, bottom of the left bar on computers, or open /settings):
+- *Appearance:* Auto / Light / Dark, Standard or Large text, and Reduce motion.
+- *Map:* street map or satellite, 2D or 3D, and demo buses (hidden, on the map, or map + minutes).
+- *On the map screen:* show or hide the bus count and news line, and today's buses by the hour; or **Hide all panels**.
+- *Language*, *Data saver* (buses refresh every 15 seconds instead of 5), the phone's *arrival alerts* (each can be removed), *Privacy* (switch off the anonymous visit count), *About*, and *Reset all settings*.
+
+**See the whole map:** the corner button above "3D" (four corners) tucks every panel away. "Show panels" at the top left, the same corner button, or the Escape key brings them back; opening a bus or stop brings them back too.
 
 ---
 
@@ -149,6 +157,8 @@ Arguments that may help:
 
 The design follows Apple's interface principles: content first, on plain surfaces; see-through panels only for the controls that float over the map; the phone's own font (nothing to download); the bottom panel follows the finger, can be flicked, and eases softly into place; and it respects the phone's settings for less motion, less transparency and more contrast.
 
+The website moves like the M.Darlene site: headlines rise word by word, sections slide in as you scroll, cards lean towards the mouse, three phones float in 3D and follow the mouse, a ribbon of real routes glides past, numbers count up, and a 3D ring of app screens can be dragged and spun. All of it stays still for people who switch on "Reduce motion".
+
 ## 12. Where everything lives (for a future developer)
 
 | What | Where |
@@ -159,4 +169,4 @@ The design follows Apple's interface principles: content first, on plain surface
 | Alerts | Supabase Edge Function `kc-alerts`, called every 30 seconds while alerts are waiting |
 | Refresh route data | `npm run data:fetch`, then `npm run data:build`, then `node scripts/seed-patterns.ts --upload`, then deploy |
 | Website pictures | `node scripts/make-site-assets.ts http://localhost:3100` (with the app running), and `node scripts/make-driver-sheet.ts` for the driver sheet |
-| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts`, `node scripts/test-roles.ts`, and the browser checks `scripts/e2e-*.ts` |
+| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts`, `node scripts/test-roles.ts`, and the browser checks `scripts/e2e-*.ts` (including `e2e-settings.ts` for Settings and the hide-panels mode) |

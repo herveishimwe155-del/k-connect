@@ -65,6 +65,12 @@ const rw: SiteMessages = {
   "shots.park": "Gare: bisi zihari n'izigiye kuza",
   "shots.plan": "Gutegura urugendo: urugendo rwawe rwose mu murongo umwe ugaragara",
   "shots.3d": "Imisozi ya Kigali muri 3D",
+  "shots.map": "Ikarita ako kanya: buri bisi igenda mu muhanda wayo",
+  "shots.route": "Umuhanda: buri cyapa na bisi ziwurimo",
+  "shots.drag": "Kurura kugira ngo uzengurutse · cyangwa ukoreshe imyambi",
+  "shots.prev": "Ishusho ibanza",
+  "shots.next": "Ishusho ikurikira",
+  "ribbon.label": "Imihanda ya bisi i Kigali",
 
   "install.title": "Shyira K-connect kuri ecran ya telefone",
   "install.sub": "Ifunguka nka porogaramu kandi ikora no kuri interineti idakomeye.",

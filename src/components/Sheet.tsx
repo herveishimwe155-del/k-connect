@@ -27,7 +27,7 @@ export function useIsWide() {
 /** Width of the right-hand panel plus its margin (wider screens). */
 export const PANEL_W = 424;
 
-export default function Sheet({ children, onInsets }: { children: ReactNode; onInsets: (i: { bottom: number; right: number }) => void }) {
+export default function Sheet({ children, onInsets, hidden = false }: { children: ReactNode; onInsets: (i: { bottom: number; right: number }) => void; hidden?: boolean }) {
   const wide = useIsWide();
   const pathname = usePathname();
   const [snap, setSnap] = useState<Snap>(() => (pathname === "/map" ? "peek" : "half"));
@@ -141,7 +141,10 @@ export default function Sheet({ children, onInsets }: { children: ReactNode; onI
 
   if (wide) {
     return (
-      <aside className="glass rise absolute top-3 right-3 bottom-3 z-20 flex w-[400px] flex-col overflow-hidden rounded-[24px]">
+      <aside
+        className={`glass rise absolute top-3 right-3 bottom-3 z-20 flex w-[400px] flex-col overflow-hidden rounded-[24px] transition-[translate,opacity] duration-500 ease-[var(--ease-out)] ${hidden ? "translate-x-[calc(100%+24px)] opacity-0" : ""}`}
+        inert={hidden}
+      >
         <div ref={scroller} className="no-scrollbar flex-1 overflow-y-auto px-4 pt-4 pb-6">
           {children}
         </div>
@@ -150,7 +153,11 @@ export default function Sheet({ children, onInsets }: { children: ReactNode; onI
   }
 
   return (
-    <section ref={el} className="glass-strong absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-[24px] border-b-0 will-change-[height]">
+    <section
+      ref={el}
+      className={`glass-strong absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-[24px] border-b-0 will-change-[height] transition-[translate,opacity] duration-500 ease-[var(--ease-out)] ${hidden ? "translate-y-full" : ""}`}
+      inert={hidden}
+    >
       <div
         className="group flex h-7 shrink-0 cursor-grab touch-none items-center justify-center outline-none active:cursor-grabbing"
         onPointerDown={onDown}
