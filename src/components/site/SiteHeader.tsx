@@ -6,6 +6,7 @@ import { LOCALE_NAMES, LOCALES, type Locale } from "@/i18n/index.ts";
 import { useApp } from "@/lib/store.ts";
 import { useSiteT } from "@/site/i18n/index.ts";
 import BrandMark from "../BrandMark.tsx";
+import ThemeToggle from "../ThemeToggle.tsx";
 import { IconClose, IconGlobe, IconMenu } from "../icons.tsx";
 
 export function LanguageSelect({ className = "" }: { className?: string }) {
@@ -36,7 +37,7 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const links = [
     { href: "/#how", label: t("nav.how") },
-    { href: "/conductors", label: t("nav.conductors") },
+    { href: "/drivers", label: t("nav.conductors") },
     { href: "/partners", label: t("nav.partners") },
     { href: "/#contact", label: t("nav.contact") },
   ];
@@ -60,6 +61,7 @@ export default function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <LanguageSelect className="hidden sm:inline-flex" />
+          <ThemeToggle className="h-10 w-10 rounded-full border border-card-line bg-card" />
           <Link
             href="/map"
             className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-sm font-bold text-brand-ink shadow-sm transition-transform hover:brightness-110 active:scale-[0.98]"

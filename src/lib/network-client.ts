@@ -14,7 +14,8 @@ export function ensureNetwork(): Promise<void> {
       return r.json() as Promise<Network>;
     })
     .then((n) => useApp.getState().set({ net: indexNetwork(n), netError: false }))
-    .catch(() => {
+    .catch((e) => {
+      console.error("[network] could not load the bus network", e);
       useApp.getState().set({ netError: true });
       loading = null;
     });

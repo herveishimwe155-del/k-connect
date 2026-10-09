@@ -4,7 +4,7 @@ import { ago, btnGhost, Panel, type Message, type Prefill } from "./shared.tsx";
 
 const KIND: Record<Message["kind"], { label: string; cls: string }> = {
   rider: { label: "Rider", cls: "bg-card text-text" },
-  conductor: { label: "Conductor", cls: "bg-live-soft text-live" },
+  conductor: { label: "Driver or agent", cls: "bg-live-soft text-live" },
   partner: { label: "Partner", cls: "bg-brand-soft text-brand" },
   other: { label: "Other", cls: "bg-card text-muted" },
 };
@@ -82,7 +82,7 @@ export default function InboxPanel({
                 )}
                 {m.kind === "conductor" && (
                   <button type="button" className={btnGhost} onClick={() => onMakeConductor({ name: m.name, phone: phone ? `0${phone.replace(/^250/, "")}` : "" })}>
-                    Create conductor code
+                    Create driver code
                   </button>
                 )}
                 <button type="button" className={btnGhost} onClick={() => onAction("done", { id: m.id, done: !m.done })}>

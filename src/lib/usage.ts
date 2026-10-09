@@ -52,14 +52,14 @@ export function track(k: UsageKind, r?: string) {
   else timer ??= setTimeout(flush, FLUSH_MS);
 }
 
-/** What a page counts as (conductor and admin pages are not counted). */
+/** What a page counts as (driver, agent and admin pages are not counted). */
 export function viewForPath(path: string): View | null {
   if (path === "/map") return { k: "map" };
   const m = path.match(/^\/(stop|park|route|bus)\/([^/]+)/);
   if (m) return m[1] === "bus" ? { k: "bus" } : { k: m[1] as UsageKind, r: decodeURIComponent(m[2]) };
   if (path === "/plan") return { k: "plan" };
   if (path === "/routes") return { k: "routes" };
-  if (["/", "/conductors", "/partners", "/privacy", "/terms"].includes(path)) return { k: "site", r: path };
+  if (["/", "/drivers", "/partners", "/privacy", "/terms"].includes(path)) return { k: "site", r: path };
   return null;
 }
 

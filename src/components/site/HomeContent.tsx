@@ -140,7 +140,13 @@ function Feature({ icon, title, body, delay }: { icon: ReactNode; title: string;
 }
 
 /** The bus pills exactly as they look on the map: solid for LIVE, dashed for DEMO. */
-function BusPill({ kind }: { kind: "live" | "demo" }) {
+function BusPill({ kind }: { kind: "live" | "estimated" | "demo" }) {
+  if (kind === "estimated")
+    return (
+      <span className="inline-flex h-8 min-w-14 items-center justify-center rounded-full border-2 border-dashed border-white/80 bg-[#12823b]/75 px-3 text-sm font-extrabold text-white">
+        302
+      </span>
+    );
   return kind === "live" ? (
     <span className="inline-flex h-8 min-w-14 items-center justify-center rounded-full border-2 border-white bg-[#12823b] px-3 text-sm font-extrabold text-white shadow">
       302
@@ -254,7 +260,7 @@ export default function HomeContent({ stats }: { stats: NetworkStats }) {
 
         <div className="glass mt-12 rounded-[26px] p-6 sm:p-8">
           <h3 className="text-2xl font-medium tracking-tight">{t("honest.title")}</h3>
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <div className="mt-6 grid gap-6 lg:grid-cols-3">
             <div className="flex gap-4">
               <BusPill kind="live" />
               <p className="text-pretty">
@@ -263,6 +269,13 @@ export default function HomeContent({ stats }: { stats: NetworkStats }) {
                   LIVE
                 </span>
                 {t("honest.live")}
+              </p>
+            </div>
+            <div className="flex gap-4">
+              <BusPill kind="estimated" />
+              <p className="text-pretty">
+                <span className="mr-2 inline-flex rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand">≈ {t("honest.estTag")}</span>
+                {t("honest.est")}
               </p>
             </div>
             <div className="flex gap-4">
@@ -327,7 +340,7 @@ export default function HomeContent({ stats }: { stats: NetworkStats }) {
 
       <Section>
         <div className="grid gap-4 md:grid-cols-2">
-          <Link href="/conductors" className="group relative overflow-hidden rounded-[26px] bg-brand p-8 text-brand-ink shadow-glass transition hover:-translate-y-1">
+          <Link href="/drivers" className="group relative overflow-hidden rounded-[26px] bg-brand p-8 text-brand-ink shadow-glass transition hover:-translate-y-1">
             <div className="pointer-events-none absolute -right-16 -bottom-20 h-64 w-64 rounded-full bg-white opacity-20 blur-3xl" aria-hidden />
             <IconBus size={32} />
             <h3 className="mt-6 text-3xl font-medium tracking-tight">{t("aud.cond.t")}</h3>

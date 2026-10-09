@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LOCALES, LOCALE_NAMES } from "@/i18n/index.ts";
 import { useApp, useT, type DemoMode, type MapStyle, type Theme } from "@/lib/store.ts";
 import { IconClose, IconDownload } from "./icons.tsx";
-import { DemoTag, LiveTag } from "./ui.tsx";
+import { DemoTag, EstimatedTag, LiveTag } from "./ui.tsx";
 
 function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
   return (
@@ -127,6 +127,7 @@ export default function LayersPanel({ onClose }: { onClose: () => void }) {
           <h3 className="mb-2 font-bold">{t("home.howItWorks")}</h3>
           <div className="mb-2 flex gap-2">
             <LiveTag />
+            <EstimatedTag />
             <DemoTag />
           </div>
           <p className="text-sm leading-relaxed text-muted">{t("home.howItWorksBody")}</p>

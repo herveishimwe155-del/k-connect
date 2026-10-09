@@ -114,10 +114,10 @@ export default function RouteSheet({ refId }: { refId: string }) {
                 >
                   <span className="absolute top-0 bottom-0 -left-[17px] w-1 rounded" style={{ background: g.route.color }} />
                   <span
-                    className={`rounded-full px-2 py-0.5 ${v.kind === "live" ? "text-white" : "border border-dashed bg-card"}`}
-                    style={v.kind === "live" ? { background: g.route.color } : { borderColor: g.route.color, color: g.route.color }}
+                    className={`rounded-full px-2 py-0.5 ${v.kind === "demo" ? "border border-dashed bg-card" : "text-white"} ${v.kind === "estimated" ? "border border-dashed border-white/80" : ""}`}
+                    style={v.kind === "demo" ? { borderColor: g.route.color, color: g.route.color } : { background: g.route.color, opacity: v.kind === "estimated" ? 0.8 : 1 }}
                   >
-                    {p.ref} {v.kind === "live" ? t("tag.live") : t("tag.demo")}
+                    {p.ref} {v.kind === "live" ? t("tag.live") : v.kind === "estimated" ? `≈ ${t("tag.estimated")}` : t("tag.demo")}
                   </span>
                 </Link>
               ))}

@@ -14,6 +14,7 @@ import BrandMark from "../BrandMark.tsx";
 import ForecastStrip from "../charts/ForecastStrip.tsx";
 import { IconInfo, IconLayers, IconMap, IconPlace, IconRoute, IconSearch } from "../icons.tsx";
 import RideBanner from "../RideBanner.tsx";
+import ThemeToggle from "../ThemeToggle.tsx";
 
 /** Width of the icon rail plus its margin (computers). */
 export const RAIL_W = 88;
@@ -107,6 +108,12 @@ function StatusChip() {
         <span className="live-dot" />
         <span className="tabular">{t("status.liveCount", { n: fleet.live.length })}</span>
       </span>
+      {fleet.estimated.length > 0 && (
+        <>
+          <span className="text-faint">·</span>
+          <span className="tabular text-brand">{t("status.estimatedCount", { n: fleet.estimated.length })}</span>
+        </>
+      )}
       {fleet.demo.length > 0 && (
         <>
           <span className="text-faint">·</span>
@@ -160,6 +167,7 @@ export function TopBar({ wide, left, right }: { wide: boolean; left: number; rig
           <IconSearch size={18} className="shrink-0" />
           <span className="truncate">{t("search.placeholder")}</span>
         </button>
+        <ThemeToggle className="glass text-text" />
         {!wide && (
           <button
             type="button"

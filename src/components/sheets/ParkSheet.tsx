@@ -11,7 +11,67 @@ import { Card, DemoTag, KindTag, Minutes, Muted, RouteChip, RowLink, SectionTitl
 import { departuresPerHour } from "@/lib/service-forecast.ts";
 import { kigaliSeconds } from "@/core/service.ts";
 import HourBars from "../charts/HourBars.tsx";
+import { useParkReport } from "@/lib/park-board.ts";
+import { fmtAge } from "@/lib/format.ts";
 import { Loading, NotFound, SheetHeader, useFocus } from "./common.tsx";
+
+/** What the park's agent reports: buses waiting per route, the next to leave, and what left in the last hour. */
+function AgentBoard({ parkId, now }: { parkId: string; now: number }) {
+  const t = useT();
+  const ix = useApp((s) => s.net)!;
+  const report = useParkReport(parkId);
+  if (!report || (!report.board.length && !report.left.length)) return null;
+  const newest = report.board.reduce((m, r) => Math.max(m, r.updated), 0);
+  return (
+    <>
+      <SectionTitle right={newest > 0 && <span className="text-xs text-faint normal-case">{t("common.updated", { t: fmtAge(t, now - newest) })}</span>}>
+        {t("park.agentBoard")}
+      </SectionTitle>
+      {report.board.length > 0 && (
+        <Card className="divide-y divide-line overflow-hidden">
+          {report.board
+            .filter((r) => r.waiting > 0 || r.nextAt)
+            .map((r) => {
+              const g = ix.patterns.get(r.pattern);
+              if (!g) return null;
+              const nextMin = r.nextAt ? Math.round((r.nextAt - now) / 60000) : null;
+              return (
+                <RowLink key={r.pattern} href={`/route/${g.pattern.ref}?dir=${g.pattern.id}`}>
+                  <RouteChip route={g.route} />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-semibold">→ {g.pattern.to}</div>
+                    {nextMin != null && (
+                      <div className="text-xs font-semibold text-brand">{nextMin <= 0 ? t("park.nextNow") : t("park.nextIn", { n: nextMin })}</div>
+                    )}
+                  </div>
+                  <span className="text-sm font-semibold tabular">{t("park.waitingN", { n: r.waiting })}</span>
+                </RowLink>
+              );
+            })}
+        </Card>
+      )}
+      {report.left.length > 0 && (
+        <>
+          <p className="mt-4 mb-2 px-1 text-xs font-semibold text-muted">{t("park.leftHour")}</p>
+          <Card className="divide-y divide-line overflow-hidden">
+            {report.left.map((d, i) => {
+              const g = ix.patterns.get(d.pattern);
+              if (!g) return null;
+              return (
+                <div key={i} className="flex min-h-12 items-center gap-3 px-3.5 py-2">
+                  <RouteChip route={g.route} size="sm" />
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">→ {g.pattern.to}</span>
+                  {d.plate && <span className="text-xs text-muted">{d.plate}</span>}
+                  <span className="text-sm text-muted tabular">{fmtClock(d.at)}</span>
+                </div>
+              );
+            })}
+          </Card>
+        </>
+      )}
+    </>
+  );
+}
 
 export default function ParkSheet({ id }: { id: string }) {
   const t = useT();
@@ -58,6 +118,8 @@ export default function ParkSheet({ id }: { id: string }) {
           ))}
         </Card>
       )}
+
+      <AgentBoard parkId={id} now={now} />
 
       <SectionTitle>{t("park.arriving")}</SectionTitle>
       {board.arriving.length ? (

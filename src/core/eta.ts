@@ -19,10 +19,10 @@ export function expectedSpeed(v: Vehicle, g: PatternGeo, now: number): number {
 
 /**
  * Where a live bus probably is now, moving it forward from its last fix along the route
- * (never past the next stop, where it may be dwelling). Demo buses are already exact.
+ * (never past the next stop, where it may be dwelling). Demo and estimated buses are computed for `now` already.
  */
 export function extrapolate(v: Vehicle, g: PatternGeo, now: number): { along: number; pos: LngLat; heading: number } {
-  if (v.kind === "demo" || v.status !== "moving") return { along: v.along, pos: v.pos, heading: v.heading };
+  if (v.kind !== "live" || v.status !== "moving") return { along: v.along, pos: v.pos, heading: v.heading };
   const dt = clamp((now - v.updatedAt) / 1000, 0, MAX_EXTRAPOLATE_S);
   const p = g.pattern;
   const nextStop = p.dists.find((d) => d > v.along + 10) ?? p.length;
@@ -35,7 +35,7 @@ export function extrapolate(v: Vehicle, g: PatternGeo, now: number): { along: nu
 export function etaSeconds(v: Vehicle, g: PatternGeo, k: number, now: number): number | null {
   const p = g.pattern;
   if (v.patternId !== p.id || k < 0 || k >= p.stops.length) return null;
-  if (v.kind === "demo") {
+  if (v.kind !== "live") {
     if (!v.arrivals) return null;
     const s = (v.arrivals[k] - now) / 1000;
     return s < -20 ? null : Math.max(0, s);

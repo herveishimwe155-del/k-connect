@@ -21,7 +21,7 @@ function chip(route: Pick<RouteInfo, "ref" | "color">): HTMLElement {
 }
 
 function tag(kind: Vehicle["kind"], t: TFn): HTMLElement {
-  return el("span", `kc-tag kc-tag-${kind}`, kind === "live" ? t("tag.live") : t("tag.demo"));
+  return el("span", `kc-tag kc-tag-${kind}`, kind === "live" ? t("tag.live") : kind === "estimated" ? `≈ ${t("tag.estimated")}` : t("tag.demo"));
 }
 
 /** Card for a bus: where it comes from, where it goes, minutes to its next stop. */
@@ -32,7 +32,14 @@ export function busCard(ix: NetIndex, v: Vehicle, along: number, now: number, t:
 
   const head = el("div", "kc-head");
   head.append(chip(g.route), el("strong", "kc-dest", `→ ${p.to}`), tag(v.kind, t));
-  root.append(head, el("div", "kc-line kc-muted", t("bus.from", { place: p.from })));
+  root.append(
+    head,
+    el(
+      "div",
+      "kc-line kc-muted",
+      v.kind === "estimated" && v.departs ? t("bus.leftAgo", { place: p.from, n: Math.max(0, Math.round((now - v.departs) / 60000)) }) : t("bus.from", { place: p.from }),
+    ),
+  );
 
   const last = p.stops.length - 1;
   let status: string;
@@ -49,7 +56,7 @@ export function busCard(ix: NetIndex, v: Vehicle, along: number, now: number, t:
     status =
       eta == null ? t("hover.nextStop", { stop: name }) : eta < 60 ? t("hover.arriving", { stop: name }) : t("hover.nextStopIn", { stop: name, min: etaMinutes(eta) });
   }
-  root.append(el("div", `kc-line kc-strong ${v.kind === "live" ? "kc-live" : "kc-demo"}`, status));
+  root.append(el("div", `kc-line kc-strong kc-${v.kind}`, status));
   if (v.crowding) root.append(el("div", "kc-line kc-muted", t(`crowd.${v.crowding}`)));
   root.append(el("div", "kc-foot", t("hover.click")));
   return root;
@@ -71,7 +78,7 @@ export function parkCard(ix: NetIndex, parkId: string, shown: ShownBus[], t: TFn
   root.append(el("div", "kc-line kc-muted", inside.length ? t("hover.parkCount", { n: inside.length }) : t("hover.parkNone")));
 
   // group: same route direction, and whether it just arrived or is about to leave
-  const groups = new Map<string, { b: ShownBus; arrived: boolean; live: number; demo: number }>();
+  const groups = new Map<string, { b: ShownBus; arrived: boolean; live: number; estimated: number; demo: number }>();
   for (const b of inside) {
     const p = ix.patterns.get(b.v.patternId)!.pattern;
     // a bus whose trip ends at this park has arrived (or is pulling in), not leaving
@@ -79,20 +86,20 @@ export function parkCard(ix: NetIndex, parkId: string, shown: ShownBus[], t: TFn
     const endsHere = haversine([end.lon, end.lat], [park.lon, park.lat]) <= park.radius + 100;
     const arrived = b.along >= p.dists[p.stops.length - 1] - 15 || (endsHere && b.v.status !== "layover");
     const key = `${p.id}|${arrived}`;
-    const gr = groups.get(key) ?? { b, arrived, live: 0, demo: 0 };
+    const gr = groups.get(key) ?? { b, arrived, live: 0, estimated: 0, demo: 0 };
     gr[b.v.kind]++;
     groups.set(key, gr);
   }
-  const rows = [...groups.values()].sort((a, b) => b.live + b.demo - (a.live + a.demo));
+  const rows = [...groups.values()].sort((a, b) => b.live + b.estimated + b.demo - (a.live + a.estimated + a.demo));
   const list = el("div", "kc-list");
   for (const gr of rows.slice(0, 8)) {
     const g = ix.patterns.get(gr.b.v.patternId)!;
     const row = el("div", "kc-row");
     row.append(chip(g.route));
     row.append(el("span", "kc-row-text", gr.arrived ? `${t("bus.from", { place: g.pattern.from })} · ${t("bus.arrived")}` : `→ ${g.pattern.to}`));
-    const n = gr.live + gr.demo;
+    const n = gr.live + gr.estimated + gr.demo;
     if (n > 1) row.append(el("span", "kc-count", `×${n}`));
-    row.append(tag(gr.live ? "live" : "demo", t));
+    row.append(tag(gr.live ? "live" : gr.estimated ? "estimated" : "demo", t));
     list.append(row);
   }
   if (rows.length) root.append(list);

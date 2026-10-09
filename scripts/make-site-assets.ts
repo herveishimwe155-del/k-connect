@@ -1,6 +1,6 @@
 // Pictures for the website (public/site/*) and the link preview image (src/app/opengraph-image.jpg).
 //  - network.svg: the real route network, drawn from public/data/network.json
-//  - phone/desktop screenshots of the running app, with a test conductor driving route 302
+//  - phone/desktop screenshots of the running app, with a test driver driving route 302
 //    (simulated GPS, localhost only) so the stop board shows a genuine LIVE bus
 // Usage: MSYS_NO_PATHCONV=1 node scripts/make-site-assets.ts http://localhost:3100
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -50,8 +50,8 @@ type Win = { __kmap: import("maplibre-gl").Map };
   console.log(`network.svg ${(svg.length / 1024).toFixed(0)} KB`);
 }
 
-// ---------- 2. conductor instruction sheet ----------
-copyFileSync(join(ROOT, "docs", "conductor-sheet", "K-connect-conductor-sheet.pdf"), join(OUT, "k-connect-conductor-sheet.pdf"));
+// ---------- 2. driver instruction sheet ----------
+copyFileSync(join(ROOT, "docs", "driver-sheet", "K-connect-driver-sheet.pdf"), join(OUT, "k-connect-driver-sheet.pdf"));
 
 const browser: Browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -66,13 +66,13 @@ async function webp(page: Page, name: string) {
 
 {
   const page = await browser.newPage();
-  const png = readFileSync(join(ROOT, "docs", "conductor-sheet", "K-connect-conductor-sheet.png")).toString("base64");
+  const png = readFileSync(join(ROOT, "docs", "driver-sheet", "K-connect-driver-sheet.png")).toString("base64");
   await page.setViewport({ width: 1000, height: 1000 });
   await page.setContent(`<body style="margin:0"><img src="data:image/png;base64,${png}" style="width:1000px;display:block"></body>`);
   const h = await page.evaluate(() => document.querySelector("img")!.getBoundingClientRect().height);
   await page.setViewport({ width: 1000, height: Math.round(h) });
   await sleep(300);
-  await webp(page, "conductor-sheet.webp");
+  await webp(page, "driver-sheet.webp");
   await page.close();
 }
 
@@ -99,9 +99,9 @@ const stopId = net.stops[pattern.stops[pattern.dists.findIndex((d) => d > 4000)]
 const added = await admin("add_conductor", { name: "Website photos", operator: "TEST" });
 const cond = await browser.newPage();
 try {
-  // a test conductor starts driving 302 (simulated GPS)
+  // a test driver starts driving 302 (simulated GPS)
   await cond.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await cond.goto(`${base}/conductor?replay=1&from=1500`, { waitUntil: "networkidle2" });
+  await cond.goto(`${base}/driver?replay=1&from=1500`, { waitUntil: "networkidle2" });
   await cond.waitForSelector('input[placeholder="XXXX-XXXX"]', { timeout: 30000 });
   await cond.type('input[placeholder="XXXX-XXXX"]', String(added.code));
   await cond.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "Sign in")?.click());
@@ -112,7 +112,6 @@ try {
   await cond.type("input[maxlength='20']", "RAE 302 T");
   await cond.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "Start trip")?.click());
   await sleep(10000);
-  await cond.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "Seats available")?.click());
   await sleep(3000);
 
   // phone: the map around the live bus (satellite photos for the pictures)

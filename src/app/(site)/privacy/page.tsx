@@ -64,12 +64,16 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2>If you are a conductor</h2>
+        <h2>If you are a driver or a bus park agent</h2>
         <ul>
-          <li>The K-connect team records your name, and optionally your phone number and operator, to give you a personal code.</li>
-          <li>During a trip we receive the bus&apos;s position, route, direction, number plate and how full it is.</li>
-          <li>Riders see the bus, its route and destination. Your name and phone number are never shown to the public.</li>
-          <li>Trip positions are kept for 30 days to improve arrival times, then deleted.</li>
+          <li>
+            The K-connect team, or a bus park agent who signs you up, records your name, and optionally your phone number and operator, to give
+            you a personal code.
+          </li>
+          <li>During a driver&apos;s trip we receive the bus&apos;s position, route, direction and number plate.</li>
+          <li>When an agent records a bus leaving, we keep the bus park, route, number plate, how full it was and the time.</li>
+          <li>Riders see the bus, its route and destination. Names and phone numbers are never shown to the public.</li>
+          <li>Trip positions are kept for 30 days to improve arrival times, then deleted. Recorded departures are kept for 6 months.</li>
         </ul>
       </section>
 
@@ -85,7 +89,7 @@ export default function PrivacyPage() {
       <section>
         <h2>Security records</h2>
         <p>
-          To block abuse (for example, someone guessing conductor codes), we keep the internet address of sign-in attempts and some requests for
+          To block abuse (for example, someone guessing driver codes), we keep the internet address of sign-in attempts and some requests for
           2 days.
         </p>
       </section>

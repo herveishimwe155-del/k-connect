@@ -40,9 +40,22 @@ export function DemoTag({ title }: { title?: string }) {
   );
 }
 
-export function KindTag({ v }: { v: Pick<Vehicle, "kind"> }) {
-  return v.kind === "live" ? <LiveTag /> : <DemoTag />;
+/** A real bus a bus park agent saw leave; its position comes from the usual speed. */
+export function EstimatedTag() {
+  const t = useT();
+  return (
+    <span title={t("tag.estimatedExplain")} className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold tracking-wide text-brand">
+      ≈ {t("tag.estimated")}
+    </span>
+  );
 }
+
+export function KindTag({ v }: { v: Pick<Vehicle, "kind"> }) {
+  return v.kind === "live" ? <LiveTag /> : v.kind === "estimated" ? <EstimatedTag /> : <DemoTag />;
+}
+
+/** Text colour for a bus kind: green LIVE, blue ESTIMATED, amber DEMO. */
+export const kindText = (k: Vehicle["kind"]) => (k === "live" ? "text-live" : k === "estimated" ? "text-brand" : "text-demo");
 
 export function CrowdBadge({ c }: { c?: Crowding | null }) {
   const t = useT();
@@ -60,7 +73,10 @@ export function CrowdBadge({ c }: { c?: Crowding | null }) {
 export function Minutes({ seconds, kind }: { seconds: number; kind: Vehicle["kind"] }) {
   const t = useT();
   return (
-    <span className={`text-lg font-extrabold tabular leading-none ${kind === "live" ? "text-live" : "text-demo"}`}>{fmtEta(t, seconds)}</span>
+    <span className={`text-lg font-extrabold tabular leading-none ${kindText(kind)}`}>
+      {kind === "estimated" ? "~" : ""}
+      {fmtEta(t, seconds)}
+    </span>
   );
 }
 

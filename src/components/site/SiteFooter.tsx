@@ -20,7 +20,7 @@ export default function SiteFooter() {
       title: t("footer.about"),
       links: [
         { href: "/#how", label: t("nav.how") },
-        { href: "/conductors", label: t("nav.conductors") },
+        { href: "/drivers", label: t("nav.conductors") },
         { href: "/partners", label: t("nav.partners") },
         { href: "/#contact", label: t("nav.contact") },
       ],

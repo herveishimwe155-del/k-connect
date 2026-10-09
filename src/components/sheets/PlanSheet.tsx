@@ -8,7 +8,7 @@ import { useFleet, useNow } from "@/lib/fleet.ts";
 import { fmtClock, fmtDistance } from "@/lib/format.ts";
 import { locateUser, useApp, useT } from "@/lib/store.ts";
 import { IconChevron, IconLocate, IconPlace, IconWalk } from "../icons.tsx";
-import { Card, KindTag, Muted, RouteChip } from "../ui.tsx";
+import { Card, KindTag, kindText, Muted, RouteChip } from "../ui.tsx";
 import { Loading, SheetHeader } from "./common.tsx";
 
 const parseLL = (s: string | null): LngLat | null => {
@@ -84,7 +84,7 @@ function Steps({ j, now }: { j: Journey; now: number }) {
             {l.vehicle ? (
               <>
                 <KindTag v={l.vehicle} />
-                <span className={l.vehicle.kind === "live" ? "font-semibold text-live" : "text-demo"}>{t("plan.busIn", { min: busIn ?? 0 })}</span>
+                <span className={`font-semibold ${kindText(l.vehicle.kind)}`}>{t("plan.busIn", { min: busIn ?? 0 })}</span>
               </>
             ) : (
               <span>{l.headway ? t("plan.usually", { n: l.headway }) : t("common.closed")}</span>

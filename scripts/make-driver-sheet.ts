@@ -1,4 +1,30 @@
-<!doctype html>
+// Builds the one-page driver instruction sheet (Kinyarwanda + English) as a printable A4 PDF
+// and a phone-friendly PNG for WhatsApp. Button names come from the app's own translations.
+// Run: node scripts/make-driver-sheet.ts
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import puppeteer from "puppeteer-core";
+import QRCode from "qrcode";
+import en from "../src/i18n/en.ts";
+import rw from "../src/i18n/rw.ts";
+
+const ROOT = join(import.meta.dirname, "..");
+const OUT = join(ROOT, "docs", "driver-sheet");
+const SITE = "k-connect-sigma.vercel.app";
+const URL = `https://${SITE}/driver`;
+mkdirSync(OUT, { recursive: true });
+
+const qr = await QRCode.toString(URL, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0e1a2a", light: "#ffffff" } });
+
+// one step: Kinyarwanda first (bold), English underneath
+const step = (n: number, kin: string, eng: string, extra = "") => `
+  <li>
+    <span class="n">${n}</span>
+    <div><p class="rw">${kin}</p><p class="en">${eng}</p>${extra}</div>
+  </li>`;
+const btn = (kin: string, eng: string, cls = "") => `<span class="btn ${cls}"><b>${kin}</b><small>${eng}</small></span>`;
+
+const html = `<!doctype html>
 <html lang="rw"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@700;800&display=swap">
 <style>
@@ -52,17 +78,16 @@
 <body><div class="page">
   <header>
     <div class="mark"><svg width="11mm" height="11mm" viewBox="0 0 32 32"><path d="M8 6v20M8 16l9-10M8 16l9 10" stroke="#0072bb" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="24" cy="16" r="3.6" fill="#fad201"/></svg></div>
-    <h1>K-connect · Konvayeri<small>Conductor guide · Uko wohereza aho bisi yawe iri</small></h1>
+    <h1>K-connect · ${rw["cond.title"]}<small>Driver guide · Uko wohereza aho bisi yawe iri utayikozeho</small></h1>
   </header>
 
   <div class="intro">
     <div class="txt">
-      <p class="rw">Ohereza aho bisi yawe iri kugira ngo abagenzi bamenye igihe izazira.</p>
-      <p class="en">Share your bus's position so passengers know when it is coming.</p>
-      <span class="link">k-connect-sigma.vercel.app/conductor</span>
+      <p class="rw">${rw["cond.intro"]}</p>
+      <p class="en">${en["cond.intro"]}</p>
+      <span class="link">${SITE}/driver</span>
     </div>
-    <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#0e1a2a" d="M0 0.5h7m2 0h5m2 0h5m2 0h1m2 0h7M0 1.5h1m5 0h1m2 0h3m1 0h5m2 0h1m1 0h1m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h6m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m3 0h5m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m1 0h2m5 0h1m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m3 0h1m1 0h3m3 0h1m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h4m3 0h1m5 0h1m1 0h2M0 8.5h1m1 0h5m3 0h1m1 0h2m1 0h1m1 0h1m4 0h1m1 0h1m1 0h5M3 9.5h2m3 0h1m7 0h1m1 0h4m1 0h1m2 0h2m1 0h4M0 10.5h1m2 0h1m1 0h3m7 0h2m1 0h1m1 0h2m3 0h1m2 0h1m1 0h2M0 11.5h1m1 0h3m4 0h1m1 0h1m2 0h1m6 0h3m4 0h3M0 12.5h1m1 0h2m1 0h3m1 0h2m4 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3M1 13.5h1m1 0h1m4 0h2m1 0h2m1 0h3m3 0h4m1 0h2m3 0h3M0 14.5h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3m3 0h2m1 0h2m2 0h4m1 0h2M0 15.5h6m4 0h1m1 0h1m3 0h1m2 0h5m1 0h2m1 0h1m1 0h1M1 16.5h2m1 0h5m1 0h1m2 0h1m3 0h3m2 0h4m1 0h2m3 0h1M2 17.5h1m1 0h1m4 0h1m1 0h4m1 0h5m2 0h1m2 0h2m1 0h4M0 18.5h1m4 0h5m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h2M1 19.5h3m3 0h1m1 0h1m1 0h1m5 0h3m3 0h3m1 0h5M1 20.5h1m3 0h2m7 0h3m3 0h3m1 0h2m1 0h3M0 21.5h2m1 0h1m3 0h2m5 0h2m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m2 0h1M0 22.5h1m2 0h1m2 0h4m1 0h1m2 0h4m2 0h1m3 0h1m1 0h1m1 0h2m1 0h1M0 23.5h1m1 0h3m4 0h1m1 0h3m1 0h1m2 0h1m2 0h2m2 0h2m1 0h3M0 24.5h1m4 0h4m3 0h1m2 0h3m2 0h1m1 0h1m1 0h5m2 0h2M8 25.5h3m2 0h2m1 0h1m2 0h4m1 0h1m3 0h1m1 0h1m1 0h1M0 26.5h7m3 0h2m3 0h2m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2M0 27.5h1m5 0h1m1 0h2m1 0h1m2 0h3m3 0h5m3 0h3m1 0h1M0 28.5h1m1 0h3m1 0h1m1 0h3m3 0h2m2 0h2m1 0h1m2 0h6m1 0h2M0 29.5h1m1 0h3m1 0h1m1 0h1m5 0h3m3 0h5m3 0h1m1 0h1m1 0h1M0 30.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m1 0h3m2 0h2m1 0h1M0 31.5h1m5 0h1m2 0h1m2 0h1m3 0h1m1 0h4m1 0h1m4 0h3M0 32.5h7m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m3 0h5m3 0h1"/></svg>
-<small>Skana / Scan</small></div>
+    <div class="qr">${qr}<small>Skana / Scan</small></div>
   </div>
 
   <div class="before">
@@ -73,43 +98,18 @@
   </div>
 
   <ol>
-    
-  <li>
-    <span class="n">1</span>
-    <div><p class="rw">Fungura <b>k-connect-sigma.vercel.app/conductor</b> kuri telefone yawe (cyangwa skana QR code).</p><p class="en">Open <b>k-connect-sigma.vercel.app/conductor</b> on your phone (or scan the QR code).</p></div>
-  </li>
-    
-  <li>
-    <span class="n">2</span>
-    <div><p class="rw">Andika kode wahawe (urugero: ABCD-2345), ukande «Injira». Uyandika rimwe gusa.</p><p class="en">Type the code you were given (e.g. ABCD-2345) and tap "Sign in". You only do this once.</p></div>
-  </li>
-    
-  <li>
-    <span class="n">3</span>
-    <div><p class="rw">Muri gare, mbere yo guhaguruka: hitamo <b>Umurongo</b>, <b>Icyerekezo</b> na <b>Pulake ya bisi</b>, ukande:</p><p class="en">At the bus park, before leaving: choose the <b>Route</b>, <b>Direction</b> and <b>Bus number plate</b>, then tap:</p><div class="btns"><span class="btn go"><b>Tangira urugendo</b><small>Start trip</small></span></div></div>
-  </li>
-    
-  <li>
-    <span class="n">4</span>
-    <div><p class="rw">Siga paji ifunguye. Ecran iguma yaka yonyine. Shyira telefone ku muriro (charger).</p><p class="en">Keep the page open. The screen stays on by itself. Keep the phone on a charger.</p></div>
-  </li>
-    
-  <li>
-    <span class="n">5</span>
-    <div><p class="rw">Iyo umubare w'abagenzi uhindutse, kanda:</p><p class="en">When the number of passengers changes, tap:</p><div class="btns"><span class="btn "><b>Hari imyanya</b><small>Seats available</small></span><span class="btn "><b>Imyanya mike</b><small>Few seats</small></span><span class="btn "><b>Yuzuye</b><small>Full</small></span></div></div>
-  </li>
-    
-  <li>
-    <span class="n">6</span>
-    <div><p class="rw">Ku cyapa cya nyuma, kanda:</p><p class="en">At the last stop, tap:</p><div class="btns"><span class="btn stop"><b>Soza urugendo</b><small>End trip</small></span></div></div>
-  </li>
+    ${step(1, `Fungura <b>${SITE}/driver</b> kuri telefone yawe (cyangwa skana QR code).`, `Open <b>${SITE}/driver</b> on your phone (or scan the QR code).`)}
+    ${step(2, `Andika kode wahawe (urugero: ABCD-2345), ukande «${rw["cond.signIn"]}». Uyandika rimwe gusa.`, `Type the code you were given (e.g. ABCD-2345) and tap "${en["cond.signIn"]}". You only do this once.`)}
+    ${step(3, `Muri gare, mbere yo guhaguruka: hitamo <b>${rw["cond.route"]}</b>, <b>${rw["cond.direction"]}</b> na <b>${rw["cond.plate"]}</b>, ukande:`, `At the bus park, before leaving: choose the <b>${en["cond.route"]}</b>, <b>${en["cond.direction"]}</b> and <b>${en["cond.plate"]}</b>, then tap:`, `<div class="btns">${btn(rw["cond.start"], en["cond.start"], "go")}</div>`)}
+    ${step(4, "Shyira telefone ku cyuma cyayo no ku muriro (charger), paji ifunguye. Hanyuma utware. <b>Ntukore kuri telefone utwaye.</b>", "Put the phone in its holder and on a charger, with the page open. Then drive. <b>Never touch the phone while driving.</b>")}
+    ${step(5, "Ku cyapa cya nyuma, urugendo rurangira rwonyine. Nushaka gusubira, kanda:", "At the last stop the trip ends by itself. To drive back, tap:", `<div class="btns">${btn(rw["drv.returnTrip"].split(":")[0], en["drv.returnTrip"].split(":")[0], "go")}</div>`)}
   </ol>
 
   <div class="boxes">
     <div class="box safety">
       <h2>Umutekano · Safety</h2>
-      <p><b>Umushoferi: kanda «Tangira urugendo» uhagaze muri gare gusa. Ntukoreshe telefone utwaye imodoka.</b></p>
-      <p>Drivers: tap "Start trip" only while parked at the bus park. Never use the phone while driving.</p>
+      <p><b>Kanda «${rw["cond.start"]}» uhagaze muri gare gusa, hanyuma ushyire telefone ku cyuma cyayo. Ntukore kuri telefone utwaye.</b></p>
+      <p>Tap "${en["cond.start"]}" only while parked at the bus park, then put the phone in its holder. Never touch the phone while driving.</p>
     </div>
     <div class="box info">
       <h2>Ibyo ukwiye kumenya · Good to know</h2>
@@ -119,5 +119,20 @@
     </div>
   </div>
 
-  <footer><span>K-connect · Bisi za Kigali ako kanya · Live buses in Kigali</span><span>k-connect-sigma.vercel.app</span></footer>
-</div></body></html>
+  <footer><span>K-connect · Bisi za Kigali ako kanya · Live buses in Kigali</span><span>${SITE}</span></footer>
+</div></body></html>`;
+
+writeFileSync(join(OUT, "driver-sheet.html"), html);
+
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
+const page = await browser.newPage();
+await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 2 });
+await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
+await page.setContent(html, { waitUntil: "load" });
+await new Promise((r) => setTimeout(r, 1500)); // web fonts
+await page.evaluate(() => document.fonts.ready);
+const overflow = await page.evaluate(() => document.querySelector(".page")!.scrollHeight - document.querySelector(".page")!.clientHeight);
+await page.pdf({ path: join(OUT, "K-connect-driver-sheet.pdf"), format: "A4", printBackground: true, pageRanges: "1" });
+await page.screenshot({ path: join(OUT, "K-connect-driver-sheet.png"), clip: { x: 0, y: 0, width: 794, height: 1123 } });
+await browser.close();
+console.log(`written to ${OUT} (content overflow: ${overflow}px)`);

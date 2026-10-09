@@ -320,6 +320,13 @@ body {
   background: var(--live-soft);
   color: var(--live);
 }
+.kc-tag-estimated {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.kc-estimated {
+  color: var(--brand);
+}
 .kc-tag-demo {
   background: var(--demo-soft);
   color: var(--demo);
