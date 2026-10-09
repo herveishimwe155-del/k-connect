@@ -1,103 +1,108 @@
 @import "tailwindcss";
 
-/* K-connect design tokens: cinematic glass over the live 3D map. Dark by default, light on request. */
+/*
+ * K-connect design tokens.
+ * Content sits on plain, solid surfaces. Only the controls that float over the live map use a
+ * translucent material, so the map stays visible behind them. Colours adapt to light and dark.
+ */
 :root {
-  --bg: #eef2f6;
+  --bg: #f2f2f7;
   --surface: #ffffff;
-  --surface-2: #f3f6f9;
-  --surface-3: #e7ecf2;
-  --text: #0d1726;
-  --muted: #566274;
-  --faint: #8a95a5;
-  --border: #dfe5ec;
+  --surface-2: #f2f2f7;
+  --surface-3: #e5e5ea;
+  --text: #1c1c1e;
+  --muted: #5e5e63;
+  --faint: #8a8a8f;
+  --border: rgb(60 60 67 / 0.16);
   --brand: #0072bb; /* Rwanda sky blue, deepened for contrast */
-  --brand-soft: #e3f1fb;
+  --brand-soft: rgb(0 114 187 / 0.1);
   --brand-ink: #ffffff;
   --sun: #fad201; /* Rwanda yellow */
   --live: #12823b;
-  --live-soft: #dcf5e4;
+  --live-soft: rgb(18 130 59 / 0.12);
   --demo: #8a5a00;
-  --demo-soft: #fff1c7;
-  --danger: #c62828;
+  --demo-soft: rgb(196 140 0 / 0.14);
+  --danger: #d70015;
   --plan: #ff2e93; /* planned journey: one bright colour from start to destination */
-  --chart: #0072bb; /* charts (validated against the surface) */
-  --shadow: 0 10px 30px -12px rgb(13 23 38 / 0.35);
-  /* glass panels floating over the map */
-  --glass: rgb(255 255 255 / 0.64);
-  --glass-strong: rgb(255 255 255 / 0.86);
-  --glass-border: rgb(255 255 255 / 0.75);
-  --glass-hi: rgb(255 255 255 / 0.9);
-  --glass-shadow: 0 18px 50px -18px rgb(13 23 38 / 0.38);
-  --card: rgb(255 255 255 / 0.62);
-  --card-hover: rgb(255 255 255 / 0.92);
-  --card-border: rgb(13 23 38 / 0.07);
-  --scrim: linear-gradient(180deg, rgb(238 242 246 / 0.75), rgb(238 242 246 / 0));
+  --chart: #0072bb;
+  --shadow: 0 8px 28px -12px rgb(0 0 0 / 0.22);
+  /* the floating material over the map */
+  --glass: rgb(250 250 252 / 0.74);
+  --glass-strong: rgb(250 250 252 / 0.9);
+  --glass-border: rgb(0 0 0 / 0.07);
+  --glass-hi: rgb(255 255 255 / 0.7);
+  --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.04), 0 10px 30px -12px rgb(0 0 0 / 0.25);
+  /* fills inside panels (buttons, chips, rows) */
+  --card: rgb(118 118 128 / 0.1);
+  --card-hover: rgb(118 118 128 / 0.18);
+  --card-border: rgb(60 60 67 / 0.12);
+  --scrim: linear-gradient(180deg, rgb(242 242 247 / 0.75), rgb(242 242 247 / 0));
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #070b12;
-    --surface: #0f1620;
-    --surface-2: #151e2a;
-    --surface-3: #1d2836;
-    --text: #eef3f9;
-    --muted: #a9b5c4;
-    --faint: #6c7a8c;
-    --border: rgb(255 255 255 / 0.1);
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --surface-3: #3a3a3c;
+    --text: #f5f5f7;
+    --muted: #aeaeb2;
+    --faint: #7c7c80;
+    --border: rgb(255 255 255 / 0.11);
     --brand: #47b3f5;
     --brand-soft: rgb(71 179 245 / 0.16);
     --brand-ink: #03121d;
-    --live: #3ddc77;
-    --live-soft: rgb(61 220 119 / 0.15);
+    --live: #30d158;
+    --live-soft: rgb(48 209 88 / 0.15);
     --demo: #f5c451;
     --demo-soft: rgb(245 196 81 / 0.15);
-    --danger: #ff6b6b;
+    --danger: #ff453a;
     --plan: #ff4fa6;
     --chart: #2f95d6;
-    --shadow: 0 10px 30px -12px rgb(0 0 0 / 0.7);
-    --glass: rgb(12 18 28 / 0.48);
-    --glass-strong: rgb(10 15 24 / 0.76);
-    --glass-border: rgb(255 255 255 / 0.12);
-    --glass-hi: rgb(255 255 255 / 0.1);
-    --glass-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.75);
-    --card: rgb(255 255 255 / 0.05);
-    --card-hover: rgb(255 255 255 / 0.1);
+    --shadow: 0 8px 28px -12px rgb(0 0 0 / 0.8);
+    --glass: rgb(28 28 30 / 0.72);
+    --glass-strong: rgb(28 28 30 / 0.9);
+    --glass-border: rgb(255 255 255 / 0.08);
+    --glass-hi: rgb(255 255 255 / 0.06);
+    --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.3), 0 12px 34px -14px rgb(0 0 0 / 0.8);
+    --card: rgb(118 118 128 / 0.22);
+    --card-hover: rgb(118 118 128 / 0.32);
     --card-border: rgb(255 255 255 / 0.08);
-    --scrim: linear-gradient(180deg, rgb(7 11 18 / 0.7), rgb(7 11 18 / 0));
+    --scrim: linear-gradient(180deg, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0));
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #070b12;
-  --surface: #0f1620;
-  --surface-2: #151e2a;
-  --surface-3: #1d2836;
-  --text: #eef3f9;
-  --muted: #a9b5c4;
-  --faint: #6c7a8c;
-  --border: rgb(255 255 255 / 0.1);
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-3: #3a3a3c;
+  --text: #f5f5f7;
+  --muted: #aeaeb2;
+  --faint: #7c7c80;
+  --border: rgb(255 255 255 / 0.11);
   --brand: #47b3f5;
   --brand-soft: rgb(71 179 245 / 0.16);
   --brand-ink: #03121d;
-  --live: #3ddc77;
-  --live-soft: rgb(61 220 119 / 0.15);
+  --live: #30d158;
+  --live-soft: rgb(48 209 88 / 0.15);
   --demo: #f5c451;
   --demo-soft: rgb(245 196 81 / 0.15);
-  --danger: #ff6b6b;
+  --danger: #ff453a;
   --plan: #ff4fa6;
   --chart: #2f95d6;
-  --shadow: 0 10px 30px -12px rgb(0 0 0 / 0.7);
-  --glass: rgb(12 18 28 / 0.48);
-  --glass-strong: rgb(10 15 24 / 0.76);
-  --glass-border: rgb(255 255 255 / 0.12);
-  --glass-hi: rgb(255 255 255 / 0.1);
-  --glass-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.75);
-  --card: rgb(255 255 255 / 0.05);
-  --card-hover: rgb(255 255 255 / 0.1);
+  --shadow: 0 8px 28px -12px rgb(0 0 0 / 0.8);
+  --glass: rgb(28 28 30 / 0.72);
+  --glass-strong: rgb(28 28 30 / 0.9);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-hi: rgb(255 255 255 / 0.06);
+  --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.3), 0 12px 34px -14px rgb(0 0 0 / 0.8);
+  --card: rgb(118 118 128 / 0.22);
+  --card-hover: rgb(118 118 128 / 0.32);
   --card-border: rgb(255 255 255 / 0.08);
-  --scrim: linear-gradient(180deg, rgb(7 11 18 / 0.7), rgb(7 11 18 / 0));
+  --scrim: linear-gradient(180deg, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0));
   color-scheme: dark;
 }
 
@@ -124,31 +129,72 @@
   --color-card: var(--card);
   --color-card-hover: var(--card-hover);
   --color-card-line: var(--card-border);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* the phone's own font: San Francisco on iPhone, Roboto on Android, Segoe on Windows. Nothing to download. */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --shadow-sheet: var(--shadow);
   --shadow-glass: var(--glass-shadow);
+  /* the motion curve used for everything that is not driven by a finger (close to a critically damped spring) */
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* frosted glass: the panels float over the live map (and photos on the website) */
+/* Material for controls floating over the map: a translucent layer with a bright top edge. */
 @utility glass {
   background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--glass-border);
   box-shadow:
     var(--glass-shadow),
     inset 0 1px 0 var(--glass-hi);
 }
+/* Larger surfaces read as thicker: more opaque, stronger blur. */
 @utility glass-strong {
   background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(28px) saturate(170%);
-  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
   border: 1px solid var(--glass-border);
   box-shadow:
     var(--glass-shadow),
     inset 0 1px 0 var(--glass-hi);
 }
+/* A plain content surface (website, control centre, staff pages): solid, with a hairline edge. */
+@utility panel {
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--card-border),
+    0 1px 2px rgb(0 0 0 / 0.04);
+}
 
+/* Type scale: tracking tightens as text grows, leading tightens with it. */
+@utility display {
+  font-size: clamp(2.75rem, 7.2vw, 5.25rem);
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+@utility title-1 {
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  line-height: 1.07;
+  letter-spacing: -0.028em;
+  font-weight: 650;
+}
+@utility title-2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.019em;
+  font-weight: 650;
+}
+@utility headline {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+@utility footnote {
+  font-size: 0.8125rem;
+  line-height: 1.38;
+  letter-spacing: 0;
+}
 
 html,
 body {
@@ -160,7 +206,28 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  font-optical-sizing: auto;
   -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+@layer base {
+  /* Feedback starts the moment a finger touches a control, not when it lifts. */
+  button,
+  .press {
+    transition-property: scale, background-color, color, border-color, box-shadow, opacity;
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-out);
+  }
+  button:not(:disabled):active,
+  .press:active {
+    scale: 0.97;
+    transition-duration: 60ms;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
 }
 
 .tabular {
@@ -169,10 +236,10 @@ body {
 
 @keyframes live-pulse {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 55%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 50%, transparent);
   }
   70% {
-    box-shadow: 0 0 0 7px transparent;
+    box-shadow: 0 0 0 6px transparent;
   }
   100% {
     box-shadow: 0 0 0 0 transparent;
@@ -183,25 +250,40 @@ body {
   height: 8px;
   border-radius: 999px;
   background: var(--live);
-  animation: live-pulse 1.8s infinite;
-}
-
-@keyframes ticker {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.ticker-track {
-  animation: ticker 38s linear infinite;
+  animation: live-pulse 2s infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ticker-track,
   .live-dot {
     animation: none;
   }
+}
+
+/* Settings the phone can ask for: less transparency, more contrast. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .kc-pop .maplibregl-popup-content {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .glass,
+  .glass-strong,
+  .panel {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid var(--text);
+  }
+}
+
+/* Switching light/dark cross-fades instead of flashing. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: ease;
 }
 
 /* MapLibre attribution: compact and theme-aware */
@@ -338,35 +420,24 @@ body {
 .no-scrollbar {
   scrollbar-width: none;
 }
-
-/* entrance: panels rise softly into place */
-@keyframes rise {
+/* A floating surface arriving: it sharpens and settles into place, like a real material (not a plain fade). */
+@keyframes materialize {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    scale: 0.97;
+    filter: blur(6px);
   }
   to {
     opacity: 1;
-    transform: none;
+    scale: 1;
+    filter: none;
   }
 }
 .rise {
-  animation: rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-@keyframes ken-burns {
-  from {
-    transform: scale(1.04) translate3d(0, 0, 0);
-  }
-  to {
-    transform: scale(1.14) translate3d(-1.5%, -1%, 0);
-  }
-}
-.ken-burns {
-  animation: ken-burns 28s ease-in-out infinite alternate;
+  animation: materialize 320ms var(--ease-out) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .rise,
-  .ken-burns {
+  .rise {
     animation: none;
   }
 }

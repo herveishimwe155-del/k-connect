@@ -23,7 +23,7 @@ function loadMapLibre(): Promise<MapLibre> {
 
 const mapButton = "flex h-11 w-11 items-center justify-center rounded-2xl transition";
 const idle = "glass text-text hover:bg-card-hover";
-const active = "border border-brand bg-brand text-brand-ink shadow-glass";
+const active = "border border-brand bg-brand text-brand-ink";
 
 export default function BusMap({ insets }: { insets: Insets }) {
   const t = useT();

@@ -10,10 +10,11 @@ K-connect shows Kigali's buses on a map in real time:
 It works in English, Kinyarwanda, French and Kiswahili, installs on a phone from the browser
 (no app store), and uses little mobile data.
 
-**Honesty rule:** a bus marked **LIVE** is a real bus whose conductor or passengers share its
-position. **DEMO** buses are simulated from typical timetables so the app can be tried before
-many buses join; they are always labelled. Stop boards only show minutes for live buses —
-otherwise they say how often the route usually runs.
+**Honesty rule:** a bus marked **LIVE** is a real bus whose driver or passengers share its
+position. **ESTIMATED** buses are real buses a bus park agent saw leave, placed at the usual
+speed (minutes shown with "~"). **DEMO** buses are simulated from typical timetables so the app
+can be tried before many buses join; they are always labelled. Stop boards only show minutes for
+live and estimated buses — otherwise they say how often the route usually runs.
 
 ## Where the data comes from
 
@@ -22,16 +23,16 @@ otherwise they say how often the route usually runs.
 | Routes, stops, bus parks, fares | OpenStreetMap (© OpenStreetMap contributors, ODbL) via Overpass |
 | Broken route shapes repaired | OSRM routing between consecutive stops (cached in `data/raw/osrm`) |
 | Typical speeds and frequencies | 2019 GoMetro / World Bank Kigali survey (`data/raw/gometro`) |
-| Live positions | Conductor phones (`/conductor`) and passengers ("I'm on this bus") |
+| Live positions | Drivers' phones (`/driver`), passengers ("I'm on this bus"), and departures recorded by bus park agents (`/agent`) |
 
 The network is also published as a standard GTFS feed at `/gtfs/k-connect-gtfs.zip`.
 
 ## Features
 
-- Glass 3D design: frosted panels over the live 3D map, a time-of-day "service forecast", interactive charts
-- Website at `/` (conductors, partners, privacy, terms, contact form → owner's inbox); the map lives at `/map`
+- Design after Apple's interface principles: solid content surfaces, translucent controls only over the map, system font, spring-driven bottom sheet (flick, momentum, soft edges), light/dark following the phone, reduced motion/transparency/contrast respected
+- Website at `/` (drivers, partners, privacy, terms, contact form → owner's inbox); the map lives at `/map`
 - Live map of real (LIVE) and simulated (DEMO) buses, stop boards, bus park boards, route pages
-- Conductor page (`/conductor`) and owner control center (`/admin`: anonymous usage stats, inbox, conductors, announcements, routes) — see [docs/OWNER-GUIDE.md](docs/OWNER-GUIDE.md)
+- Hands-free driver page (`/driver`), bus park agent page (`/agent`: departures, park board, sign up drivers) and owner control center (`/admin`: usage stats, inbox, live buses, drivers & agents, bus parks, departures, buses, announcements, routes) — see [docs/OWNER-GUIDE.md](docs/OWNER-GUIDE.md)
 - Passengers can share the bus they are on; buses merge; privacy-preserving
 - Hover cards on desktop: a bus (from, to, minutes to its next stop) or a bus park (every bus in it)
 - Trip planner A → B (changes of bus, walking, fares), drawn as one bright line start to destination

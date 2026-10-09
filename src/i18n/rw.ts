@@ -115,6 +115,7 @@ const rw: Messages = {
   "cond.intro": "Ohereza aho bisi yawe iri utayikozeho, kugira ngo abagenzi bamenye igihe izazira.",
   "cond.code": "Kode yawe",
   "cond.codeHelp": "Saba kode yawe umukozi wa gare cyangwa K-connect. Uyandika rimwe gusa kuri iyi telefone.",
+  "agt.codeHelp": "Saba kode yawe K-connect. Uyandika rimwe gusa kuri iyi telefone.",
   "cond.signIn": "Injira",
   "cond.badCode": "Iyo kode ntikora. Yisuzume wongere ugerageze.",
   "cond.tooMany": "Wagerageje inshuro nyinshi. Tegereza iminota 15 wongere ugerageze.",

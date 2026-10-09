@@ -35,27 +35,27 @@ export default function SiteFooter() {
     },
   ];
   return (
-    <footer className="glass mt-8 rounded-none border-x-0 border-b-0">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="mt-8 border-t border-line bg-surface-2">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <div className="flex items-center gap-2.5">
-            <BrandMark size={36} />
-            <span className="text-lg font-extrabold tracking-tight">K-connect</span>
+          <div className="flex items-center gap-2">
+            <BrandMark size={30} />
+            <span className="headline">K-connect</span>
           </div>
           <p className="mt-3 text-sm text-muted">{t("footer.tagline")}</p>
         </div>
         {cols.map((c) => (
           <div key={c.title}>
-            <h3 className="text-xs font-bold tracking-wider text-faint uppercase">{c.title}</h3>
+            <h3 className="footnote font-semibold">{c.title}</h3>
             <ul className="mt-3 space-y-2">
               {c.links.map((l) => (
                 <li key={l.href}>
                   {l.download ? (
-                    <a href={l.href} download className="text-sm font-medium text-muted hover:text-text">
+                    <a href={l.href} download className="footnote text-muted hover:text-text hover:underline underline-offset-4">
                       {l.label}
                     </a>
                   ) : (
-                    <Link href={l.href} className="text-sm font-medium text-muted hover:text-text">
+                    <Link href={l.href} className="footnote text-muted hover:text-text hover:underline underline-offset-4">
                       {l.label}
                     </Link>
                   )}
@@ -66,7 +66,7 @@ export default function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-xs text-faint">
+        <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-xs text-muted sm:px-6">
           <p>{t("footer.independent")}</p>
           <p>{t("footer.credits")}</p>
           <p>© {YEAR} K-connect</p>

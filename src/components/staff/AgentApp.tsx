@@ -110,6 +110,7 @@ export default function AgentApp() {
     return (
       <StaffShell title={t("agt.title")}>
         <CodeSignIn
+          help={t("agt.codeHelp")}
           intro={t("agt.intro")}
           onSignedIn={(tok, who) => {
             if (who.role === "driver") {
@@ -143,7 +144,7 @@ export default function AgentApp() {
                   await load(token);
                 }
               }}
-              className={`glass flex min-h-14 items-center gap-2 rounded-2xl px-3 text-left text-sm font-semibold ${home.park === p.id ? "ring-2 ring-brand" : ""}`}
+              className={`panel flex min-h-14 items-center gap-2 rounded-2xl px-3 text-left text-sm font-semibold ${home.park === p.id ? "ring-2 ring-brand" : ""}`}
             >
               <IconPark size={18} className="shrink-0 text-brand" />
               {p.name}
@@ -218,7 +219,7 @@ export default function AgentApp() {
 
   return (
     <StaffShell title={t("agt.title")} name={home.name} wide>
-      <section className="glass flex items-center gap-3 rounded-[24px] px-4 py-3">
+      <section className="panel flex items-center gap-3 rounded-[20px] px-4 py-3">
         <IconPark className="shrink-0 text-brand" />
         <div className="min-w-0 flex-1">
           <div className="text-xs font-semibold text-muted">{t("park.title")}</div>
@@ -229,7 +230,7 @@ export default function AgentApp() {
         </button>
       </section>
 
-      <nav className="glass grid grid-cols-3 gap-1 rounded-2xl p-1">
+      <nav className="panel grid grid-cols-3 gap-1 rounded-2xl p-1">
         {(
           [
             ["depart", t("agt.tabDepart")],
@@ -249,14 +250,14 @@ export default function AgentApp() {
       </nav>
 
       {toast && (
-        <p className="glass rise flex items-center gap-2 rounded-2xl p-3 text-sm font-semibold" role="status">
+        <p className="panel rise flex items-center gap-2 rounded-2xl p-3 text-sm font-semibold" role="status">
           <IconCheck size={18} className="text-live" /> {toast}
         </p>
       )}
 
       {tab === "depart" && (
         <>
-          <section className="glass flex flex-col gap-4 rounded-[26px] p-5">
+          <section className="panel flex flex-col gap-4 rounded-[20px] p-5">
             <h2 className="text-lg font-semibold tracking-tight">{t("agt.whichRoute")}</h2>
             <div className="grid gap-2 sm:grid-cols-2">
               {leaving.map((g) => (
@@ -305,12 +306,12 @@ export default function AgentApp() {
                 ))}
               </div>
             </div>
-            <button type="button" disabled={busy || !pick} onClick={recordDeparture} className="h-16 rounded-2xl bg-live text-xl font-bold text-white shadow-glass disabled:opacity-40">
+            <button type="button" disabled={busy || !pick} onClick={recordDeparture} className="h-16 rounded-2xl bg-live text-xl font-bold text-white shadow-panel disabled:opacity-40">
               {t("agt.left")}
             </button>
           </section>
 
-          <section className="glass rounded-[26px] p-5">
+          <section className="panel rounded-[20px] p-5">
             <h2 className="mb-2 text-sm font-semibold text-muted">{t("agt.today")}</h2>
             {home.departures.length === 0 && <p className="text-sm text-muted">{t("agt.none")}</p>}
             <ul className="divide-y divide-line">
@@ -351,7 +352,7 @@ export default function AgentApp() {
       )}
 
       {tab === "board" && (
-        <section className="glass flex flex-col gap-3 rounded-[26px] p-5">
+        <section className="panel flex flex-col gap-3 rounded-[20px] p-5">
           <p className="text-sm text-muted">{t("agt.boardHelp")}</p>
           {lastBoard > 0 && <p className="text-xs text-faint">{t("common.updated", { t: fmtAge(t, now - lastBoard) })}</p>}
           <ul className="divide-y divide-line">
@@ -374,7 +375,7 @@ export default function AgentApp() {
                       <button type="button" onClick={() => edit((r) => ({ waiting: Math.max(0, r.waiting - 1) }))} className="h-10 w-10 rounded-xl text-xl font-semibold hover:bg-card-hover" aria-label="−">
                         −
                       </button>
-                      <span className="w-10 text-center text-2xl font-light tabular">{row.waiting}</span>
+                      <span className="w-10 text-center text-2xl font-semibold tabular">{row.waiting}</span>
                       <button type="button" onClick={() => edit((r) => ({ waiting: Math.min(50, r.waiting + 1) }))} className="h-10 w-10 rounded-xl text-xl font-semibold hover:bg-card-hover" aria-label="+">
                         +
                       </button>
@@ -405,7 +406,7 @@ export default function AgentApp() {
 
       {tab === "drivers" && (
         <>
-          <section className="glass flex flex-col gap-3 rounded-[26px] p-5">
+          <section className="panel flex flex-col gap-3 rounded-[20px] p-5">
             <h2 className="text-lg font-semibold tracking-tight">{t("agt.addDriver")}</h2>
             {home.canAddDrivers ? (
               <>
@@ -437,7 +438,7 @@ export default function AgentApp() {
               </div>
             )}
           </section>
-          <section className="glass rounded-[26px] p-5">
+          <section className="panel rounded-[20px] p-5">
             <h2 className="mb-2 text-sm font-semibold text-muted">{t("agt.myDrivers")}</h2>
             {home.drivers.length === 0 && <p className="text-sm text-muted">{t("agt.noDrivers")}</p>}
             <ul className="divide-y divide-line">

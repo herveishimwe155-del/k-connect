@@ -115,6 +115,7 @@ const fr: Messages = {
   "cond.intro": "Partagez la position de votre bus sans les mains, pour que les passagers sachent quand il arrive.",
   "cond.code": "Votre code",
   "cond.codeHelp": "Demandez votre code à l'agent de votre gare routière ou à K-connect. Vous ne le saisissez qu'une fois sur ce téléphone.",
+  "agt.codeHelp": "Demandez votre code à K-connect. Vous ne le saisissez qu'une fois sur ce téléphone.",
   "cond.signIn": "Se connecter",
   "cond.badCode": "Ce code ne fonctionne pas. Vérifiez-le et réessayez.",
   "cond.tooMany": "Trop d'essais. Attendez 15 minutes puis réessayez.",

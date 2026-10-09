@@ -115,6 +115,7 @@ const sw: Messages = {
   "cond.intro": "Shiriki mahali basi lako lilipo bila kuigusa simu, ili abiria wajue litafika lini.",
   "cond.code": "Msimbo wako",
   "cond.codeHelp": "Pata msimbo wako kutoka kwa wakala wa stendi au K-connect. Unauandika mara moja tu kwenye simu hii.",
+  "agt.codeHelp": "Pata msimbo wako kutoka K-connect. Unauandika mara moja tu kwenye simu hii.",
   "cond.signIn": "Ingia",
   "cond.badCode": "Msimbo huo haufanyi kazi. Uangalie na ujaribu tena.",
   "cond.tooMany": "Majaribio mengi mno. Subiri dakika 15 kisha ujaribu tena.",

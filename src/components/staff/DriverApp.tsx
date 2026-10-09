@@ -257,7 +257,7 @@ export default function DriverApp() {
   if (!token) {
     return (
       <StaffShell title={t("cond.title")}>
-        {msg && <p className="glass rounded-2xl p-3 text-sm font-semibold text-demo">{msg}</p>}
+        {msg && <p className="panel rounded-2xl p-3 text-sm font-semibold text-demo">{msg}</p>}
         <CodeSignIn
           intro={t("cond.intro")}
           onSignedIn={(tok, who) => {
@@ -284,8 +284,7 @@ export default function DriverApp() {
     return (
       <StaffShell title={t("cond.title")} name={me?.name}>
         {replay && <p className="rounded-xl bg-demo-soft p-2 text-center text-sm font-bold text-demo">{t("cond.testMode")}</p>}
-        <section className={`glass relative overflow-hidden rounded-[30px] p-6 text-center ${healthy ? "ring-2 ring-live/60" : ""}`}>
-          {healthy && <div className="pointer-events-none absolute -top-20 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-live opacity-25 blur-3xl" aria-hidden />}
+        <section className={`panel relative overflow-hidden rounded-[20px] p-6 text-center ${healthy ? "ring-2 ring-live/60" : ""}`}>
           <div className="relative flex items-center justify-center gap-2">
             <RouteChip route={activeG.route} size="lg" />
             <span className="text-2xl font-semibold tracking-tight">→ {activeG.pattern.to}</span>
@@ -309,10 +308,10 @@ export default function DriverApp() {
             </p>
           )}
         </section>
-        {offRoute && <p className="glass rounded-2xl p-3 text-sm font-semibold text-demo">{t("cond.offRoute", { ref: activeG.pattern.ref })}</p>}
-        {gpsDenied && <p className="glass rounded-2xl p-3 text-sm font-semibold text-danger">{t("cond.locationDenied")}</p>}
-        {typeof navigator !== "undefined" && !navigator.onLine && <p className="glass rounded-2xl p-3 text-sm">{t("cond.offlineNote")}</p>}
-        <div className="glass rounded-2xl p-4 text-center">
+        {offRoute && <p className="panel rounded-2xl p-3 text-sm font-semibold text-demo">{t("cond.offRoute", { ref: activeG.pattern.ref })}</p>}
+        {gpsDenied && <p className="panel rounded-2xl p-3 text-sm font-semibold text-danger">{t("cond.locationDenied")}</p>}
+        {typeof navigator !== "undefined" && !navigator.onLine && <p className="panel rounded-2xl p-3 text-sm">{t("cond.offlineNote")}</p>}
+        <div className="panel rounded-2xl p-4 text-center">
           <p className="font-semibold">{wakeOk ? t("cond.keepOpen") : t("cond.keepOpenNoWake")}</p>
           <p className="mt-1 text-sm text-muted">{t("drv.autoEnd")}</p>
         </div>
@@ -329,7 +328,7 @@ export default function DriverApp() {
   return (
     <StaffShell title={t("cond.title")} name={me?.name}>
       {ended && (
-        <section className="glass rounded-[26px] p-5 text-center">
+        <section className="panel rounded-[20px] p-5 text-center">
           <p className="text-lg font-semibold text-live">{ended.arrived && endedG ? t("drv.arrived", { place: endedG.pattern.to }) : t("cond.tripEnded")}</p>
           {returnG && (
             <button
@@ -343,11 +342,11 @@ export default function DriverApp() {
           )}
         </section>
       )}
-      {msg && <p className="glass rounded-2xl p-3 text-sm font-semibold text-demo">{msg}</p>}
+      {msg && <p className="panel rounded-2xl p-3 text-sm font-semibold text-demo">{msg}</p>}
 
-      <p className="glass rounded-2xl p-4 text-sm font-semibold">⚠ {t("drv.safety")}</p>
+      <p className="panel rounded-2xl p-4 text-sm font-semibold">⚠ {t("drv.safety")}</p>
 
-      <div className="glass flex flex-col gap-4 rounded-[26px] p-5">
+      <div className="panel flex flex-col gap-4 rounded-[20px] p-5">
         <label className="flex flex-col gap-2">
           <span className="font-semibold">{t("cond.route")}</span>
           <select
@@ -404,26 +403,26 @@ export default function DriverApp() {
           </div>
         )}
         {gpsDenied && <p className="rounded-xl bg-demo-soft p-3 text-sm font-semibold text-danger">{t("cond.locationDenied")}</p>}
-        <button type="button" disabled={busy || !patternId} onClick={() => start()} className="h-16 rounded-2xl bg-live text-xl font-bold text-white shadow-glass disabled:opacity-50">
+        <button type="button" disabled={busy || !patternId} onClick={() => start()} className="h-16 rounded-2xl bg-live text-xl font-bold text-white shadow-panel disabled:opacity-50">
           {t("cond.start")}
         </button>
       </div>
 
       {me?.today && (
-        <section className="glass grid grid-cols-2 gap-3 rounded-[26px] p-5">
+        <section className="panel grid grid-cols-2 gap-3 rounded-[20px] p-5">
           <h2 className="col-span-2 text-sm font-semibold text-muted">{t("drv.today")}</h2>
           <div>
-            <div className="text-4xl font-light tracking-tight tabular">{me.today.trips}</div>
+            <div className="text-4xl font-semibold tracking-[-0.03em] tabular">{me.today.trips}</div>
             <div className="text-sm text-muted">{t("drv.trips")}</div>
           </div>
           <div>
-            <div className="text-4xl font-light tracking-tight tabular">{me.today.minutes}</div>
+            <div className="text-4xl font-semibold tracking-[-0.03em] tabular">{me.today.minutes}</div>
             <div className="text-sm text-muted">min {t("drv.shared")}</div>
           </div>
         </section>
       )}
       {!!me?.recent?.length && (
-        <section className="glass rounded-[26px] p-5">
+        <section className="panel rounded-[20px] p-5">
           <h2 className="mb-2 text-sm font-semibold text-muted">{t("drv.recent")}</h2>
           <ul className="divide-y divide-line">
             {me.recent.slice(0, 5).map((r, i) => {

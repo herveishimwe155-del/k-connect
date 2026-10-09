@@ -113,6 +113,7 @@ const en = {
   "cond.intro": "Share your bus's position hands-free so passengers know when it is coming.",
   "cond.code": "Your code",
   "cond.codeHelp": "Get your code from your bus park agent or from K-connect. You only enter it once on this phone.",
+  "agt.codeHelp": "Get your code from K-connect. You only enter it once on this phone.",
   "cond.signIn": "Sign in",
   "cond.badCode": "That code doesn't work. Check it and try again.",
   "cond.tooMany": "Too many tries. Wait 15 minutes and try again.",

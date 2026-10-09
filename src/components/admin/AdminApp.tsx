@@ -1,5 +1,5 @@
 "use client";
-// The owner's control centre: today's numbers and trends, the website inbox, live trips and conductors,
+// The owner's control centre: today's numbers and trends, the website inbox, live trips, drivers and agents,
 // announcements, routes and the demo setting. Protected by the admin passcode (checked in the database),
 // which is kept only for this browser tab.
 import Link from "next/link";
@@ -7,7 +7,6 @@ import { useCallback, useEffect, useState } from "react";
 import { rpc, type RpcResult } from "@/lib/api.ts";
 import BrandMark from "../BrandMark.tsx";
 import ThemeToggle from "../ThemeToggle.tsx";
-import { Backdrop } from "../site/parts.tsx";
 import InboxPanel from "./Inbox.tsx";
 import { Announcements, DemoSetting, LiveTrips, RoutesTable } from "./Manage.tsx";
 import { BusesPanel, DeparturesPanel, ParksPanel, StaffSettings, type Bus, type Departure, type ParksData } from "./Operations.tsx";
@@ -166,8 +165,7 @@ export default function AdminApp() {
   if (!pass) {
     return (
       <main className="relative isolate flex min-h-dvh items-center justify-center bg-bg px-4">
-        <Backdrop />
-        <div className="glass rise w-full max-w-sm rounded-[28px] p-7">
+        <div className="panel rise w-full max-w-sm rounded-[20px] p-7">
           <BrandMark size={48} />
           <h1 className="mt-4 text-2xl font-extrabold tracking-tight">K-connect control center</h1>
           <p className="mt-1 text-sm text-muted">For the K-connect owner only.</p>
@@ -193,16 +191,15 @@ export default function AdminApp() {
 
   return (
     <div className="relative isolate min-h-dvh bg-bg">
-      <Backdrop />
-      <header className="sticky top-0 z-30 px-3 pt-3">
-        <div className="glass mx-auto flex h-16 max-w-7xl items-center gap-3 rounded-full pr-3 pl-3">
-          <BrandMark size={36} />
+      <header className="sticky top-0 z-30 border-b border-line bg-[var(--panel)] backdrop-blur-xl backdrop-saturate-[1.8]">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
+          <BrandMark size={30} />
           <div className="leading-tight">
-            <div className="font-extrabold tracking-tight">K-connect</div>
+            <div className="text-[15px] font-semibold tracking-[-0.01em]">K-connect</div>
             <div className="text-xs text-muted">Control center</div>
           </div>
           <nav className="ml-auto flex items-center gap-2">
-            <ThemeToggle className="h-9 w-9 rounded-xl border border-card-line bg-card" />
+            <ThemeToggle className="h-9! w-9! text-muted hover:text-text" />
             <Link href="/" className={`${btnGhost} hidden items-center sm:inline-flex`} target="_blank">
               Website
             </Link>
@@ -215,13 +212,13 @@ export default function AdminApp() {
           </nav>
         </div>
         {/* phones: the sections as a scrolling row */}
-        <div className="no-scrollbar mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-1 pt-2 pb-1 lg:hidden">
+        <div className="no-scrollbar mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-4 pb-2.5 lg:hidden">
           {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold ${tab === t.id ? "bg-brand text-brand-ink" : "glass"}`}
+              className={`h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold ${tab === t.id ? "bg-text text-bg" : "bg-card text-text"}`}
             >
               {t.label}
               {t.id === "inbox" && unread > 0 && <span className="ml-1.5 rounded-full bg-danger px-1.5 text-xs text-white">{unread}</span>}
@@ -232,14 +229,14 @@ export default function AdminApp() {
 
       <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6">
         <nav className="hidden w-52 shrink-0 lg:block" aria-label="Control center sections">
-          <ul className="glass sticky top-24 space-y-1 rounded-[24px] p-2">
+          <ul className="sticky top-20 space-y-0.5">
             {TABS.map((t) => (
               <li key={t.id}>
                 <button
                   type="button"
                   onClick={() => setTab(t.id)}
                   className={`flex h-10 w-full items-center justify-between rounded-xl px-3 text-left text-sm font-semibold ${
-                    tab === t.id ? "bg-brand-soft text-brand" : "text-muted hover:bg-card-hover hover:text-text"
+                    tab === t.id ? "bg-card-hover text-text" : "text-muted hover:bg-card hover:text-text"
                   }`}
                 >
                   {t.label}

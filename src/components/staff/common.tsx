@@ -1,12 +1,11 @@
 "use client";
-// Shared by the driver and bus agent dashboards: saved sign-in, the glass frame, sign-in by code,
+// Shared by the driver and bus agent dashboards: saved sign-in, the page frame, sign-in by code,
 // and the WhatsApp message that hands a new code to a driver or agent.
 import { useState, type ReactNode } from "react";
 import { LOCALES, LOCALE_NAMES } from "@/i18n/index.ts";
 import { rpc, type RpcResult } from "@/lib/api.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import BrandMark from "../BrandMark.tsx";
-import { Backdrop } from "../site/parts.tsx";
 import ThemeToggle from "../ThemeToggle.tsx";
 
 /** The saved session (the key kept its old name so people signed in before the rename stay signed in). */
@@ -65,15 +64,14 @@ export function StaffShell({ title, name, children, wide = false }: { title: str
   const t = useT();
   return (
     <div className="relative isolate min-h-dvh bg-bg">
-      <Backdrop />
       <main className={`mx-auto flex min-h-dvh flex-col gap-4 px-4 pt-4 pb-[max(env(safe-area-inset-bottom),24px)] ${wide ? "max-w-3xl" : "max-w-md"}`}>
-        <header className="glass flex items-center gap-3 rounded-[24px] py-2 pr-2 pl-3">
-          <BrandMark size={40} />
+        <header className="flex items-center gap-3 py-1">
+          <BrandMark size={36} />
           <div className="min-w-0 flex-1 leading-tight">
-            <h1 className="truncate text-lg font-semibold tracking-tight">K-connect · {title}</h1>
+            <h1 className="headline truncate">K-connect · {title}</h1>
             {name && <p className="truncate text-sm text-muted">{t("cond.hello", { name })}</p>}
           </div>
-          <ThemeToggle className="bg-card" />
+          <ThemeToggle className="bg-card text-muted" />
         </header>
         {children}
       </main>
@@ -82,7 +80,7 @@ export function StaffShell({ title, name, children, wide = false }: { title: str
 }
 
 /** Sign in once with a code; tells the caller who signed in. */
-export function CodeSignIn({ intro, onSignedIn }: { intro: string; onSignedIn: (token: string, me: { name: string; role: Role; park: string | null }) => void }) {
+export function CodeSignIn({ intro, help, onSignedIn }: { intro: string; help?: string; onSignedIn: (token: string, me: { name: string; role: Role; park: string | null }) => void }) {
   const t = useT();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -105,7 +103,7 @@ export function CodeSignIn({ intro, onSignedIn }: { intro: string; onSignedIn: (
   return (
     <>
       <p className="px-1 text-muted">{intro}</p>
-      <div className="glass flex flex-col gap-3 rounded-[26px] p-5">
+      <div className="panel flex flex-col gap-3 rounded-[20px] p-5">
         <label className="flex flex-col gap-2">
           <span className="font-semibold">{t("cond.code")}</span>
           <input
@@ -117,7 +115,7 @@ export function CodeSignIn({ intro, onSignedIn }: { intro: string; onSignedIn: (
             autoComplete="one-time-code"
             className="h-14 rounded-2xl border border-card-line bg-card px-4 text-center text-2xl font-bold tracking-[0.2em] outline-none focus:ring-2 focus:ring-brand"
           />
-          <span className="text-sm text-muted">{t("cond.codeHelp")}</span>
+          <span className="text-sm text-muted">{help ?? t("cond.codeHelp")}</span>
         </label>
         {msg && <p className="rounded-xl bg-demo-soft p-3 text-sm font-semibold text-demo">{msg}</p>}
         <button

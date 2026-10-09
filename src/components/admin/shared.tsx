@@ -64,7 +64,7 @@ export const btnGhost = "h-9 rounded-xl border border-card-line bg-card px-3 tex
 
 export function Panel({ title, sub, children, right }: { title: string; sub?: string; children: ReactNode; right?: ReactNode }) {
   return (
-    <section className="glass min-w-0 rounded-[24px] p-4 sm:p-5">
+    <section className="panel min-w-0 rounded-[20px] p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-lg font-semibold tracking-tight">{title}</h2>

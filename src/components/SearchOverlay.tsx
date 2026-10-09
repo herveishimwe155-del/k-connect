@@ -172,7 +172,7 @@ export default function SearchOverlay({ onClose, onPick }: { onClose: () => void
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-3">
-      <h3 className="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-muted">{title}</h3>
+      <h3 className="px-3 pb-1 footnote font-semibold text-muted">{title}</h3>
       {children}
     </section>
   );

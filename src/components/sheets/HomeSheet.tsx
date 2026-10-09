@@ -50,26 +50,28 @@ function NearStops({ at }: { at: LngLat }) {
   );
 }
 
-/** Phones and small screens: the forecast headline lives at the top of the panel. */
-function CompactHero() {
+/** Today's service at the top of the panel (on wide screens the hour-by-hour strip floats over the map instead). */
+function CompactHero({ withForecast }: { withForecast: boolean }) {
   const t = useT();
   const g = useGreeting();
   const f = useServiceForecast();
   if (!g || !f.points.length) return null;
   return (
-    <section className="rise mb-4 px-1">
-      <div className="text-xs font-medium text-muted">
+    <section className="mb-4 px-1">
+      <p className="footnote text-muted">
         {g.greet} · Kigali · {g.date}
-      </div>
-      <h2 className="mt-1 text-[28px] leading-tight font-medium tracking-tight">{t(`hero.${f.band}.t`)}</h2>
-      <p className="mt-1.5 text-sm text-pretty text-muted">{t(`hero.${f.band}.b`, { n: f.wait ?? "—" })}</p>
-      <div className="mt-3 rounded-3xl border border-card-line bg-card px-1.5 pt-2.5">
-        <div className="flex items-baseline justify-between px-2.5">
-          <span className="text-xs font-bold">{t("forecast.title")}</span>
-          <span className="text-[11px] text-faint">{t("forecast.note")}</span>
+      </p>
+      <h2 className="title-2 mt-1">{t(`hero.${f.band}.t`)}</h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-pretty text-muted">{t(`hero.${f.band}.b`, { n: f.wait ?? "—" })}</p>
+      {withForecast && (
+        <div className="mt-3 rounded-2xl bg-card px-1.5 pt-2.5">
+          <div className="flex items-baseline justify-between px-2.5">
+            <span className="text-xs font-bold">{t("forecast.title")}</span>
+            <span className="text-[11px] text-faint">{t("forecast.note")}</span>
+          </div>
+          <ForecastStrip points={f.points} nowHour={f.nowHour} className="mt-1" />
         </div>
-        <ForecastStrip points={f.points} nowHour={f.nowHour} className="mt-1" />
-      </div>
+      )}
     </section>
   );
 }
@@ -81,15 +83,13 @@ function NowCard() {
   const f = useServiceForecast();
   const total = f.live + f.demo;
   return (
-    <section className="rise relative overflow-hidden rounded-[26px] border border-card-line bg-card p-5" style={{ animationDelay: "60ms" }}>
-      <div className="pointer-events-none absolute -top-16 -right-14 h-48 w-48 rounded-full bg-brand opacity-25 blur-3xl" aria-hidden />
-      <div className="pointer-events-none absolute -bottom-20 -left-10 h-40 w-40 rounded-full bg-live opacity-15 blur-3xl" aria-hidden />
+    <section className="relative overflow-hidden rounded-2xl border border-card-line bg-card p-5">
       <div className="relative flex items-center gap-2 text-sm font-semibold">
         <IconPlace size={18} className="text-brand" />
         {t("now.title")}
       </div>
       <div className="relative mt-2 flex items-end gap-3">
-        <span className="text-[76px] leading-none font-light tracking-tighter">{total}</span>
+        <span className="text-[76px] leading-none font-semibold tracking-[-0.04em]">{total}</span>
         <span className="mb-2.5 text-sm text-muted">{t("now.buses")}</span>
       </div>
       <dl className="relative mt-5 grid grid-cols-3 gap-2 border-t border-line pt-4 text-sm">
@@ -138,7 +138,10 @@ export default function HomeSheet() {
   const parks = useMemo(() => {
     if (!ix) return [];
     return ix.net.parks
-      .map((p) => ({ p, routes: ix.patternList.filter((g) => p.stops.includes(g.pattern.stops[0])).length }))
+      .map((p) => ({
+        p,
+        routes: ix.patternList.filter((g) => p.stops.includes(g.pattern.stops[0])).length,
+      }))
       .sort((a, b) => b.routes - a.routes);
   }, [ix]);
   const onMap = (p: { lon: number; lat: number; radius: number }) => fleet.all.filter((v) => haversine(v.pos, [p.lon, p.lat]) <= p.radius).length;
@@ -147,14 +150,13 @@ export default function HomeSheet() {
 
   return (
     <div className="pb-4">
-      {!cinema && <CompactHero />}
+      <CompactHero withForecast={!cinema} />
       <NowCard />
 
       <button
         type="button"
         onClick={() => useApp.getState().set({ pickFor: "to", searchOpen: true })}
-        className="rise mt-3 flex h-13 w-full items-center gap-2.5 rounded-2xl bg-brand px-4 text-left font-bold text-brand-ink shadow-glass transition hover:brightness-110"
-        style={{ animationDelay: "120ms" }}
+        className="mt-3 flex h-13 w-full items-center gap-2.5 rounded-2xl bg-brand px-4 text-left font-bold text-brand-ink transition hover:brightness-110"
       >
         <IconRoute size={18} /> {t("plan.whereTo")}
       </button>
@@ -189,12 +191,11 @@ export default function HomeSheet() {
 
       <SectionTitle>{t("home.parks")}</SectionTitle>
       <div className="flex flex-col gap-2.5">
-        {parks.slice(0, 3).map(({ p, routes }, i) => (
+        {parks.slice(0, 3).map(({ p, routes }) => (
           <Link
             key={p.id}
             href={`/park/${p.id}`}
-            className="rise flex items-center gap-3 rounded-[22px] border border-card-line bg-card px-4 py-3.5 transition hover:-translate-y-0.5 hover:bg-card-hover"
-            style={{ animationDelay: `${180 + i * 60}ms` }}
+            className="flex items-center gap-3 rounded-2xl border border-card-line bg-card px-4 py-3.5 transition hover:bg-card-hover"
           >
             <div className="min-w-0 flex-1">
               <div className="text-[11px] font-semibold text-muted">{t("park.title")}</div>
@@ -203,7 +204,7 @@ export default function HomeSheet() {
                 {routes} {t("now.routes")} · {t("park.onMap")}
               </div>
             </div>
-            <span className="text-[40px] leading-none font-light tracking-tight tabular">{onMap(p)}</span>
+            <span className="text-[40px] leading-none font-semibold tracking-[-0.03em] tabular">{onMap(p)}</span>
             <IconPark size={20} className="text-brand" />
           </Link>
         ))}
@@ -216,10 +217,14 @@ export default function HomeSheet() {
           {parks.slice(3).map(({ p }) => {
             const n = onMap(p);
             return (
-              <Link key={p.id} href={`/park/${p.id}`} className="flex min-h-12 items-center gap-2 rounded-2xl border border-card-line bg-card px-3 py-2 hover:bg-card-hover">
+              <Link
+                key={p.id}
+                href={`/park/${p.id}`}
+                className="flex min-h-12 items-center gap-2 rounded-2xl border border-card-line bg-card px-3 py-2 hover:bg-card-hover"
+              >
                 <IconPark size={18} className="shrink-0 text-brand" />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.name}</span>
-                {n > 0 && <span className="text-sm font-light tabular">{n}</span>}
+                {n > 0 && <span className="text-sm font-semibold tabular">{n}</span>}
               </Link>
             );
           })}

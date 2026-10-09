@@ -43,17 +43,17 @@ export function ParksPanel({ data }: { data: ParksData | null }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="glass rounded-[22px] p-4">
+        <div className="panel rounded-[20px] p-4">
           <div className="text-sm font-semibold text-muted">Departures recorded today</div>
-          <div className="mt-1 text-4xl font-light tracking-tight">{fmtInt(total)}</div>
+          <div className="mt-1 text-4xl font-semibold tracking-[-0.03em]">{fmtInt(total)}</div>
         </div>
-        <div className="glass rounded-[22px] p-4">
+        <div className="panel rounded-[20px] p-4">
           <div className="text-sm font-semibold text-muted">Bus park agents</div>
-          <div className="mt-1 text-4xl font-light tracking-tight">{data.agents.filter((a) => a.active).length}</div>
+          <div className="mt-1 text-4xl font-semibold tracking-[-0.03em]">{data.agents.filter((a) => a.active).length}</div>
         </div>
-        <div className="glass rounded-[22px] p-4">
+        <div className="panel rounded-[20px] p-4">
           <div className="text-sm font-semibold text-muted">Parks with an agent</div>
-          <div className="mt-1 text-4xl font-light tracking-tight">
+          <div className="mt-1 text-4xl font-semibold tracking-[-0.03em]">
             {new Set(data.agents.filter((a) => a.active && a.park).map((a) => a.park)).size} / {ix.net.parks.length}
           </div>
         </div>

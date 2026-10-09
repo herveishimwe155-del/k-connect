@@ -9,7 +9,7 @@ export type ContactKind = "rider" | "conductor" | "partner" | "other";
 const KINDS: ContactKind[] = ["rider", "conductor", "partner", "other"];
 
 const field =
-  "w-full rounded-xl border border-card-line bg-card px-3.5 py-3 text-base outline-none transition-shadow placeholder:text-faint focus:border-brand focus:ring-4 focus:ring-brand/15";
+  "w-full rounded-[10px] border border-transparent bg-card px-3.5 py-3 text-base outline-none transition-shadow placeholder:text-faint focus:border-brand focus:bg-surface focus:ring-4 focus:ring-brand/15";
 
 /** Contact form: messages go to the owner's inbox in the control centre. */
 export default function ContactForm({ kind: initialKind = "rider" }: { kind?: ContactKind }) {
@@ -45,11 +45,11 @@ export default function ContactForm({ kind: initialKind = "rider" }: { kind?: Co
 
   if (state === "sent") {
     return (
-      <div className="rounded-3xl border border-live/30 bg-live-soft p-6 text-center" role="status">
+      <div className="panel rounded-[20px] p-6 text-center" role="status">
         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-live text-white">
           <IconCheck size={26} />
         </span>
-        <p className="mt-3 text-lg font-bold">{t("contact.sent")}</p>
+        <p className="headline mt-3">{t("contact.sent")}</p>
         <button type="button" onClick={() => setState("idle")} className="mt-3 text-sm font-semibold text-brand underline">
           {t("contact.another")}
         </button>
@@ -58,7 +58,7 @@ export default function ContactForm({ kind: initialKind = "rider" }: { kind?: Co
   }
 
   return (
-    <form onSubmit={submit} className="glass space-y-4 rounded-[26px] p-5 sm:p-7" noValidate>
+    <form onSubmit={submit} className="panel space-y-4 rounded-[20px] p-5 sm:p-7" noValidate>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-muted">{t("contact.as")}</legend>
         <div className="flex flex-wrap gap-2">
@@ -68,7 +68,7 @@ export default function ContactForm({ kind: initialKind = "rider" }: { kind?: Co
               type="button"
               onClick={() => setKind(k)}
               aria-pressed={kind === k}
-              className={`h-10 rounded-full border px-4 text-sm font-semibold transition-colors ${
+              className={`h-9 rounded-full border px-4 text-sm font-medium transition-colors ${
                 kind === k ? "border-brand bg-brand text-brand-ink" : "border-card-line bg-card hover:bg-card-hover"
               }`}
             >
@@ -109,7 +109,7 @@ export default function ContactForm({ kind: initialKind = "rider" }: { kind?: Co
         <button
           type="submit"
           disabled={state === "sending"}
-          className="inline-flex h-12 items-center justify-center rounded-full bg-brand px-7 text-base font-bold text-brand-ink transition hover:brightness-110 disabled:opacity-60"
+          className="inline-flex h-11 items-center justify-center rounded-full bg-brand px-6 text-[15px] font-semibold text-brand-ink hover:brightness-110 disabled:opacity-60"
         >
           {state === "sending" ? t("contact.sending") : t("contact.send")}
         </button>

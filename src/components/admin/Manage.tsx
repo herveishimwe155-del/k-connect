@@ -1,5 +1,5 @@
 "use client";
-// The owner's day-to-day tools: live trips, conductors and their codes, announcements, routes, demo buses.
+// The owner's day-to-day tools: live trips, announcements, routes, demo buses.
 import { useState } from "react";
 import type { RpcResult } from "@/lib/api.ts";
 import { useApp, type DemoMode } from "@/lib/store.ts";

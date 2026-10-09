@@ -77,9 +77,8 @@ export default function RouteSheet({ refId }: { refId: string }) {
       </div>
 
       <Card className="relative mt-3 overflow-hidden px-5 py-4">
-        <div className="pointer-events-none absolute -top-14 -right-10 h-40 w-40 rounded-full opacity-30 blur-3xl" style={{ background: route.color }} aria-hidden />
         <div className="relative flex items-end gap-3">
-          <span className="text-[56px] leading-none font-light tracking-tight tabular">{onRoute.length}</span>
+          <span className="text-[56px] leading-none font-semibold tracking-[-0.03em] tabular">{onRoute.length}</span>
           <span className="mb-1.5 text-sm text-muted">{t("route.onLineNow")}</span>
         </div>
         <p className="relative mt-2 text-sm font-semibold">{hw ? t("route.frequencyNow", { n: hw }) : t("common.closed")}</p>

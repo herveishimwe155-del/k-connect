@@ -93,8 +93,7 @@ export default function ParkSheet({ id }: { id: string }) {
       <SheetHeader icon={<IconPark className="text-brand" />} title={park.name} sub={<span>{t("park.title")}</span>} />
 
       <Card className="relative flex items-center gap-5 overflow-hidden px-5 py-4">
-        <div className="pointer-events-none absolute -top-12 -left-10 h-36 w-36 rounded-full bg-live opacity-20 blur-3xl" aria-hidden />
-        <span className={`relative text-[64px] leading-none font-light tracking-tight tabular ${board.hereCount ? "text-live" : "text-faint"}`}>{board.hereCount}</span>
+        <span className={`relative text-[64px] leading-none font-semibold tracking-[-0.03em] tabular ${board.hereCount ? "text-live" : "text-faint"}`}>{board.hereCount}</span>
         <div className="relative min-w-0">
           <div className="font-semibold">{t("park.hereNow")}</div>
           {board.hereCount === 0 && <Muted>{t("park.hereNone")}</Muted>}

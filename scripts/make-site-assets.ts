@@ -77,10 +77,10 @@ async function webp(page: Page, name: string) {
 }
 
 // ---------- 3. app screenshots ----------
-const STATE = { locale: "en", demoMode: "map", demoModeChosen: true, theme: "dark", mapStyle: "map", view3d: true, lookChosen: true };
+const STATE = { locale: "en", demoMode: "map", demoModeChosen: true, theme: "dark", themeChosen: true, mapStyle: "map", view3d: true, lookChosen: true };
 async function appPage(opts: { phone: boolean; state?: Record<string, unknown> }) {
   const page = await browser.newPage();
-  await page.evaluateOnNewDocument((st) => localStorage.setItem("k-connect-settings", JSON.stringify({ state: st, version: 1 })), { ...STATE, ...opts.state });
+  await page.evaluateOnNewDocument((st) => localStorage.setItem("k-connect-settings", JSON.stringify({ state: st, version: 2 })), { ...STATE, ...opts.state });
   await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
   if (opts.phone) await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   else await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
