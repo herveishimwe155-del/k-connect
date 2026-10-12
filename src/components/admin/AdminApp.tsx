@@ -12,18 +12,25 @@ import { Announcements, DemoSetting, LiveTrips, RoutesTable } from "./Manage.tsx
 import { BusesPanel, DeparturesPanel, ParksPanel, StaffSettings, type Bus, type Departure, type ParksData } from "./Operations.tsx";
 import PeoplePanel, { type Person } from "./People.tsx";
 import OverviewPanel from "./Overview.tsx";
+import PostersPanel from "./Posters.tsx";
+import ReportsPanel, { type Report } from "./Reports.tsx";
+import SmsPanel, { type SmsStatus } from "./Sms.tsx";
+import WeekSummary, { type Week } from "./Week.tsx";
 import { btn, btnGhost, input, type Message, type Overview, type Prefill, type Stats } from "./shared.tsx";
 
 const PASS_KEY = "k-connect-admin";
-type Tab = "overview" | "inbox" | "live" | "people" | "parks" | "departures" | "buses" | "news" | "routes";
+type Tab = "overview" | "inbox" | "reports" | "live" | "people" | "parks" | "departures" | "buses" | "posters" | "sms" | "news" | "routes";
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "inbox", label: "Inbox" },
+  { id: "reports", label: "Rider reports" },
   { id: "live", label: "Live buses" },
   { id: "people", label: "Drivers & agents" },
   { id: "parks", label: "Bus parks" },
   { id: "departures", label: "Departures" },
   { id: "buses", label: "Buses" },
+  { id: "posters", label: "Posters & sheets" },
+  { id: "sms", label: "SMS service" },
   { id: "news", label: "Announcements" },
   { id: "routes", label: "Routes & settings" },
 ];
@@ -53,6 +60,9 @@ export default function AdminApp() {
   const [departures, setDepartures] = useState<Departure[] | null>(null);
   const [buses, setBuses] = useState<Bus[] | null>(null);
   const [agentsAddDrivers, setAgentsAddDrivers] = useState<boolean | null>(null);
+  const [reports, setReports] = useState<Report[] | null>(null);
+  const [week, setWeek] = useState<Week | null>(null);
+  const [sms, setSms] = useState<SmsStatus | null>(null);
   const [busy, setBusy] = useState(false);
 
   const setTab = (t: Tab) => {
@@ -110,6 +120,19 @@ export default function AdminApp() {
     if (r.ok) setMessages(r.messages as Message[]);
   }, [callFn]);
 
+  const loadReports = useCallback(async () => {
+    const r = await callFn("kc_admin_reports", { p_action: "list", p_args: {} });
+    if (r.ok) setReports(r.reports as Report[]);
+  }, [callFn]);
+  const loadSms = useCallback(async () => {
+    const r = await callFn("kc_admin_sms", { p_action: "status", p_args: {} });
+    if (r.ok) setSms(r as unknown as SmsStatus);
+  }, [callFn]);
+  const loadWeek = useCallback(async () => {
+    const r = await callFn("kc_admin_week", {});
+    if (r.ok) setWeek(r as unknown as Week);
+  }, [callFn]);
+
   // keep everything fresh: live trips every 15 s, numbers and inbox every minute (paused while hidden)
   useEffect(() => {
     if (!pass) return;
@@ -119,7 +142,7 @@ export default function AdminApp() {
     const loop = async () => {
       if (!document.hidden) {
         const jobs: Promise<void>[] = [loadOverview()];
-        if (n % 4 === 0) jobs.push(loadStats(), loadInbox(), loadPeople(), loadOps());
+        if (n % 4 === 0) jobs.push(loadStats(), loadInbox(), loadPeople(), loadOps(), loadReports(), loadWeek(), loadSms());
         await Promise.all(jobs).catch(() => {});
         n++;
       }
@@ -130,7 +153,7 @@ export default function AdminApp() {
       stop = true;
       clearTimeout(timer);
     };
-  }, [pass, loadOverview, loadStats, loadInbox, loadPeople, loadOps]);
+  }, [pass, loadOverview, loadStats, loadInbox, loadPeople, loadOps, loadReports, loadWeek, loadSms]);
 
   const signIn = async () => {
     setErr(null);
@@ -162,6 +185,12 @@ export default function AdminApp() {
     await Promise.all([loadInbox(), loadStats()]);
   };
 
+  const reportAction = async (action: "done" | "delete", args: Record<string, unknown>) => {
+    const r = await callFn("kc_admin_reports", { p_action: action, p_args: args }).catch(() => ({ ok: false }) as RpcResult);
+    if (!r.ok) setErr("Could not update the report. Try again.");
+    await Promise.all([loadReports(), loadWeek()]);
+  };
+
   if (!pass) {
     return (
       <main className="relative isolate flex min-h-dvh items-center justify-center bg-bg px-4">
@@ -188,6 +217,7 @@ export default function AdminApp() {
   }
 
   const unread = stats?.unread ?? messages?.filter((m) => !m.done).length ?? 0;
+  const openReports = reports?.filter((r) => !r.done).length ?? 0;
 
   return (
     <div className="relative isolate min-h-dvh bg-bg">
@@ -222,6 +252,7 @@ export default function AdminApp() {
             >
               {t.label}
               {t.id === "inbox" && unread > 0 && <span className="ml-1.5 rounded-full bg-danger px-1.5 text-xs text-white">{unread}</span>}
+              {t.id === "reports" && openReports > 0 && <span className="ml-1.5 rounded-full bg-danger px-1.5 text-xs text-white">{openReports}</span>}
             </button>
           ))}
         </div>
@@ -241,6 +272,7 @@ export default function AdminApp() {
                 >
                   {t.label}
                   {t.id === "inbox" && unread > 0 && <span className="rounded-full bg-danger px-1.5 text-xs text-white tabular">{unread}</span>}
+                  {t.id === "reports" && openReports > 0 && <span className="rounded-full bg-danger px-1.5 text-xs text-white tabular">{openReports}</span>}
                 </button>
               </li>
             ))}
@@ -253,7 +285,15 @@ export default function AdminApp() {
               {err} <span className="font-normal">(tap to close)</span>
             </button>
           )}
-          {tab === "overview" && <OverviewPanel stats={stats} onInbox={() => setTab("inbox")} />}
+          {tab === "overview" && (
+            <div className="flex flex-col gap-4">
+              <WeekSummary week={week} />
+              <OverviewPanel stats={stats} onInbox={() => setTab("inbox")} />
+            </div>
+          )}
+          {tab === "reports" && <ReportsPanel reports={reports} onAction={reportAction} />}
+          {tab === "posters" && <PostersPanel />}
+          {tab === "sms" && <SmsPanel status={sms} call={(fn, args) => callFn(fn, args)} reload={loadSms} />}
           {tab === "inbox" && (
             <InboxPanel
               messages={messages}

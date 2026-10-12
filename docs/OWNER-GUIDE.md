@@ -30,6 +30,7 @@ Anyone in Kigali can open the link on their phone, with no app store and no sign
 - on a computer, point the mouse at a **bus** to see where it comes from and how many minutes until its next stop, or at a **bus park** to see every bus in it (on phones, a tap opens the same details);
 - plan a trip from A to B: which bus to take, any change of bus, walking, and the total fare. The whole journey is drawn as one bright pink line from start to destination;
 - ask for a phone **alert** when a real bus is 3, 5 or 10 minutes from their stop;
+- **report a problem** from any stop, bus, bus park or route page (it reaches your control center; nothing identifies them);
 - see the fare and how full the bus is (when the bus park agent or a passenger reports it);
 - switch to **satellite** photos or a **3D view** of Kigali's hills and buildings, and zoom out to all of Rwanda;
 - use it in **English, Kinyarwanda, French or Kiswahili**. They can also install it on their home screen ("Add to Home Screen") so it opens like an app and uses little data.
@@ -50,17 +51,20 @@ There are 41 routes, 371 stops and 23 bus parks, all taken from OpenStreetMap. F
 
 Open **/admin** and enter your passcode. The passcode is saved only on your computer, in this file:
 `C:\Users\herve\Bustrack\.admin-passcode.txt`
-Keep it private. After 8 wrong tries the page locks for 30 minutes.
+Keep it private. After 8 wrong tries the page locks for 30 minutes. You stay signed in until you close the browser tab.
 
 The control center has these sections:
 
-- **Overview:** how many phones used K-connect today and over the last 30 days, live buses now, trips shared, active drivers, arrival alerts, the most viewed stops, bus parks and routes, and each driver's trips this week. Hover over a bar to see its exact number, or open "Show as a table". Phones are counted anonymously (see the website's privacy page), so the numbers show use without identifying anyone.
+- **Overview:** at the top, **This week**: the last 7 days next to the week before (phones, map opens, boards, trip plans, driver trips, departures, rider reports, messages, SMS), with **Send to WhatsApp** and **Copy** to keep or share it. Below it: how many phones used K-connect today and over the last 30 days, live buses now, trips shared, active drivers, arrival alerts, the most viewed stops, bus parks and routes, and each driver's trips this week. Hover over a bar to see its exact number, or open "Show as a table". Phones are counted anonymously (see the website's privacy page), so the numbers show use without identifying anyone.
 - **Inbox:** messages from the website's contact form. Reply on WhatsApp or by email with one tap, mark them handled, or delete them. For a driver or agent asking to join, **Create driver code** fills in the form for you.
+- **Rider reports:** problems riders reported from a stop, bus, bus park or route page ("the bus didn't come", "the stop is in the wrong place", "the bus was full"…), with where it happened and any note. No names or phone numbers. Mark each one **Handled** when done.
 - **Live buses:** every bus sharing its position right now. You can end a trip if needed.
 - **Drivers & agents:** add a driver, or a bus park agent (choose their bus park). Each gets a personal code like `ABCD-2345`, **shown only once**; use **"Send by WhatsApp"** to send it with the right link. You can move an agent to another bus park, make a new code, or turn someone off. The drivers list shows who is sharing right now and who added them.
 - **Bus parks:** every bus park with its agent (and when they were last seen), how many departures were recorded today, and the latest board.
 - **Departures:** every bus the agents recorded today: time, bus park, route, plate, how full and which agent. A wrong one can be cancelled.
 - **Buses:** the number plates seen in the last 30 days, with their last route, how many driver trips and recorded departures, and when they were last seen.
+- **Posters & sheets:** type a stop or bus park name, add it, and **Print**. Each A4 poster (Kinyarwanda and English) has a big QR code that opens that place's live board, plus the routes that stop there. Print on paper or "Save as PDF" to send to a print shop. The driver and bus park agent instruction sheets are here too.
+- **SMS service:** next buses by text message for people without a smartphone (see section 8).
 - **Announcements:** post a short message shown at the top of everyone's screen, for example *"Road closed at Sonatubes until 14:00"*. English is required; the other languages are optional.
 - **Routes & settings:**
   - *Demo buses:* choose what riders see by default: *Hidden*; *On the map only* (the normal setting); or *Map + minutes*, for presentations to Ecofleet, investors or the City (demo buses then also give minutes, still labelled DEMO).
@@ -119,7 +123,19 @@ The phone immediately gets a confirmation notification, then one alert when a **
 - **Android:** works in Chrome straight away.
 - **iPhone:** the rider must first use **Share → Add to Home Screen**, then open K-connect from that icon. This is an Apple rule.
 
-## 8. What to ask Ecofleet for
+## 8. Next buses by SMS
+
+People with a basic phone text **BISI** (or **BUS**) and a stop or bus park name, for example *BISI Kimironko* or *BISI 302 Remera*, and get one SMS back with the next buses: real minutes when a driver or agent shares them (with "~" for estimated), otherwise how often each route usually comes. Replies are in Kinyarwanda, or English when the text is in English, and always fit in one SMS.
+
+**Today it runs in test mode:** in **/admin → SMS service** you can type any text and see the exact reply. Nothing is sent until an SMS account is connected:
+
+1. Open an account at **Africa's Talking** for Rwanda and add a little credit.
+2. Ask them for a **shared short code with a keyword** (BISI and BUS). The cheap option: roughly RWF 13,000 a month on MTN and RWF 35,000 on Airtel, plus a few francs per text received and sent (these are older published prices: ask them to confirm). A dedicated short code of our own costs much more (about RWF 600,000 to set up, 6 weeks of approval).
+3. Tell your developer when they ask for a **callback address**, and give the username, API key and short code in a file on your computer, not in chat.
+
+**Cost control:** each phone gets at most 10 replies an hour and 30 a day, and there is a daily limit for everyone (300 to start, changeable in SMS service). Phone numbers are never stored, only a scrambled code.
+
+## 9. What to ask Ecofleet for
 
 Ecofleet has GPS trackers on its buses. With a data feed, every Ecofleet bus would appear LIVE without needing drivers' phones. K-connect is already built to plug it in. Ask for any one of these:
 
@@ -135,17 +151,18 @@ Arguments that may help:
 - It's already live in 4 languages.
 - **"Map + minutes" mode** is useful for showing them the experience.
 
-## 9. Costs today, and when they grow
+## 10. Costs today, and when they grow
 
 | Service | What it does | Cost now |
 | --- | --- | --- |
 | Vercel | hosts the website | $0 (Hobby plan) |
 | Supabase | database, live positions, alerts | $0. K-connect shares **Tickr's** project, as you chose, in a separate walled-off section |
 | OpenFreeMap / OpenStreetMap | map and route data | $0 |
+| Africa's Talking (when connected) | next buses by SMS | about RWF 13,000–48,000 a month for the shared short code, plus a few francs per text |
 
 **When K-connect has many daily users** (hundreds of people at the same time), move it to its own Supabase project on the Pro plan, about **$25/month**. Later, a small dedicated "live" server costs about $5–20/month. Nothing needs to change for riders when that happens.
 
-## 10. Known limits (honest list)
+## 11. Known limits (honest list)
 
 - **Bus stops:** route and stop data come from OpenStreetMap volunteers. A few stop names are approximate (shown as "Near …"). Some routes in the 2019 survey (14 of them) aren't mapped in OpenStreetMap yet. New stops can be added on OpenStreetMap by anyone with a free account. Tell your developer to re-import afterwards.
 - **"Every ~X min":** these are estimates from 2019 data. They will improve once real buses report positions over time.
@@ -153,13 +170,13 @@ Arguments that may help:
 - **Translations:** **Kinyarwanda and Kiswahili** were written by Claude and should be checked by native speakers before a public launch.
 - **Driver sharing:** the driver page works in the phone's browser, so the page must stay open (see section 4).
 
-## 11. How it looks, and why
+## 12. How it looks, and why
 
 The design follows Apple's interface principles: content first, on plain surfaces; see-through panels only for the controls that float over the map; the phone's own font (nothing to download); the bottom panel follows the finger, can be flicked, and eases softly into place; and it respects the phone's settings for less motion, less transparency and more contrast.
 
 The website moves like the M.Darlene site: headlines rise word by word, sections slide in as you scroll, cards lean towards the mouse, three phones float in 3D and follow the mouse, a ribbon of real routes glides past, numbers count up, and a 3D ring of app screens can be dragged and spun. All of it stays still for people who switch on "Reduce motion".
 
-## 12. Where everything lives (for a future developer)
+## 13. Where everything lives (for a future developer)
 
 | What | Where |
 | --- | --- |
@@ -167,6 +184,7 @@ The website moves like the M.Darlene site: headlines rise word by word, sections
 | Deploy | `bash scripts/deploy.sh` (Vercel project "k-connect") |
 | Database | Supabase project "TImetracker" (shared), schema `kconnect`; changes are in `supabase/migrations/` |
 | Alerts | Supabase Edge Function `kc-alerts`, called every 30 seconds while alerts are waiting |
+| SMS | Supabase Edge Function `kc-sms` (secrets `SMS_WEBHOOK_KEY`, `AT_USERNAME`, `AT_API_KEY`, `AT_SHORTCODE`); try replies with `GET …/functions/v1/kc-sms?test=BISI%20Kimironko`. After changing `src/core`, run `node scripts/sync-function-core.ts` and redeploy both functions |
 | Refresh route data | `npm run data:fetch`, then `npm run data:build`, then `node scripts/seed-patterns.ts --upload`, then deploy |
-| Website pictures | `node scripts/make-site-assets.ts http://localhost:3100` (with the app running), and `node scripts/make-driver-sheet.ts` for the driver sheet |
-| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts`, `node scripts/test-roles.ts`, and the browser checks `scripts/e2e-*.ts` (including `e2e-settings.ts` for Settings and the hide-panels mode) |
+| Website pictures | `node scripts/make-site-assets.ts http://localhost:3100` (with the app running), `node scripts/make-driver-sheet.ts` and `node scripts/make-agent-sheet.ts` for the instruction sheets |
+| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts`, `node scripts/test-roles.ts`, `node scripts/test-reports.ts`, and the browser checks `scripts/e2e-*.ts` (including `e2e-settings.ts` for Settings and the hide-panels mode, and `e2e-pilot.ts` for reports, the weekly summary, posters and SMS) |

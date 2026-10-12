@@ -176,6 +176,7 @@ const en = {
   "agent.1": "Record each bus as it leaves, with one tap: riders see it on the map right away.",
   "agent.2": "Keep the park board up to date: buses waiting and when the next one leaves.",
   "agent.3": "Sign up drivers: create their code and send it by WhatsApp.",
+  "agent.sheet": "Download the agent sheet (PDF)",
   "cond.faq.drive.q": "Do I touch the phone while driving?",
   "cond.faq.drive.a": "No. You tap Start trip once at the bus park, before you drive. The trip ends by itself at the last stop.",
 

@@ -12,6 +12,7 @@ import { Card, Muted, RouteChip, SectionTitle } from "../ui.tsx";
 import { departuresPerHour } from "@/lib/service-forecast.ts";
 import HourBars from "../charts/HourBars.tsx";
 import { Loading, NotFound, SheetHeader, useFocus } from "./common.tsx";
+import ReportProblem from "./ReportProblem.tsx";
 
 export default function RouteSheet({ refId }: { refId: string }) {
   const t = useT();
@@ -131,6 +132,8 @@ export default function RouteSheet({ refId }: { refId: string }) {
           );
         })}
       </ol>
+
+      <ReportProblem on="route" about={{ pattern: g.pattern.id }} />
 
       <Muted className="mt-4 px-1 text-xs">
         {t("route.hours")} · {t("route.source")}

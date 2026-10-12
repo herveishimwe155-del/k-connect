@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="rw"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@700;800&display=swap">
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --ink: #0e1a2a; --muted: #4f5d70; --line: #d9e1ea; --brand: #0072bb; --soft: #e2f0fa; --sun: #fad201; --live: #12823b; --danger: #c62828; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 210mm; height: 297mm; }
+  body { font-family: "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif; color: var(--ink); background: #fff; font-size: 13.5px; line-height: 1.35; }
+  .page { height: 297mm; display: flex; flex-direction: column; }
+  header { background: var(--brand); color: #fff; padding: 7mm 12mm 5mm; display: flex; align-items: center; gap: 6mm; }
+  .mark { width: 15mm; height: 15mm; border-radius: 4mm; background: #fff; display: grid; place-items: center; flex-shrink: 0; }
+  h1 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 800; font-size: 34px; line-height: 1; }
+  h1 small { display: block; font-size: 17px; font-weight: 700; opacity: 0.85; margin-top: 2px; letter-spacing: 0.02em; }
+  .intro { padding: 4mm 12mm 0; display: flex; gap: 6mm; align-items: center; }
+  .intro .txt { flex: 1; }
+  .intro .rw { font-size: 16px; font-weight: 700; }
+  .intro .en { color: var(--muted); }
+  .qr { width: 28mm; text-align: center; flex-shrink: 0; }
+  .qr svg { width: 28mm; height: 28mm; display: block; }
+  .qr small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 1mm; }
+  .link { display: inline-block; margin-top: 2.5mm; font-weight: 700; font-size: 15px; background: var(--soft); color: var(--brand); padding: 1.5mm 3mm; border-radius: 2mm; }
+  h2.part { margin: 5mm 12mm 0; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 19px; color: var(--brand); border-bottom: 2px solid var(--soft); padding-bottom: 1mm; }
+  ol { list-style: none; padding: 3mm 12mm 0; display: grid; gap: 2.6mm; }
+  li { display: grid; grid-template-columns: 10mm 1fr; gap: 4mm; align-items: start; }
+  .n { width: 10mm; height: 10mm; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 21px; }
+  .rw { font-weight: 700; font-size: 14.5px; }
+  .en { color: var(--muted); font-size: 12.5px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 2mm; margin-top: 1.6mm; }
+  .btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid var(--line); border-radius: 3mm; padding: 1.2mm 3.5mm; min-width: 27mm; text-align: center; }
+  .btn b { font-size: 13px; }
+  .btn small { font-size: 10.5px; color: var(--muted); }
+  .btn.go { background: var(--live); border-color: var(--live); color: #fff; }
+  .btn.go small { color: #dcf5e4; }
+  .btn.blue { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn.blue small { color: #e2f0fa; }
+  .boxes { padding: 5mm 12mm 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .box { border-radius: 3mm; padding: 3.5mm 4mm; }
+  .box h2 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 17px; margin-bottom: 1mm; }
+  .box p { font-size: 12px; }
+  .box p + p { margin-top: 1mm; }
+  .tip { background: #fff7d6; border: 2px solid var(--sun); }
+  .info { background: var(--soft); }
+  footer { margin-top: auto; padding: 3mm 12mm 5mm; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+</style></head>
+<body><div class="page">
+  <header>
+    <div class="mark"><svg width="11mm" height="11mm" viewBox="0 0 32 32"><path d="M8 6v20M8 16l9-10M8 16l9 10" stroke="#0072bb" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="24" cy="16" r="3.6" fill="#fad201"/></svg></div>
+    <h1>K-connect · Umukozi wa gare<small>Bus park agent guide · Uko wandika bisi zigenda n'uko wuzuza ikibaho cya gare</small></h1>
+  </header>
+
+  <div class="intro">
+    <div class="txt">
+      <p class="rw">Andika bisi uko zihaguruka kandi uvugurure ikibaho cya gare yawe. Abagenzi bahita babibona.</p>
+      <p class="en">Record buses as they leave and keep your bus park's board up to date. Riders see it right away.</p>
+      <span class="link">k-connect-sigma.vercel.app/agent</span>
+    </div>
+    <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#0e1a2a" d="M0 0.5h7m3 0h2m4 0h1m1 0h3m1 0h7M0 1.5h1m5 0h1m3 0h1m2 0h4m1 0h1m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m4 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h8m1 0h3m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m7 0h5m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h5m1 0h4m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h2m2 0h1m1 0h1m1 0h3M0 8.5h1m1 0h5m2 0h1m1 0h4m2 0h1m4 0h5M4 9.5h2m1 0h2m2 0h3m5 0h6m3 0h1M5 10.5h2m2 0h1m1 0h5m1 0h1m2 0h1m1 0h2M0 11.5h2m1 0h2m2 0h1m1 0h1m1 0h1m3 0h1m2 0h1m2 0h3m1 0h1m1 0h1M1 12.5h1m1 0h2m1 0h3m1 0h1m2 0h5m1 0h1m5 0h2M0 13.5h1m1 0h2m1 0h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h7m3 0h1M4 14.5h1m1 0h3m2 0h1m2 0h2m4 0h1m1 0h2m1 0h2M0 15.5h2m1 0h1m3 0h4m4 0h1m3 0h1m1 0h2m1 0h1m2 0h1M2 16.5h1m2 0h2m1 0h1m6 0h3m2 0h1m4 0h2M0 17.5h2m2 0h2m1 0h1m1 0h1m3 0h1m2 0h1m2 0h6m1 0h1m1 0h1M0 18.5h1m2 0h1m1 0h3m1 0h2m1 0h7m1 0h1m2 0h2m1 0h1M0 19.5h1m1 0h3m2 0h1m2 0h1m1 0h2m1 0h1m2 0h1m1 0h1m2 0h1m3 0h1M0 20.5h1m1 0h1m3 0h1m1 0h1m3 0h1m1 0h2m1 0h1m1 0h6m1 0h3M8 21.5h2m2 0h1m3 0h1m1 0h1m1 0h1m3 0h5M0 22.5h7m3 0h1m1 0h1m2 0h1m1 0h4m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h2m1 0h2m1 0h1m1 0h1m3 0h1m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m3 0h1m4 0h1m2 0h5m1 0h3M0 25.5h1m1 0h3m1 0h1m1 0h3m2 0h2m3 0h1m6 0h4M0 26.5h1m1 0h3m1 0h1m1 0h6m1 0h1m3 0h1m1 0h2m1 0h4M0 27.5h1m5 0h1m2 0h1m2 0h1m2 0h2m2 0h3m1 0h1m1 0h1m1 0h1M0 28.5h7m1 0h6m3 0h1m1 0h1m2 0h1m3 0h1"/></svg>
+<small>Skana / Scan</small></div>
+  </div>
+
+  <h2 class="part">Gutangira · Getting started</h2>
+  <ol>
+    
+  <li>
+    <span class="n">1</span>
+    <div><p class="rw">Fungura <b>k-connect-sigma.vercel.app/agent</b> kuri telefone (cyangwa skana QR code), wandike kode wahawe na K-connect, ukande «Injira».</p><p class="en">Open <b>k-connect-sigma.vercel.app/agent</b> on your phone (or scan the QR code), type the code K-connect gave you and tap "Sign in".</p></div>
+  </li>
+    
+  <li>
+    <span class="n">2</span>
+    <div><p class="rw">Hitamo gare ukoreramo. Ushobora kuyihindura nyuma: «Hindura gare».</p><p class="en">Choose the bus park you work at. You can change it later: "Change bus park".</p></div>
+  </li>
+  </ol>
+
+  <h2 class="part">Bisi igiye · A bus leaves</h2>
+  <ol>
+    
+  <li>
+    <span class="n">3</span>
+    <div><p class="rw">Mu gice «Izihaguruka», kanda umuhanda wa bisi igiye.</p><p class="en">In "Departures", tap the route of the bus that is leaving.</p></div>
+  </li>
+    
+  <li>
+    <span class="n">4</span>
+    <div><p class="rw">Andika pulaki (si ngombwa) n'uko yuzuye, hanyuma ukande:</p><p class="en">Type the number plate (optional) and how full it is, then tap:</p><div class="btns"><span class="btn go"><b>Bisi irahagurutse ubu</b><small>Bus left now</small></span></div></div>
+  </li>
+    
+  <li>
+    <span class="n">5</span>
+    <div><p class="rw">Abagenzi bahita bayibona ku ikarita nka bisi «≈ IGERERANYO» n'iminota. Wibeshye? Kanda «Siba».</p><p class="en">Riders see it on the map straight away as an "≈ ESTIMATED" bus with minutes. Made a mistake? Tap "Undo".</p></div>
+  </li>
+  </ol>
+
+  <h2 class="part">Ikibaho cya gare · The park board</h2>
+  <ol>
+    
+  <li>
+    <span class="n">6</span>
+    <div><p class="rw">Mu gice «Ikibaho cya gare», ku muhanda wose: umubare wa bisi zitegereje (− / +) n'igihe iya mbere izahagurukira. Hanyuma ukande:</p><p class="en">In "Park board", for each route: how many buses are waiting (− / +) and when the next one leaves. Then tap:</p><div class="btns"><span class="btn blue"><b>Bika ikibaho</b><small>Save the board</small></span></div></div>
+  </li>
+  </ol>
+
+  <div class="boxes">
+    <div class="box tip">
+      <h2>Inama · Tips</h2>
+      <p><b>Andika bisi ikimara kugenda</b> — iminota abagenzi babona izaba ari yo. Vugurura ikibaho buri minota 30.</p>
+      <p>Record each bus as soon as it leaves, so riders' minutes are right. Update the board every 30 minutes.</p>
+    </div>
+    <div class="box info">
+      <h2>Abashoferi · Drivers</h2>
+      <p>Niba K-connect yabyemeye, ushobora kwandikisha umushoferi mu gice «Abashoferi» ukamwoherereza kode kuri WhatsApp.</p>
+      <p>If K-connect allows it, you can sign up a driver in "Drivers" and send their code by WhatsApp.</p>
+    </div>
+  </div>
+
+  <footer><span>K-connect · Bisi za Kigali ako kanya · Live buses in Kigali</span><span>k-connect-sigma.vercel.app</span></footer>
+</div></body></html>

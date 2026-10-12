@@ -212,3 +212,8 @@ export const IconCollapse = ({ size, ...p }: P) => (
     <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
   </svg>
 );
+export const IconFlag = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M5 21V4M5 4h11l-1.5 4L16 12H5" />
+  </svg>
+);

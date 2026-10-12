@@ -177,6 +177,7 @@ const fr: SiteMessages = {
   "agent.1": "Noter chaque bus au départ, d'un seul geste : les passagers le voient aussitôt sur la carte.",
   "agent.2": "Tenir le tableau de la gare à jour : bus en attente et prochain départ.",
   "agent.3": "Inscrire les chauffeurs : créer leur code et l'envoyer par WhatsApp.",
+  "agent.sheet": "Télécharger la fiche de l'agent (PDF)",
   "cond.faq.drive.q": "Dois-je toucher le téléphone en conduisant ?",
   "cond.faq.drive.a": "Non. Vous touchez Démarrer le trajet une seule fois à la gare, avant de rouler. Le trajet se termine tout seul au dernier arrêt.",
 

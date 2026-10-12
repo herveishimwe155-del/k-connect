@@ -10,6 +10,7 @@ import ArrivalsTimeline from "../charts/ArrivalsTimeline.tsx";
 import AlertBox from "./AlertBox.tsx";
 import { BoardRowItem } from "./BoardRows.tsx";
 import { Loading, NotFound, SheetHeader, useFocus } from "./common.tsx";
+import ReportProblem from "./ReportProblem.tsx";
 
 export default function StopSheet({ id }: { id: string }) {
   const t = useT();
@@ -88,6 +89,8 @@ export default function StopSheet({ id }: { id: string }) {
           {t("stop.otherSide")}
         </Link>
       )}
+
+      <ReportProblem on="stop" about={{ stop: id }} />
 
       <p className="mt-4 px-1 text-xs text-faint">{t("route.source")}</p>
     </div>

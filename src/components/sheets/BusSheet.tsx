@@ -10,6 +10,7 @@ import { IconShare } from "../icons.tsx";
 import { Card, CrowdBadge, KindTag, kindText, Muted, RouteChip, SectionTitle } from "../ui.tsx";
 import TripProgress from "../charts/TripProgress.tsx";
 import { Loading, SheetHeader, useFocus } from "./common.tsx";
+import ReportProblem from "./ReportProblem.tsx";
 
 export default function BusSheet({ id }: { id: string }) {
   const t = useT();
@@ -164,6 +165,8 @@ export default function BusSheet({ id }: { id: string }) {
           );
         })}
       </ol>
+      <ReportProblem on="bus" about={{ bus: id, pattern: p.id }} />
+
       <p className="mt-3 px-1 text-xs text-faint">
         <Link href={`/route/${p.ref}?dir=${p.id}`} className="underline">
           {t("route.title", { ref: p.ref })}
