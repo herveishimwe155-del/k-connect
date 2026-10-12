@@ -2,6 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { sliceLine, type LngLat } from "@/core/geo.ts";
+import { rideFare } from "@/core/fares.ts";
 import { planTrips, type Journey, type Leg } from "@/core/planner.ts";
 import { bandAt, kigaliSeconds } from "@/core/service.ts";
 import { useFleet, useNow } from "@/lib/fleet.ts";
@@ -91,7 +92,8 @@ function Steps({ j, now }: { j: Journey; now: number }) {
             )}
           </p>
           <p className="mt-0.5 text-muted">
-            {t("plan.ride", { n: l.toK - l.fromK, min: mins(l.rideSeconds) })} · {t("plan.getOff", { stop: stopName(p.stops[l.toK]) })}
+            {t("plan.ride", { n: l.toK - l.fromK, min: mins(l.rideSeconds) })} · {t("plan.getOff", { stop: stopName(p.stops[l.toK]) })} ·{" "}
+            {rideFare(l.pattern, l.fromK, l.toK).toLocaleString("en-US")} RWF
           </p>
         </div>
       </li>
@@ -213,7 +215,7 @@ export default function PlanSheet() {
       </div>
       {journeys.length > 0 && (
         <p className="mt-4 flex items-start gap-1.5 px-1 text-xs text-faint">
-          <IconPlace size={14} className="mt-px shrink-0" /> {t("plan.estimate")}
+          <IconPlace size={14} className="mt-px shrink-0" /> {t("fare.tapOut")} {t("plan.estimate")}
         </p>
       )}
     </div>

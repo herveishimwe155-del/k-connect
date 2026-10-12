@@ -38,7 +38,7 @@ const en = {
   "feat.alerts.t": "Arrival alerts",
   "feat.alerts.b": "Your phone tells you when your bus is 3, 5 or 10 minutes away.",
   "feat.fares.t": "Fares and seats",
-  "feat.fares.b": "See the fare for every route, and whether the bus has seats when the conductor reports it.",
+  "feat.fares.b": "See what your trip costs by distance, using RURA's official fares, and whether the bus has seats.",
   "feat.views.t": "Satellite and 3D",
   "feat.views.b": "Switch to satellite photos or a 3D view of Kigali's hills, or zoom out to all of Rwanda.",
   "feat.light.t": "Light on data",

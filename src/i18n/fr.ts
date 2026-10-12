@@ -34,6 +34,8 @@ const fr: Messages = {
   "common.fare": "Tarif",
   "common.fareValue": "{n} RWF",
   "common.fareUnknown": "Tarif non confirmé",
+  "fare.range": "{min}–{max} RWF selon la distance",
+  "fare.tapOut": "Le prix dépend de la distance (RURA) : passez votre carte en montant et en descendant.",
   "common.back": "Retour",
   "common.close": "Fermer",
   "common.share": "Partager",

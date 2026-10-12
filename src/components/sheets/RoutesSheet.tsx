@@ -1,8 +1,9 @@
 "use client";
+import { routeFareRange } from "@/core/fares.ts";
 import { useState } from "react";
 import { bandAt, headwayMin, kigaliSeconds } from "@/core/service.ts";
 import { useNow } from "@/lib/fleet.ts";
-import { fmtFare } from "@/lib/format.ts";
+import { fmtFareRange } from "@/lib/format.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { IconChevron } from "../icons.tsx";
 import { norm } from "../SearchOverlay.tsx";
@@ -46,7 +47,7 @@ export default function RoutesSheet() {
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-bold">{r.name}</div>
                       <div className="text-xs text-muted">
-                        {fmtFare(t, r.fare)}
+                        {fmtFareRange(t, routeFareRange(ix.patternList.filter((g) => g.pattern.ref === r.ref)))}
                         {hw ? ` · ${t("common.every", { n: hw })}` : ""}
                       </div>
                     </div>

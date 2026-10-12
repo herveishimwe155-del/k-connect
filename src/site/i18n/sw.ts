@@ -40,7 +40,7 @@ const sw: SiteMessages = {
   "feat.alerts.t": "Arifa za kuwasili",
   "feat.alerts.b": "Simu yako inakuambia basi lako likiwa dakika 3, 5 au 10 kufika.",
   "feat.fares.t": "Nauli na viti",
-  "feat.fares.b": "Ona nauli ya kila njia, na kama basi lina viti kondakta anaporipoti.",
+  "feat.fares.b": "Ona gharama ya safari yako kwa umbali, kwa nauli rasmi za RURA, na kama basi lina nafasi.",
   "feat.views.t": "Setilaiti na 3D",
   "feat.views.b": "Badilisha kwenda picha za setilaiti au mwonekano wa 3D wa milima ya Kigali, au uone Rwanda yote.",
   "feat.light.t": "Data kidogo",

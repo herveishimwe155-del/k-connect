@@ -5,7 +5,7 @@ K-connect shows Kigali's buses on a map in real time:
 - where each bus is, where it comes from and where it is going
 - how many minutes until a bus reaches your stop
 - how many buses are at each bus park and where they are heading
-- fares, and how often each route usually runs
+- what a trip costs (RURA's distance-based fares), and how often each route usually runs
 
 It works in English, Kinyarwanda, French and Kiswahili, installs on a phone from the browser
 (no app store), and uses little mobile data.
@@ -20,7 +20,8 @@ live and estimated buses — otherwise they say how often the route usually runs
 
 | Data | Source |
 | --- | --- |
-| Routes, stops, bus parks, fares | OpenStreetMap (© OpenStreetMap contributors, ODbL) via Overpass |
+| Routes, stops, bus parks | OpenStreetMap (© OpenStreetMap contributors, ODbL) via Overpass |
+| Fares | RURA, City of Kigali public transport tariff, April 2026 (distance-based; `src/core/fares.ts`) |
 | Broken route shapes repaired | OSRM routing between consecutive stops (cached in `data/raw/osrm`) |
 | Typical speeds and frequencies | 2019 GoMetro / World Bank Kigali survey (`data/raw/gometro`) |
 | Live positions | Drivers' phones (`/driver`), passengers ("I'm on this bus"), and departures recorded by bus park agents (`/agent`) |

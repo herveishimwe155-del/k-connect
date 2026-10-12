@@ -1,11 +1,12 @@
 "use client";
+import { routeFareRange } from "@/core/fares.ts";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { extrapolate } from "@/core/eta.ts";
 import { bandAt, headwayMin, kigaliSeconds } from "@/core/service.ts";
 import type { Vehicle } from "@/core/vehicles.ts";
 import { useFleet } from "@/lib/fleet.ts";
-import { fmtFare } from "@/lib/format.ts";
+import { fmtFareRange } from "@/lib/format.ts";
 import { startRide } from "@/lib/ride.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { Card, Muted, RouteChip, SectionTitle } from "../ui.tsx";
@@ -51,7 +52,7 @@ export default function RouteSheet({ refId }: { refId: string }) {
           <>
             <span>{route.operator}</span>
             <span>·</span>
-            <span>{fmtFare(t, route.fare)}</span>
+            <span>{fmtFareRange(t, routeFareRange(ix.patternList.filter((g) => g.pattern.ref === route.ref)))}</span>
             {route.altCode && <span>· {t("route.altCode", { code: route.altCode })}</span>}
           </>
         }

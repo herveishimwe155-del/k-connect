@@ -34,6 +34,8 @@ const rw: Messages = {
   "common.fare": "Igiciro",
   "common.fareValue": "{n} Frw",
   "common.fareUnknown": "Igiciro ntikiremezwa",
+  "fare.range": "{min}–{max} RWF bitewe n'intera",
+  "fare.tapOut": "Igiciro gishingira ku ntera (RURA): kozaho ikarita yawe winjira no mu gihe usohoka.",
   "common.back": "Subira inyuma",
   "common.close": "Funga",
   "common.share": "Sangiza",

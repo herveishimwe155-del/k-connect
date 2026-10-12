@@ -33,11 +33,13 @@ Anyone in Kigali can open the link on their phone, with no app store and no sign
 - or skip the map completely with **Where to?** (/go), made for small phones: type where you're going and get, in big letters, the stop to walk to (with walking directions), the bus to take, where that bus is right now and how many minutes until it reaches the stop, where to get off, the total time, the arrival time and the fare. On phones, choosing a destination in the map's search opens this page. In Settings, people can choose to have the installed app open on it instead of the map;
 - ask for a phone **alert** when a real bus is 3, 5 or 10 minutes from their stop;
 - **report a problem** from any stop, bus, bus park or route page (it reaches your control center; nothing identifies them);
-- see the fare and how full the bus is (when the bus park agent or a passenger reports it);
+- see what their trip costs and how full the bus is (when the bus park agent or a passenger reports it);
 - switch to **satellite** photos or a **3D view** of Kigali's hills and buildings, and zoom out to all of Rwanda;
 - use it in **English, Kinyarwanda, French or Kiswahili**. They can also install it on their home screen ("Add to Home Screen") so it opens like an app and uses little data.
 
-There are 41 routes, 371 stops and 23 bus parks, all taken from OpenStreetMap. Fares come from the same source and match KBS's published prices.
+There are 41 routes, 371 stops and 23 bus parks, all taken from OpenStreetMap.
+
+**Fares** are RURA's official ones (City of Kigali public transport tariff, April 2026): they are **by distance**. Riders tap their card when they get on and again when they get off, and pay for the kilometres in between: 237 RWF up to 2 km, then for example 326 RWF for 5 km, 504 RWF for 10 km, 948 RWF for 20 km and 1,112 RWF for 25 km (base 59.28 RWF per km, cheaper per km on longer rides). Each bus is paid separately. K-connect works out the exact fare of every trip from the distance ridden, and route pages show the range (for example "237–1,112 RWF, by distance"). When RURA publishes a new table, tell your developer: it is one list in `src/core/fares.ts`. Source: https://www.rura.rw/publications/tariffs
 
 ## 2. Where bus positions come from: the honesty rule
 
@@ -70,7 +72,7 @@ The control center has these sections:
 - **Announcements:** post a short message shown at the top of everyone's screen, for example *"Road closed at Sonatubes until 14:00"*. English is required; the other languages are optional.
 - **Routes & settings:**
   - *Demo buses:* choose what riders see by default: *Hidden*; *On the map only* (the normal setting); or *Map + minutes*, for presentations to Ecofleet, investors or the City (demo buses then also give minutes, still labelled DEMO).
-  - *Routes:* correct a fare, or add Ecofleet's new code (A1, B2…) next to a route number. Riders see it immediately.
+  - *Routes:* see each route's fare range (from RURA's table), and add Ecofleet's new code (A1, B2…) next to a route number. Riders see it immediately.
   - *Agents can sign up drivers:* on or off (at most 20 new drivers per agent per day).
 
 ## 4. Drivers (hands-free)

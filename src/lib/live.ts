@@ -34,9 +34,8 @@ function applyOverrides(ix: NetIndex, overrides: ConfigResponse["routes"]) {
     if (!original.has(r.ref)) original.set(r.ref, { fare: r.fare, altCode: r.altCode });
     const base = original.get(r.ref)!;
     const o = overrides[r.ref];
-    r.fare = o?.fare ?? base.fare;
+    // fares are RURA's distance-based fares (src/core/fares.ts); only the Ecofleet code can be changed
     r.altCode = o?.altCode ?? base.altCode;
-    if (o?.fare != null) r.fareSource = "K-connect admin";
   }
 }
 

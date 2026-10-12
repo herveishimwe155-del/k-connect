@@ -1,9 +1,10 @@
 "use client";
+import { routeFareRange } from "@/core/fares.ts";
 import Link from "next/link";
 import { useState } from "react";
 import { etaSeconds, extrapolate, nextStopIndex } from "@/core/eta.ts";
 import { useFleet } from "@/lib/fleet.ts";
-import { fmtAge, fmtClock, fmtEta, fmtFare } from "@/lib/format.ts";
+import { fmtAge, fmtClock, fmtEta, fmtFareRange } from "@/lib/format.ts";
 import { startRide } from "@/lib/ride.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { IconShare } from "../icons.tsx";
@@ -121,7 +122,7 @@ export default function BusSheet({ id }: { id: string }) {
         )}
         {waiting && <p className="mt-1 font-semibold">{t("bus.leavesIn", { n: Math.max(0, Math.round((v.departs! - now) / 60000)) })}</p>}
         <p className="mt-1 text-muted">
-          {t("common.fare")}: <span className="font-semibold text-text">{fmtFare(t, g.route.fare)}</span>
+          {t("common.fare")}: <span className="font-semibold text-text">{fmtFareRange(t, routeFareRange(ix.patternList.filter((x) => x.pattern.ref === g.pattern.ref)))}</span>
         </p>
       </Card>
 
