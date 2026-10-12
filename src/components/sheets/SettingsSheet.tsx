@@ -59,6 +59,7 @@ export default function SettingsSheet() {
       showForecast: true,
       dataSaver: false,
       countVisits: true,
+      home: "map",
     });
   };
 
@@ -95,6 +96,24 @@ export default function SettingsSheet() {
         </Row>
       </Group>
       <p className="footnote mt-2 px-1 text-muted">{t("settings.reduceMotionNote")}</p>
+
+      <Group title={t("settings.startWith")}>
+        <Row label={t("settings.startWith")} stacked>
+          <Segmented<"map" | "simple">
+            label={t("settings.startWith")}
+            value={s.home}
+            onChange={(v) => set({ home: v })}
+            options={[
+              { v: "map", label: t("start.map") },
+              { v: "simple", label: t("start.simple") },
+            ]}
+          />
+        </Row>
+        <Link href="/go" className="flex min-h-12 items-center justify-between gap-3 px-4 py-2 text-[15px] font-medium text-brand hover:bg-card-hover">
+          {t("start.simple")}
+          <IconChevron size={16} className="shrink-0 text-faint" />
+        </Link>
+      </Group>
 
       <Group title={t("settings.map")} footer={t("layers.view3dExplain")}>
         <Row label={t("layers.mapStyle")} stacked>

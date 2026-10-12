@@ -41,6 +41,11 @@ export default function MapShell({ children }: { children: ReactNode }) {
   }, [hidden, set]);
 
   const onPick = (p: Picked | "me") => {
+    if (!wide && p !== "me" && (pickFor ?? "to") === "to" && window.location.pathname !== "/plan") {
+      set({ pickFor: null });
+      router.push(`/go?to=${p.lat.toFixed(5)},${p.lon.toFixed(5)}&toName=${encodeURIComponent(p.name)}`);
+      return;
+    }
     const q = new URLSearchParams(window.location.pathname === "/plan" ? window.location.search : "");
     const key = pickFor ?? "to";
     if (p === "me") {

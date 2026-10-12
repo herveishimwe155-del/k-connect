@@ -39,6 +39,7 @@ The network is also published as a standard GTFS feed at `/gtfs/k-connect-gtfs.z
 - Passengers can share the bus they are on; buses merge; privacy-preserving
 - Hover cards on desktop: a bus (from, to, minutes to its next stop) or a bus park (every bus in it)
 - Trip planner A → B (changes of bus, walking, fares), drawn as one bright line start to destination
+- Where to? (`/go`): the same planner as a map-free, step-by-step page for small phones (where the bus is now, minutes to your stop, fare)
 - Arrival alerts by phone notification (Web Push)
 - Satellite view, 3D view (hills, 3D buildings, tilt/rotate, globe) and country-wide map (Rwanda)
 - English, Kinyarwanda, French, Kiswahili; installable; offline map cache
