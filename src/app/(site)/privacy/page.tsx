@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="8 October 2026">
+    <LegalPage title="Privacy" updated="12 October 2026">
       <section>
         <p>
           K-connect shows Kigali&apos;s buses on a map. It is built to know as little as possible about the people who use it: there is no
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           The scrambled codes are deleted after 90 days; only daily totals remain. Nothing is sent if your browser asks websites not to track
-          you.
+          you, or if you switch &ldquo;Count my visits anonymously&rdquo; off in the app&apos;s Settings.
         </p>
       </section>
 
@@ -60,6 +60,24 @@ export default function PrivacyPage() {
           To send you a notification, your browser gives us a delivery address for your phone (from Google, Apple or Mozilla&apos;s notification
           service), together with the stop, the bus route and your language. An alert lasts 2 hours, and its details are deleted within a day
           after that.
+        </p>
+      </section>
+
+      <section>
+        <h2>If you report a problem</h2>
+        <p>
+          When you report a problem from a stop, bus, bus park or route page, we receive what went wrong, where, your note if you write one, and
+          your language. No name or phone number is asked for. To stop spam we keep a scrambled code made from your internet address, which
+          cannot be turned back into the address. Reports are deleted after 12 months.
+        </p>
+      </section>
+
+      <section>
+        <h2>If you text us for the next buses</h2>
+        <p>
+          When you send an SMS to K-connect, your phone number is used only to send you the reply. We keep a scrambled code made from the
+          number (to limit how many replies one phone can get), what you asked for and the time, for 90 days. The number itself is never
+          stored. The SMS company that carries the messages also sees them, as for any SMS.
         </p>
       </section>
 
@@ -104,6 +122,7 @@ export default function PrivacyPage() {
             website, they see your phone&apos;s internet address when it downloads those pictures.
           </li>
           <li>Notifications are delivered by your phone maker&apos;s or browser&apos;s notification service.</li>
+          <li>Text messages are carried by our SMS company and your mobile network.</li>
         </ul>
         <p>We do not sell or share your information with anyone else, and we do not use advertising or tracking cookies.</p>
       </section>

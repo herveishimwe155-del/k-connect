@@ -178,6 +178,7 @@ const sw: SiteMessages = {
   "agent.1": "Rekodi kila basi linapoondoka, kwa mguso mmoja: abiria wanaliona papo hapo kwenye ramani.",
   "agent.2": "Sasisha ubao wa stendi: mabasi yanayosubiri na linalofuata linaondoka lini.",
   "agent.3": "Sajili madereva: tengeneza msimbo wao na uutume kwa WhatsApp.",
+  "agent.sheet": "Pakua karatasi ya wakala (PDF)",
   "cond.faq.drive.q": "Je, ninagusa simu nikiendesha?",
   "cond.faq.drive.a": "Hapana. Unagusa Anza safari mara moja tu stendi, kabla ya kuendesha. Safari inaisha yenyewe kwenye kituo cha mwisho.",
 

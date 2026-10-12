@@ -178,6 +178,7 @@ const rw: SiteMessages = {
   "agent.1": "Andika buri bisi uko ihaguruka, ukanda rimwe: abagenzi bahita bayibona ku ikarita.",
   "agent.2": "Vugurura ikibaho cya gare: bisi zitegereje n'igihe ikurikira ihaguruka.",
   "agent.3": "Andika abashoferi bashya: kora kode yabo uyoherereze kuri WhatsApp.",
+  "agent.sheet": "Kuramo urupapuro rw'umukozi wa gare (PDF)",
   "cond.faq.drive.q": "Nkora kuri telefone ntwaye?",
   "cond.faq.drive.a": "Oya. Ukanda Tangira urugendo rimwe gusa muri gare, mbere yo gutwara. Urugendo rurangira rwonyine ku cyapa cya nyuma.",
 

@@ -74,6 +74,12 @@ export default function DriversContent() {
             </Reveal>
           ))}
         </ol>
+        <Reveal delay={300} className="mt-8">
+          <ButtonLink href="/site/k-connect-agent-sheet.pdf" variant="secondary" download>
+            <IconDownload size={18} />
+            {t("agent.sheet")}
+          </ButtonLink>
+        </Reveal>
       </Section>
 
       <Section>

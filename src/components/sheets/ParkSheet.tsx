@@ -14,6 +14,7 @@ import HourBars from "../charts/HourBars.tsx";
 import { useParkReport } from "@/lib/park-board.ts";
 import { fmtAge } from "@/lib/format.ts";
 import { Loading, NotFound, SheetHeader, useFocus } from "./common.tsx";
+import ReportProblem from "./ReportProblem.tsx";
 
 /** What the park's agent reports: buses waiting per route, the next to leave, and what left in the last hour. */
 function AgentBoard({ parkId, now }: { parkId: string; now: number }) {
@@ -170,6 +171,8 @@ export default function ParkSheet({ id }: { id: string }) {
           );
         })}
       </Card>
+      <ReportProblem on="park" about={{ park: id }} />
+
       <p className="mt-4 px-1 text-xs text-faint">
         {t("route.hours")} · {t("route.source")}
       </p>
