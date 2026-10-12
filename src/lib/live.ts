@@ -40,6 +40,21 @@ function applyOverrides(ix: NetIndex, overrides: ConfigResponse["routes"]) {
   }
 }
 
+// With many riders, the snapshot comes through the website's shared 3-second cache (app/api/live);
+// if that ever fails, the phone asks the database directly.
+const VIA_SITE = process.env.NEXT_PUBLIC_LIVE_VIA_SITE === "1";
+async function fetchLive(signal: AbortSignal): Promise<LiveResponse> {
+  if (VIA_SITE) {
+    try {
+      const res = await fetch("/api/live", { signal });
+      if (res.ok) return (await res.json()) as LiveResponse;
+    } catch (e) {
+      if ((e as Error).name === "AbortError") throw e;
+    }
+  }
+  return rpc<LiveResponse>("kc_live", {}, { signal });
+}
+
 export function startLive(): () => void {
   let liveTimer: ReturnType<typeof setTimeout> | undefined;
   let configTimer: ReturnType<typeof setTimeout> | undefined;
@@ -54,7 +69,7 @@ export function startLive(): () => void {
       inflight?.abort();
       inflight = new AbortController();
       try {
-        const res = await rpc<LiveResponse>("kc_live", {}, { signal: inflight.signal });
+        const res = await fetchLive(inflight.signal);
         const ix = useApp.getState().net;
         if (ix) useApp.getState().set({ live: toVehicles(ix, res, Date.now()), liveFetchedAt: Date.now(), liveError: false });
       } catch (e) {

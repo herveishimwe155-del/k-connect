@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { LOCALES, LOCALE_NAMES } from "@/i18n/index.ts";
 import { removeAlert } from "@/lib/alerts.ts";
+import { forgetThisPhone } from "@/lib/forget.ts";
 import { useApp, useT, type DemoMode, type MapStyle, type TextSize, type Theme } from "@/lib/store.ts";
 import { IconChevron, IconClose, IconDownload, IconExpand } from "../icons.tsx";
 import { DemoTag, EstimatedTag, LiveTag, RouteChip, Segmented, Switch } from "../ui.tsx";
@@ -236,6 +237,24 @@ export default function SettingsSheet() {
         <Row label={t("settings.countVisits")}>
           <Switch label={t("settings.countVisits")} on={s.countVisits} onChange={(on) => set({ countVisits: on })} />
         </Row>
+      </Group>
+
+      <Group title={t("settings.privacyPolicy")} footer={t("settings.forgetNote")}>
+        <Link href="/privacy" className="flex min-h-12 items-center justify-between gap-3 px-4 py-2 text-[15px] font-medium hover:bg-card-hover">
+          {t("settings.privacyPolicy")}
+          <IconChevron size={16} className="shrink-0 text-faint" />
+        </Link>
+        <Link href="/terms" className="flex min-h-12 items-center justify-between gap-3 px-4 py-2 text-[15px] font-medium hover:bg-card-hover">
+          {t("settings.terms")}
+          <IconChevron size={16} className="shrink-0 text-faint" />
+        </Link>
+        <button
+          type="button"
+          onClick={() => window.confirm(t("settings.forgetConfirm")) && forgetThisPhone()}
+          className="flex min-h-12 w-full items-center px-4 py-2 text-left text-[15px] font-medium text-danger hover:bg-card-hover active:scale-100"
+        >
+          {t("settings.forget")}
+        </button>
       </Group>
 
       <Group title={t("settings.about")}>

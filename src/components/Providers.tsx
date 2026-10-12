@@ -1,6 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { startErrorReports } from "@/lib/errors.ts";
 import { startLive } from "@/lib/live.ts";
 import { ensureNetwork } from "@/lib/network-client.ts";
 import { startRideLoop } from "@/lib/ride.ts";
@@ -32,6 +33,7 @@ export default function Providers({ children }: { children: ReactNode }) {
     ensureNetwork();
     const stopLive = startLive();
     const stopRideLoop = startRideLoop();
+    const stopErrors = startErrorReports();
     const on = () => set({ online: navigator.onLine });
     on();
     window.addEventListener("online", on);
@@ -42,6 +44,7 @@ export default function Providers({ children }: { children: ReactNode }) {
     return () => {
       stopLive();
       stopRideLoop();
+      stopErrors();
       window.removeEventListener("online", on);
       window.removeEventListener("offline", on);
     };

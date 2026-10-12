@@ -41,6 +41,8 @@ The network is also published as a standard GTFS feed at `/gtfs/k-connect-gtfs.z
 - Trip planner A → B (changes of bus, walking, fares), drawn as one bright line start to destination
 - Where to? (`/go`): the same planner as a map-free, step-by-step page for small phones (where the bus is now, minutes to your stop, fare)
 - Arrival alerts by phone notification (Web Push)
+- GPS trackers in buses: `/api/gps/<key>` accepts OsmAnd/Traccar Client/Traccar forwarding/plain JSON; the owner manages trackers in `/admin` → GPS trackers
+- Launch readiness: security headers (CSP, HSTS, no framing), branded 404 and error pages, anonymous client error reports, an owner "System health" panel, deletion of drivers/agents, "Delete my data on this phone", privacy and terms written for Rwanda's Law N° 058/2021
 - Satellite view, 3D view (hills, 3D buildings, tilt/rotate, globe) and country-wide map (Rwanda)
 - English, Kinyarwanda, French, Kiswahili; installable; offline map cache
 
@@ -56,6 +58,8 @@ node scripts/check-network.ts   # sanity checks on the built network
 node scripts/test-backend.ts     # live backend checks (needs .admin-passcode.txt)
 node scripts/test-passengers.ts  # "I'm on this bus" checks
 node scripts/test-alerts.ts      # arrival alert checks
+node scripts/test-gps.ts [site]  # GPS trackers end to end (needs the app running)
+node scripts/test-health.ts [site]  # error reports, System health, deletion, headers, 404
 node scripts/make-site-assets.ts http://localhost:3100  # website pictures (needs the dev server)
 bash scripts/deploy.sh           # deploy to Vercel production
 ```
@@ -64,6 +68,11 @@ bash scripts/deploy.sh           # deploy to Vercel production
   `public.kc_*` functions in `supabase/migrations/`. Alerts: Edge Function
   `supabase/functions/kc-alerts` (run `node scripts/sync-function-core.ts` after changing
   `src/core`, then redeploy it).
+
+- Growing: phones poll `kc_live` every 5 s straight from Supabase. With many riders, set
+  `NEXT_PUBLIC_LIVE_VIA_SITE=1` so they read `/api/live` instead, which Vercel's CDN shares for
+  3 s (`s-maxage=3`): database load then stays flat however many phones are open (at the cost of
+  Vercel edge requests).
 
 - `src/core/` — plain TypeScript shared by the app, scripts and server functions: geometry,
   service model, demo simulation, arrival times, stop and bus park boards.

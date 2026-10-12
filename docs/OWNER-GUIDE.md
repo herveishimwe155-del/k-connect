@@ -16,6 +16,7 @@ The website explains K-connect to riders, drivers, bus park agents and partners 
 - *Map:* street map or satellite, 2D or 3D, and demo buses (hidden, on the map, or map + minutes).
 - *On the map screen:* show or hide the bus count and news line, and today's buses by the hour; or **Hide all panels**.
 - *Language*, *Data saver* (buses refresh every 15 seconds instead of 5), the phone's *arrival alerts* (each can be removed), *Privacy* (switch off the anonymous visit count), *About*, and *Reset all settings*.
+- *Privacy policy* and *Terms of use* links, and **Delete my data on this phone**: erases everything K-connect keeps on that phone in one tap (settings, alerts, a shared ride) and starts the app fresh.
 
 **See the whole map:** the corner button above "3D" (four corners) tucks every panel away. "Show panels" at the top left, the same corner button, or the Escape key brings them back; opening a bus or stop brings them back too.
 
@@ -61,10 +62,11 @@ The control center has these sections:
 - **Inbox:** messages from the website's contact form. Reply on WhatsApp or by email with one tap, mark them handled, or delete them. For a driver or agent asking to join, **Create driver code** fills in the form for you.
 - **Rider reports:** problems riders reported from a stop, bus, bus park or route page ("the bus didn't come", "the stop is in the wrong place", "the bus was full"…), with where it happened and any note. No names or phone numbers. Mark each one **Handled** when done.
 - **Live buses:** every bus sharing its position right now. You can end a trip if needed.
-- **Drivers & agents:** add a driver, or a bus park agent (choose their bus park). Each gets a personal code like `ABCD-2345`, **shown only once**; use **"Send by WhatsApp"** to send it with the right link. You can move an agent to another bus park, make a new code, or turn someone off. The drivers list shows who is sharing right now and who added them.
+- **Drivers & agents:** add a driver, or a bus park agent (choose their bus park). Each gets a personal code like `ABCD-2345`, **shown only once**; use **"Send by WhatsApp"** to send it with the right link. You can move an agent to another bus park, make a new code, or turn someone off. **Delete** erases a person for good (name, phone and code) when they ask you to; their past trips stay in the numbers without their name. The drivers list shows who is sharing right now and who added them.
 - **Bus parks:** every bus park with its agent (and when they were last seen), how many departures were recorded today, and the latest board.
 - **Departures:** every bus the agents recorded today: time, bus park, route, plate, how full and which agent. A wrong one can be cancelled.
 - **Buses:** the number plates seen in the last 30 days, with their last route, how many driver trips and recorded departures, and when they were last seen.
+- **GPS trackers:** buses whose own GPS tracker sends its position to K-connect (see section 9). Add a tracker with the bus's plate and route, copy its private link into the tracker, and watch its status: *LIVE on its route*, *Waiting to see which way it goes*, *Silent since …* or *Not seen yet*. You can change a tracker's route or plate, switch it off, give it a new link (the old one stops working), or delete it.
 - **Posters & sheets:** type a stop or bus park name, add it, and **Print**. Each A4 poster (Kinyarwanda and English) has a big QR code that opens that place's live board, plus the routes that stop there. Print on paper or "Save as PDF" to send to a print shop. The driver and bus park agent instruction sheets are here too.
 - **SMS service:** next buses by text message for people without a smartphone (see section 8).
 - **Announcements:** post a short message shown at the top of everyone's screen, for example *"Road closed at Sonatubes until 14:00"*. English is required; the other languages are optional.
@@ -72,6 +74,7 @@ The control center has these sections:
   - *Demo buses:* choose what riders see by default: *Hidden*; *On the map only* (the normal setting); or *Map + minutes*, for presentations to Ecofleet, investors or the City (demo buses then also give minutes, still labelled DEMO).
   - *Routes:* correct a fare, or add Ecofleet's new code (A1, B2…) next to a route number. Riders see it immediately.
   - *Agents can sign up drivers:* on or off (at most 20 new drivers per agent per day).
+- **System health:** one look tells you whether everything works: a coloured dot per part (green = fine, yellow = worth a look, red = needs attention). It shows buses sending positions now (drivers, trackers, passengers), trackers heard in the last 3 minutes, whether the scheduled jobs (alerts, clean-up) ran, errors riders' phones ran into (sent automatically, without personal data), how full the database is, alerts waiting, SMS answered today, and messages and reports waiting for you. If something is red, send a screenshot of this page to your developer.
 
 ## 4. Drivers (hands-free)
 
@@ -137,13 +140,32 @@ People with a basic phone text **BISI** (or **BUS**) and a stop or bus park name
 
 **Cost control:** each phone gets at most 10 replies an hour and 30 a day, and there is a daily limit for everyone (300 to start, changeable in SMS service). Phone numbers are never stored, only a scrambled code.
 
-## 9. What to ask Ecofleet for
+## 9. GPS trackers in buses (what to put in the bus)
+
+A bus does not need a driver's phone to be LIVE: its **GPS tracker** can send its position straight to K-connect. K-connect then works out the route direction by itself (from the way the bus moves), shows the bus LIVE with minutes at every stop, and ends the trip at the last stop. Positions every 5 to 15 seconds work best.
+
+**To connect a bus:**
+
+1. In **/admin → GPS trackers**, press **Add tracker**: a name (for example "Bus 12"), the number plate, the route, the operator, and the tracker's ID/IMEI if it goes through a tracking server.
+2. Copy the tracker's **private link** (it looks like `https://k-connect-sigma.vercel.app/api/gps/…`).
+3. Put that link in the tracker. Any of these works:
+   - **A phone left in the bus** with the free **Traccar Client** app (Android or iPhone): *Server URL* = the private link, *Frequency* = 10 seconds. It keeps working with the screen locked. This is the cheapest way to start (an old Android phone and a charger).
+   - **A GPS tracker box** that can send to a web address (often called HTTP, OsmAnd or "custom server" mode): give it the private link.
+   - **A company tracking server** (for example Traccar, used by most fleets): add each tracker with its ID/IMEI, then set the server to forward positions to the **fleet address** shown on the page. One address covers all their buses.
+4. Within a minute of the bus moving along its route, it shows **LIVE** on the map, and the tracker shows *LIVE on its route* in your control center.
+
+**Safety built in:** a wrong or old link is refused; positions older than 3 minutes, outside Kigali or impossible jumps are ignored; a switched-off tracker is ignored; the public sees the bus, never a person. If a link leaks, press **New link** and update the tracker.
+
+**Checked:** the whole path (tracker → website → database → LIVE bus on the map → trip ends at the last stop) is tested automatically by `scripts/test-gps.ts`, with all four formats trackers use (OsmAnd, Traccar Client, Traccar forwarding and plain JSON).
+
+## 10. What to ask Ecofleet for
 
 Ecofleet has GPS trackers on its buses. With a data feed, every Ecofleet bus would appear LIVE without needing drivers' phones. K-connect is already built to plug it in. Ask for any one of these:
 
-1. **A GTFS-Realtime "VehiclePositions" feed** (a web link). This is the world standard, the same feed Google Maps uses.
-2. Or **any web link (API)** that returns each bus's position, route and time, updated every 10–30 seconds.
-3. Also helpful: their **current route list with the new codes** (A1, B2…), and timetables.
+1. **The simplest:** point their tracking server at K-connect's fleet address (section 9). Nothing to build on their side: it's a setting in most tracking systems.
+2. **A GTFS-Realtime "VehiclePositions" feed** (a web link). This is the world standard, the same feed Google Maps uses.
+3. Or **any web link (API)** that returns each bus's position, route and time, updated every 10–30 seconds.
+4. Also helpful: their **current route list with the new codes** (A1, B2…), and timetables.
 
 Arguments that may help:
 
@@ -153,7 +175,7 @@ Arguments that may help:
 - It's already live in 4 languages.
 - **"Map + minutes" mode** is useful for showing them the experience.
 
-## 10. Costs today, and when they grow
+## 11. Costs today, and when they grow
 
 | Service | What it does | Cost now |
 | --- | --- | --- |
@@ -162,9 +184,9 @@ Arguments that may help:
 | OpenFreeMap / OpenStreetMap | map and route data | $0 |
 | Africa's Talking (when connected) | next buses by SMS | about RWF 13,000–48,000 a month for the shared short code, plus a few francs per text |
 
-**When K-connect has many daily users** (hundreds of people at the same time), move it to its own Supabase project on the Pro plan, about **$25/month**. Later, a small dedicated "live" server costs about $5–20/month. Nothing needs to change for riders when that happens.
+**When K-connect has many daily users** (hundreds of people at the same time), move it to its own Supabase project on the Pro plan, about **$25/month** (it also adds daily backups). K-connect can also share each live snapshot between all riders for 3 seconds through the website (one switch for your developer: `NEXT_PUBLIC_LIVE_VIA_SITE=1`), so the database answers a few times a minute instead of once per phone. Nothing needs to change for riders when that happens.
 
-## 11. Known limits (honest list)
+## 12. Known limits (honest list)
 
 - **Bus stops:** route and stop data come from OpenStreetMap volunteers. A few stop names are approximate (shown as "Near …"). Some routes in the 2019 survey (14 of them) aren't mapped in OpenStreetMap yet. New stops can be added on OpenStreetMap by anyone with a free account. Tell your developer to re-import afterwards.
 - **"Every ~X min":** these are estimates from 2019 data. They will improve once real buses report positions over time.
@@ -172,13 +194,25 @@ Arguments that may help:
 - **Translations:** **Kinyarwanda and Kiswahili** were written by Claude and should be checked by native speakers before a public launch.
 - **Driver sharing:** the driver page works in the phone's browser, so the page must stay open (see section 4).
 
-## 12. How it looks, and why
+## 13. Before the public launch: your checklist
+
+K-connect is built to be safe and respectful of privacy (no accounts, no tracking, encrypted connections, scrambled phone numbers and addresses, security rules on every page, and a privacy page and terms written for Rwanda's data protection law). A few steps can only be done by you, as the person responsible:
+
+1. **Register with the NCSA.** Rwanda's data protection law (Law N° 058/2021) asks anyone who processes personal data to register with the National Cyber Security Authority's Data Protection Office (dpo.gov.rw). It is done online.
+2. **Ask for authorization to store data outside Rwanda.** K-connect's database is in Germany (Supabase, EU) and the website on Vercel's worldwide network. The same law asks for an authorization from the NCSA for this; request it when you register. (If you prefer, the database can later move to a host in Rwanda.)
+3. **Turn on backups.** The free database plan has no automatic backups. The Pro plan ($25/month) keeps daily copies. Until then, your developer can download a copy before each big change.
+4. **Get native speakers to read** the Kinyarwanda and Kiswahili texts, including the privacy page summary and the new Settings lines.
+5. **A name of your own:** a web address like `kconnect.rw` looks more trustworthy than `k-connect-sigma.vercel.app` (about RWF 15,000–25,000 a year for a .rw address). Printed posters should use the final address.
+6. **Answer data requests within 30 days.** If someone writes through the contact form asking what K-connect holds about them, or to delete it: drivers and agents can be deleted in *Drivers & agents*; riders can erase their phone's data themselves in Settings; for anything else, ask your developer.
+7. **Keep an eye on System health** once a day during the pilot.
+
+## 14. How it looks, and why
 
 The design follows Apple's interface principles: content first, on plain surfaces; see-through panels only for the controls that float over the map; the phone's own font (nothing to download); the bottom panel follows the finger, can be flicked, and eases softly into place; and it respects the phone's settings for less motion, less transparency and more contrast.
 
 The website moves like the M.Darlene site: headlines rise word by word, sections slide in as you scroll, cards lean towards the mouse, three phones float in 3D and follow the mouse, a ribbon of real routes glides past, numbers count up, and a 3D ring of app screens can be dragged and spun. All of it stays still for people who switch on "Reduce motion".
 
-## 13. Where everything lives (for a future developer)
+## 15. Where everything lives (for a future developer)
 
 | What | Where |
 | --- | --- |
@@ -188,5 +222,8 @@ The website moves like the M.Darlene site: headlines rise word by word, sections
 | Alerts | Supabase Edge Function `kc-alerts`, called every 30 seconds while alerts are waiting |
 | SMS | Supabase Edge Function `kc-sms` (secrets `SMS_WEBHOOK_KEY`, `AT_USERNAME`, `AT_API_KEY`, `AT_SHORTCODE`); try replies with `GET …/functions/v1/kc-sms?test=BISI%20Kimironko`. After changing `src/core`, run `node scripts/sync-function-core.ts` and redeploy both functions |
 | Refresh route data | `npm run data:fetch`, then `npm run data:build`, then `node scripts/seed-patterns.ts --upload`, then deploy |
+| GPS trackers | trackers post to `/api/gps/<private link or fleet key>` (`src/app/api/gps`, formats in `src/core/gps-parse.ts`), stored by `public.kc_gps` → `kconnect.gps_ingest` |
+| Errors and health | phones report errors with `src/lib/errors.ts` → `public.kc_client_error` (kept 30 days); the System health panel reads `public.kc_admin_health` |
+| Security headers | `next.config.ts` (Content-Security-Policy, HSTS, no framing); the map's tile, satellite and terrain hosts must stay allowed there |
 | Website pictures | `node scripts/make-site-assets.ts http://localhost:3100` (with the app running), `node scripts/make-driver-sheet.ts` and `node scripts/make-agent-sheet.ts` for the instruction sheets |
-| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts`, `node scripts/test-roles.ts`, `node scripts/test-reports.ts`, and the browser checks `scripts/e2e-*.ts` (including `e2e-settings.ts` for Settings and the hide-panels mode, `e2e-pilot.ts` for reports, the weekly summary, posters and SMS, and `e2e-go.ts` for the simple Where to? page) |
+| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts`, `node scripts/test-roles.ts`, `node scripts/test-reports.ts`, `node scripts/test-gps.ts` (GPS trackers end to end, needs the app running), `node scripts/test-health.ts` (error reports, System health, deleting a person, security headers, 404 page), and the browser checks `scripts/e2e-*.ts` (including `e2e-settings.ts` for Settings and the hide-panels mode, `e2e-pilot.ts` for reports, the weekly summary, posters and SMS, and `e2e-go.ts` for the simple Where to? page) |
