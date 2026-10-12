@@ -57,6 +57,8 @@ interface Settings {
   dataSaver: boolean;
   /** anonymous visit counting (see lib/usage.ts) */
   countVisits: boolean;
+  /** what the installed app opens on: the live map, or the simple "Where to?" page */
+  home: "map" | "simple";
 }
 
 interface AppState extends Settings {
@@ -130,6 +132,7 @@ export const useApp = create<AppState>()(
       showForecast: true,
       dataSaver: false,
       countVisits: true,
+      home: "map",
       cameraGoto: null,
       net: null,
       netError: false,
@@ -183,6 +186,7 @@ export const useApp = create<AppState>()(
         showForecast: s.showForecast,
         dataSaver: s.dataSaver,
         countVisits: s.countVisits,
+        home: s.home,
       }),
     },
   ),

@@ -67,7 +67,7 @@ export function viewForPath(path: string): View | null {
   if (path === "/map") return { k: "map" };
   const m = path.match(/^\/(stop|park|route|bus)\/([^/]+)/);
   if (m) return m[1] === "bus" ? { k: "bus" } : { k: m[1] as UsageKind, r: decodeURIComponent(m[2]) };
-  if (path === "/plan") return { k: "plan" };
+  if (path === "/plan" || path === "/go") return { k: "plan" };
   if (path === "/routes") return { k: "routes" };
   if (["/", "/drivers", "/partners", "/privacy", "/terms"].includes(path)) return { k: "site", r: path };
   return null;

@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "K-connect · Live buses in Kigali",
     short_name: "K-connect",
     description: "Live Kigali buses, minutes to your stop, and bus park boards.",
-    start_url: "/map",
+    start_url: "/start",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

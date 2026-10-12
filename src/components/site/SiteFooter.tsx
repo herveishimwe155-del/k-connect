@@ -12,7 +12,7 @@ export default function SiteFooter() {
       title: t("footer.app"),
       links: [
         { href: "/map", label: t("nav.map") },
-        { href: "/plan", label: t("hero.plan") },
+        { href: "/go", label: t("hero.plan") },
         { href: "/routes", label: t("footer.allRoutes") },
       ],
     },

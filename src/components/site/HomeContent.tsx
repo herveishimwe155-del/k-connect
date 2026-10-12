@@ -26,7 +26,7 @@ function OpenInstalledAppOnMap() {
   const router = useRouter();
   useEffect(() => {
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone;
-    if (standalone) router.replace("/map");
+    if (standalone) router.replace(useApp.getState().home === "simple" ? "/go" : "/map");
   }, [router]);
   return null;
 }
@@ -162,7 +162,7 @@ export default function HomeContent({ stats }: { stats: NetworkStats }) {
             </Reveal>
             <Reveal delay={600} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <ButtonLink href="/map">{t("hero.cta")}</ButtonLink>
-              <ButtonLink href="/plan" variant="link">
+              <ButtonLink href="/go" variant="link">
                 {t("hero.plan")}
               </ButtonLink>
             </Reveal>

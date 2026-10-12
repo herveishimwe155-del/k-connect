@@ -16,7 +16,7 @@ export const norm = (s: string) =>
     .trim();
 
 /** Higher is better: exact > prefix > word prefix > contains. */
-function score(hay: string, q: string): number {
+export function score(hay: string, q: string): number {
   if (!q) return 0;
   if (hay === q) return 100;
   if (hay.startsWith(q)) return 80;
@@ -98,7 +98,8 @@ export default function SearchOverlay({ onClose, onPick }: { onClose: () => void
     if (onPick && picked) onPick(picked);
     else router.push(href);
   };
-  const toPlan = (p: Picked) => `/plan?to=${p.lat.toFixed(5)},${p.lon.toFixed(5)}&toName=${encodeURIComponent(p.name)}`;
+  // phones get the simple step-by-step page; computers the planner beside the map
+  const toPlan = (p: Picked) => `${window.innerWidth < 768 ? "/go" : "/plan"}?to=${p.lat.toFixed(5)},${p.lon.toFixed(5)}&toName=${encodeURIComponent(p.name)}`;
   const empty = results && !results.routes.length && !results.parks.length && !results.stops.length && !results.places.length;
 
   return (

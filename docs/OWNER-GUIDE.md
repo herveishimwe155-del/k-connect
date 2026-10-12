@@ -2,6 +2,7 @@
 
 **Website:** https://k-connect-sigma.vercel.app (front page, plus /drivers, /partners, /privacy and /terms)
 **Live map:** https://k-connect-sigma.vercel.app/map
+**Where to? (simple, no map):** https://k-connect-sigma.vercel.app/go
 **Your control center:** https://k-connect-sigma.vercel.app/admin
 **Driver page:** https://k-connect-sigma.vercel.app/driver
 **Bus park agent page:** https://k-connect-sigma.vercel.app/agent
@@ -29,6 +30,7 @@ Anyone in Kigali can open the link on their phone, with no app store and no sign
 - tap a **bus park** (Nyabugogo, Downtown, Remera, Kimironko and 19 more) to see the buses there now, what the bus park agent reports (buses waiting per route, when the next one leaves, buses that left in the last hour), the buses arriving in the next 15 minutes, and every route leaving from it;
 - on a computer, point the mouse at a **bus** to see where it comes from and how many minutes until its next stop, or at a **bus park** to see every bus in it (on phones, a tap opens the same details);
 - plan a trip from A to B: which bus to take, any change of bus, walking, and the total fare. The whole journey is drawn as one bright pink line from start to destination;
+- or skip the map completely with **Where to?** (/go), made for small phones: type where you're going and get, in big letters, the stop to walk to (with walking directions), the bus to take, where that bus is right now and how many minutes until it reaches the stop, where to get off, the total time, the arrival time and the fare. On phones, choosing a destination in the map's search opens this page. In Settings, people can choose to have the installed app open on it instead of the map;
 - ask for a phone **alert** when a real bus is 3, 5 or 10 minutes from their stop;
 - **report a problem** from any stop, bus, bus park or route page (it reaches your control center; nothing identifies them);
 - see the fare and how full the bus is (when the bus park agent or a passenger reports it);
@@ -187,4 +189,4 @@ The website moves like the M.Darlene site: headlines rise word by word, sections
 | SMS | Supabase Edge Function `kc-sms` (secrets `SMS_WEBHOOK_KEY`, `AT_USERNAME`, `AT_API_KEY`, `AT_SHORTCODE`); try replies with `GET …/functions/v1/kc-sms?test=BISI%20Kimironko`. After changing `src/core`, run `node scripts/sync-function-core.ts` and redeploy both functions |
 | Refresh route data | `npm run data:fetch`, then `npm run data:build`, then `node scripts/seed-patterns.ts --upload`, then deploy |
 | Website pictures | `node scripts/make-site-assets.ts http://localhost:3100` (with the app running), `node scripts/make-driver-sheet.ts` and `node scripts/make-agent-sheet.ts` for the instruction sheets |
-| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts`, `node scripts/test-roles.ts`, `node scripts/test-reports.ts`, and the browser checks `scripts/e2e-*.ts` (including `e2e-settings.ts` for Settings and the hide-panels mode, and `e2e-pilot.ts` for reports, the weekly summary, posters and SMS) |
+| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts`, `node scripts/test-roles.ts`, `node scripts/test-reports.ts`, and the browser checks `scripts/e2e-*.ts` (including `e2e-settings.ts` for Settings and the hide-panels mode, `e2e-pilot.ts` for reports, the weekly summary, posters and SMS, and `e2e-go.ts` for the simple Where to? page) |
