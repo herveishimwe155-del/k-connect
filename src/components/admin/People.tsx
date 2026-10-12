@@ -205,6 +205,17 @@ function PersonActions({ p, act, onCode }: { p: Person; act: (fn: string, args: 
       <button type="button" className={btnGhost} onClick={() => act("kc_admin", { p_action: "set_conductor_active", p_args: { id: p.id, active: !p.active } })}>
         {p.active ? "Turn off" : "Turn on"}
       </button>
+      {/* when someone asks for their data to be erased: name, phone and code go; their trips stay without a name */}
+      <button
+        type="button"
+        className={`${btnGhost} text-danger`}
+        onClick={() => {
+          if (confirm(`Delete ${p.name} for good? Their name, phone number and code are erased. Trips they shared stay in the numbers, without their name.`))
+            act("kc_admin_people", { p_action: "delete", p_args: { id: p.id } });
+        }}
+      >
+        Delete
+      </button>
     </>
   );
 }
