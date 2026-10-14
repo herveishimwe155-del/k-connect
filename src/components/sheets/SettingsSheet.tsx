@@ -60,7 +60,7 @@ export default function SettingsSheet() {
       showForecast: true,
       dataSaver: false,
       countVisits: true,
-      home: "map",
+      home: "simple",
     });
   };
 

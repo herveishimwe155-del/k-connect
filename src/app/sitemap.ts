@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/partners", 0.6, "monthly"),
     page("/privacy", 0.2, "monthly"),
     page("/terms", 0.2, "monthly"),
+    page("/security", 0.3, "monthly"),
     ...net.parks.map((p) => page(`/park/${p.id}`, 0.6, "daily")),
     ...net.routes.map((r) => page(`/route/${encodeURIComponent(r.ref)}`, 0.5)),
     ...net.stops.map((s) => page(`/stop/${s.id}`, 0.3)),

@@ -7,13 +7,15 @@ const en = {
   "nav.partners": "Partners",
   "nav.contact": "Contact",
   "nav.open": "Open live map",
+  "nav.plan": "Plan a trip",
+  "nav.planShort": "Plan a trip",
   "nav.menu": "Menu",
   "nav.language": "Language",
 
   "hero.eyebrow": "Kigali · Free · No download",
   "hero.title": "Know where your bus is.",
   "hero.body":
-    "K-connect shows Kigali's buses moving on the map, how many minutes until the next one reaches your stop, and which buses are waiting at each bus park.",
+    "K-connect tells you which bus to take, where it is right now, how many minutes until it reaches your stop and how many seats are free. Plan today's trip or tomorrow's, and book a seat. The live map is there when you want it.",
   "hero.cta": "Open the live map",
   "hero.plan": "Plan a trip",
   "hero.langs": "In English, Kinyarwanda, French and Kiswahili.",
@@ -168,6 +170,7 @@ const en = {
   "part.demo.body":
     "We can show you K-connect in showcase mode, where simulated buses give minutes at every stop, so you can judge the experience before sharing any data.",
   "part.contact": "Talk to us",
+  "part.security": "How we protect your data",
 
   "honest.est": "A real bus a bus park agent saw leave. Its position is estimated from the usual speed until its driver or a passenger shares it.",
   "honest.estTag": "ESTIMATED",
@@ -186,6 +189,7 @@ const en = {
   "footer.allRoutes": "All routes",
   "footer.gtfs": "Open data (GTFS)",
   "footer.privacy": "Privacy",
+  "footer.security": "Security",
   "footer.terms": "Terms",
   "footer.independent": "K-connect is an independent project, not affiliated with Ecofleet, RURA or the City of Kigali.",
   "footer.credits": "Map data © OpenStreetMap contributors · Map tiles OpenFreeMap · Imagery © Esri",

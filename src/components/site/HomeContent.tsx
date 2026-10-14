@@ -161,9 +161,9 @@ export default function HomeContent({ stats }: { stats: NetworkStats }) {
               <p className="mt-5 max-w-xl text-xl leading-relaxed text-pretty text-muted">{t("hero.body")}</p>
             </Reveal>
             <Reveal delay={600} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <ButtonLink href="/map">{t("hero.cta")}</ButtonLink>
-              <ButtonLink href="/go" variant="link">
-                {t("hero.plan")}
+              <ButtonLink href="/go">{t("hero.plan")}</ButtonLink>
+              <ButtonLink href="/map" variant="link">
+                {t("hero.cta")}
               </ButtonLink>
             </Reveal>
             <Reveal delay={750} className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -387,7 +387,7 @@ export default function HomeContent({ stats }: { stats: NetworkStats }) {
           <SplitText text={t("final.title")} stagger={70} />
         </h2>
         <Reveal delay={400} className="mt-8">
-          <ButtonLink href="/map">{t("final.cta")}</ButtonLink>
+          <ButtonLink href="/go">{t("hero.plan")}</ButtonLink>
         </Reveal>
       </Section>
     </>

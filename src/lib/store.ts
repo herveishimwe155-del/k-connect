@@ -57,8 +57,24 @@ interface Settings {
   dataSaver: boolean;
   /** anonymous visit counting (see lib/usage.ts) */
   countVisits: boolean;
-  /** what the installed app opens on: the live map, or the simple "Where to?" page */
+  /** what the installed app opens on: the simple "Where to?" page (riders), or the live map */
   home: "map" | "simple";
+  /** the last places this phone planned a trip to, newest first (one tap to plan again) */
+  recent: SavedPlace[];
+  /** seat tickets bought on this phone (the code and its secret; the ticket itself is on the server) */
+  tickets: SavedTicket[];
+}
+
+export interface SavedPlace {
+  name: string;
+  lat: number;
+  lon: number;
+}
+export interface SavedTicket {
+  code: string;
+  secret: string;
+  /** when the bus leaves (ms), to sort and to drop old tickets */
+  at: number;
 }
 
 interface AppState extends Settings {
@@ -132,7 +148,9 @@ export const useApp = create<AppState>()(
       showForecast: true,
       dataSaver: false,
       countVisits: true,
-      home: "map",
+      home: "simple",
+      recent: [],
+      tickets: [],
       cameraGoto: null,
       net: null,
       netError: false,
@@ -159,7 +177,8 @@ export const useApp = create<AppState>()(
       storage: safeStorage,
       // v1 (Oct 2026): the 3D map becomes the default for everyone who had not chosen.
       // v2: light or dark follows the phone, unless the person picked one themselves.
-      version: 2,
+      // v3: riders open on "Where to?" (trip, bus position, minutes, seats); the live map is one tap away.
+      version: 3,
       migrate: (persisted, version) => {
         const s = (persisted ?? {}) as Partial<Settings>;
         if (version < 1) {
@@ -167,6 +186,7 @@ export const useApp = create<AppState>()(
           s.lookChosen = false;
         }
         if (version < 2 && !s.themeChosen) s.theme = "auto";
+        if (version < 3) s.home = "simple";
         return s as AppState;
       },
       partialize: (s) => ({
@@ -187,6 +207,9 @@ export const useApp = create<AppState>()(
         dataSaver: s.dataSaver,
         countVisits: s.countVisits,
         home: s.home,
+        recent: s.recent,
+        // tickets are kept for a day after their bus leaves
+        tickets: s.tickets.filter((x) => x.at > Date.now() - 86400000),
       }),
     },
   ),

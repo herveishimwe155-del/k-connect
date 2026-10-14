@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of use" updated="12 October 2026">
+    <LegalPage title="Terms of use" updated="14 October 2026">
       <section>
         <p>K-connect is free to use. By using it you agree to these simple terms.</p>
       </section>
@@ -49,6 +49,30 @@ export default function TermsPage() {
       </section>
 
       <section>
+        <h2>Booking a seat</h2>
+        <ul>
+          <li>
+            Seats can be booked only on routes whose bus company holds seats for K-connect riders. A ticket is for one ride, on the route
+            and direction shown, from the stop shown, on a bus that passes that stop during the half hour shown.
+          </li>
+          <li>
+            Show the ticket&apos;s QR code (or its code) to the bus park agent or the driver when you board. Each ticket can be used once.
+          </li>
+          <li>The price is RURA&apos;s official fare for the distance of that ride. On the bus, you don&apos;t pay again for that ride.</li>
+          <li>
+            You can cancel up to 30 minutes before your half hour, and the full price is refunded to the mobile money number you paid with.
+            After that, or after the ticket has been used, it can&apos;t be refunded.
+          </li>
+          <li>
+            If the bus doesn&apos;t come, is full, or the agent can&apos;t let you on, write to us with the ticket code and we will refund
+            you in full.
+          </li>
+          <li>A payment that isn&apos;t confirmed within 15 minutes is cancelled and the seat is released.</li>
+          <li>While K-connect is in test mode, tickets are marked TEST and no money is taken.</li>
+        </ul>
+      </section>
+
+      <section>
         <h2>Drivers, agents and bus companies</h2>
         <ul>
           <li>
@@ -62,6 +86,10 @@ export default function TermsPage() {
           <li>
             Each tracker&apos;s private link works like a password. Keep it inside your tracking system and ask us for a new one if it
             leaks.
+          </li>
+          <li>
+            A bus company that opens a route for booking holds the agreed number of seats for K-connect ticket holders, and its agents and
+            drivers let them on.
           </li>
           <li>Sharing can be stopped at any time, by you or by us.</li>
         </ul>
@@ -93,7 +121,7 @@ export default function TermsPage() {
         <p>
           We may update these terms; the date at the top shows the latest version. These terms are governed by the laws of Rwanda, and the
           courts of Rwanda decide any dispute. Questions? Use the <Link href="/#contact">contact form</Link>. See also our{" "}
-          <Link href="/privacy">privacy page</Link>.
+          <Link href="/privacy">privacy page</Link> and <Link href="/security">security page</Link>.
         </p>
       </section>
     </LegalPage>

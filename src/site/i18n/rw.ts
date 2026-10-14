@@ -9,13 +9,15 @@ const rw: SiteMessages = {
   "nav.partners": "Abafatanyabikorwa",
   "nav.contact": "Twandikire",
   "nav.open": "Fungura ikarita",
+  "nav.plan": "Tegura urugendo",
+  "nav.planShort": "Urugendo",
   "nav.menu": "Ibikubiyemo",
   "nav.language": "Ururimi",
 
   "hero.eyebrow": "Kigali · Ni ubuntu · Nta kuyikurura",
   "hero.title": "Menya aho bisi yawe igeze.",
   "hero.body":
-    "K-connect ikwereka bisi za Kigali zigenda ku ikarita, iminota isigaye ngo bisi ikurikiyeho igere ku cyapa cyawe, n'izitegereje muri buri gare.",
+    "K-connect ikubwira bisi ufata, aho igeze ubu, iminota isigaye ngo igere ku cyapa cyawe n'imyanya isigaye. Tegura urugendo rw'uyu munsi cyangwa urw'ejo, ufate n'umwanya. Ikarita ya LIVE nayo irahari igihe uyishaka.",
   "hero.cta": "Fungura ikarita ya LIVE",
   "hero.plan": "Tegura urugendo",
   "hero.langs": "Mu Cyongereza, Ikinyarwanda, Igifaransa n'Igiswahili.",
@@ -170,6 +172,7 @@ const rw: SiteMessages = {
   "part.demo.body":
     "Dushobora kubereka K-connect mu buryo bwo kumurika, aho bisi z'igerageza zitanga iminota kuri buri cyapa, kugira ngo musuzume uko imeze mbere yo gusangiza amakuru ayo ari yo yose.",
   "part.contact": "Tuvugane",
+  "part.security": "Uko turinda amakuru yanyu",
 
   "honest.est": "Bisi nyayo umukozi wa gare yabonye ihaguruka. Aho iri ni igereranyo ku muvuduko usanzwe kugeza umushoferi cyangwa umugenzi ayisangije.",
   "honest.estTag": "IGERERANYO",
@@ -188,6 +191,7 @@ const rw: SiteMessages = {
   "footer.allRoutes": "Imirongo yose",
   "footer.gtfs": "Amakuru afunguye (GTFS)",
   "footer.privacy": "Ibanga",
+  "footer.security": "Umutekano",
   "footer.terms": "Amategeko",
   "footer.independent": "K-connect ni umushinga wigenga, ntaho uhuriye na Ecofleet, RURA cyangwa Umujyi wa Kigali.",
   "footer.credits": "Amakarita © abagize OpenStreetMap · OpenFreeMap · Amafoto © Esri",

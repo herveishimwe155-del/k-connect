@@ -40,7 +40,9 @@ The network is also published as a standard GTFS feed at `/gtfs/k-connect-gtfs.z
 - Passengers can share the bus they are on; buses merge; privacy-preserving
 - Hover cards on desktop: a bus (from, to, minutes to its next stop) or a bus park (every bus in it)
 - Trip planner A → B (changes of bus, walking, fares), drawn as one bright line start to destination
-- Where to? (`/go`): the same planner as a map-free, step-by-step page for small phones (where the bus is now, minutes to your stop, fare)
+- Where to? (`/go`): the rider's home page (the installed app opens here): a map-free, step-by-step plan (where the bus is now, minutes to your stop, how full it is, fare), planning ahead for any time in the next week with a calendar reminder, and recent destinations
+- Seat booking (`/book`, `/tickets`): pick the half hour, pay with MTN MoMo or Airtel Money (test mode until a payment company is connected), QR ticket; agents scan it in `/agent` → Tickets; the owner opens routes and refunds in `/admin` → Seat bookings
+- Security page (`/security`) and `/.well-known/security.txt` for partners
 - Arrival alerts by phone notification (Web Push)
 - GPS trackers in buses: `/api/gps/<key>` accepts OsmAnd/Traccar Client/Traccar forwarding/plain JSON; the owner manages trackers in `/admin` → GPS trackers
 - Launch readiness: security headers (CSP, HSTS, no framing), branded 404 and error pages, anonymous client error reports, an owner "System health" panel, deletion of drivers/agents, "Delete my data on this phone", privacy and terms written for Rwanda's Law N° 058/2021
@@ -61,6 +63,7 @@ node scripts/test-passengers.ts  # "I'm on this bus" checks
 node scripts/test-alerts.ts      # arrival alert checks
 node scripts/test-gps.ts [site]  # GPS trackers end to end (needs the app running)
 node scripts/test-health.ts [site]  # error reports, System health, deletion, headers, 404
+node scripts/test-booking.ts     # seat booking, tickets, agents checking them
 node scripts/make-site-assets.ts http://localhost:3100  # website pictures (needs the dev server)
 bash scripts/deploy.sh           # deploy to Vercel production
 ```

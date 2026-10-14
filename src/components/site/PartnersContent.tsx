@@ -41,6 +41,9 @@ export default function PartnersContent() {
             <ButtonLink href="/map" variant="link">
               {t("nav.open")}
             </ButtonLink>
+            <ButtonLink href="/security" variant="link">
+              {t("part.security")}
+            </ButtonLink>
           </Reveal>
         </Container>
       </PageHero>

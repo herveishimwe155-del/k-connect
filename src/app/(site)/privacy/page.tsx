@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="12 October 2026">
+    <LegalPage title="Privacy" updated="14 October 2026">
       <section>
         <p>
           K-connect shows Kigali&apos;s buses on a map. It is built to know as little as possible about the people who use it: there is no
@@ -83,6 +83,21 @@ export default function PrivacyPage() {
           When you report a problem from a stop, bus, bus park or route page, we receive what went wrong, where, your note if you write one,
           and your language. No name or phone number is asked for. To stop spam we keep a scrambled code made from your internet address,
           which cannot be turned back into the address. Reports are deleted after 12 months.
+        </p>
+      </section>
+
+      <section>
+        <h2>If you book a seat</h2>
+        <p>
+          When you book a seat, we keep the ticket: the route, where you get on and off, the day and half hour, the price, whether it was
+          paid, used or cancelled, and your language. The mobile money number you pay with is passed to the payment company to take the
+          payment; we keep only a scrambled code made from it (to stop one phone from taking every seat) and its last 3 digits (to find your
+          ticket if you call us). The scrambled code is deleted after 30 days. Tickets are kept for 12 months for accounting, then deleted.
+        </p>
+        <p>
+          The ticket&apos;s secret stays on your phone and in its QR code. Anyone holding the QR code can use the ticket once, so keep it to
+          yourself. The bus park agent or driver who checks it sees the route, the time and the ticket code, never your number. The bus
+          company that holds the seats sees how many were booked on its buses, not who booked them.
         </p>
       </section>
 
@@ -170,6 +185,10 @@ export default function PrivacyPage() {
           </li>
           <li>Notifications are delivered by your phone maker&apos;s or browser&apos;s notification service.</li>
           <li>Text messages are carried by our SMS company and your mobile network.</li>
+          <li>
+            Payments for seats are handled by a licensed payment company and MTN MoMo or Airtel Money. You confirm each payment on your own
+            phone; we never see your PIN.
+          </li>
         </ul>
         <p>We do not sell or share your information with anyone else, and we do not use advertising or tracking cookies.</p>
       </section>
@@ -187,8 +206,8 @@ export default function PrivacyPage() {
           Most of what K-connect knows about a rider is on the rider&apos;s own phone. In the app,{" "}
           <strong>Settings &rarr; Delete my data on this phone</strong> erases it in one tap and cancels your alerts. For anything else,
           write to us with the <Link href="/#contact">contact form</Link>. Because we do not know who riders are, we may ask a few questions
-          to find what concerns you. If you are not satisfied with our answer, you can complain to the National Cyber Security Authority
-          (NCSA), which supervises data protection in Rwanda.
+          to find what concerns you. Our <Link href="/security">security page</Link> explains how it is protected. If you are not satisfied
+          with our answer, you can complain to the National Cyber Security Authority (NCSA), which supervises data protection in Rwanda.
         </p>
       </section>
 
