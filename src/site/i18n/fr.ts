@@ -8,13 +8,15 @@ const fr: SiteMessages = {
   "nav.partners": "Partenaires",
   "nav.contact": "Contact",
   "nav.open": "Ouvrir la carte",
+  "nav.plan": "Planifier un trajet",
+  "nav.planShort": "Trajet",
   "nav.menu": "Menu",
   "nav.language": "Langue",
 
   "hero.eyebrow": "Kigali · Gratuit · Sans téléchargement",
   "hero.title": "Sachez où est votre bus.",
   "hero.body":
-    "K-connect montre les bus de Kigali qui roulent sur la carte, dans combien de minutes le prochain arrive à votre arrêt, et quels bus attendent dans chaque gare routière.",
+    "K-connect vous dit quel bus prendre, où il se trouve en ce moment, dans combien de minutes il arrive à votre arrêt et combien de places sont libres. Préparez le trajet d'aujourd'hui ou de demain et réservez une place. La carte en direct reste là quand vous la voulez.",
   "hero.cta": "Ouvrir la carte en direct",
   "hero.plan": "Planifier un trajet",
   "hero.langs": "En anglais, kinyarwanda, français et kiswahili.",
@@ -39,7 +41,7 @@ const fr: SiteMessages = {
   "feat.alerts.t": "Alertes d'arrivée",
   "feat.alerts.b": "Votre téléphone vous prévient quand votre bus est à 3, 5 ou 10 minutes.",
   "feat.fares.t": "Tarifs et places",
-  "feat.fares.b": "Le prix de chaque ligne, et s'il reste des places quand le receveur l'indique.",
+  "feat.fares.b": "Voyez le prix de votre trajet selon la distance, avec les tarifs officiels de la RURA, et s'il reste des places dans le bus.",
   "feat.views.t": "Satellite et 3D",
   "feat.views.b": "Passez aux photos satellite ou à une vue 3D des collines de Kigali, ou voyez tout le Rwanda.",
   "feat.light.t": "Léger en données",
@@ -169,6 +171,7 @@ const fr: SiteMessages = {
   "part.demo.body":
     "Nous pouvons vous montrer K-connect en mode démonstration, où des bus simulés donnent les minutes à chaque arrêt, pour juger l'expérience avant de partager la moindre donnée.",
   "part.contact": "Parlons-en",
+  "part.security": "Comment nous protégeons vos données",
 
   "honest.est": "Un vrai bus qu'un agent de gare a vu partir. Sa position est estimée d'après la vitesse habituelle, jusqu'à ce que le chauffeur ou un passager la partage.",
   "honest.estTag": "ESTIMÉ",
@@ -187,6 +190,7 @@ const fr: SiteMessages = {
   "footer.allRoutes": "Toutes les lignes",
   "footer.gtfs": "Données ouvertes (GTFS)",
   "footer.privacy": "Confidentialité",
+  "footer.security": "Sécurité",
   "footer.terms": "Conditions",
   "footer.independent": "K-connect est un projet indépendant, sans lien avec Ecofleet, la RURA ou la Ville de Kigali.",
   "footer.credits": "Données cartographiques © contributeurs OpenStreetMap · Tuiles OpenFreeMap · Images © Esri",

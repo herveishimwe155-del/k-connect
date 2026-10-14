@@ -1,0 +1,6 @@
+# K-connect security contact (RFC 9116)
+Contact: https://k-connect-sigma.vercel.app/#contact
+Expires: 2027-10-14T00:00:00.000Z
+Preferred-Languages: en, fr, rw
+Policy: https://k-connect-sigma.vercel.app/security
+Canonical: https://k-connect-sigma.vercel.app/.well-known/security.txt

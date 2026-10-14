@@ -9,13 +9,15 @@ const sw: SiteMessages = {
   "nav.partners": "Washirika",
   "nav.contact": "Wasiliana",
   "nav.open": "Fungua ramani",
+  "nav.plan": "Panga safari",
+  "nav.planShort": "Safari",
   "nav.menu": "Menyu",
   "nav.language": "Lugha",
 
   "hero.eyebrow": "Kigali · Bure · Bila kupakua",
   "hero.title": "Jua basi lako liko wapi.",
   "hero.body":
-    "K-connect inaonyesha mabasi ya Kigali yakitembea kwenye ramani, dakika ngapi hadi basi lijalo lifike kituoni kwako, na mabasi yanayosubiri katika kila stendi.",
+    "K-connect inakuambia basi la kupanda, liko wapi sasa hivi, dakika ngapi hadi lifike kituoni kwako na viti vingapi viko wazi. Panga safari ya leo au ya kesho, na uhifadhi kiti. Ramani ya mubashara ipo unapoitaka.",
   "hero.cta": "Fungua ramani ya mubashara",
   "hero.plan": "Panga safari",
   "hero.langs": "Kwa Kiingereza, Kinyarwanda, Kifaransa na Kiswahili.",
@@ -40,7 +42,7 @@ const sw: SiteMessages = {
   "feat.alerts.t": "Arifa za kuwasili",
   "feat.alerts.b": "Simu yako inakuambia basi lako likiwa dakika 3, 5 au 10 kufika.",
   "feat.fares.t": "Nauli na viti",
-  "feat.fares.b": "Ona nauli ya kila njia, na kama basi lina viti kondakta anaporipoti.",
+  "feat.fares.b": "Ona gharama ya safari yako kwa umbali, kwa nauli rasmi za RURA, na kama basi lina nafasi.",
   "feat.views.t": "Setilaiti na 3D",
   "feat.views.b": "Badilisha kwenda picha za setilaiti au mwonekano wa 3D wa milima ya Kigali, au uone Rwanda yote.",
   "feat.light.t": "Data kidogo",
@@ -170,6 +172,7 @@ const sw: SiteMessages = {
   "part.demo.body":
     "Tunaweza kuwaonyesha K-connect katika hali ya maonyesho, ambapo mabasi ya kuigwa yanatoa dakika kila kituo, ili mpime uzoefu kabla ya kushiriki data yoyote.",
   "part.contact": "Ongea nasi",
+  "part.security": "Jinsi tunavyolinda data yako",
 
   "honest.est": "Basi halisi ambalo wakala wa stendi aliliona likiondoka. Mahali lilipo ni makadirio kwa kasi ya kawaida hadi dereva au abiria aishiriki.",
   "honest.estTag": "MAKADIRIO",
@@ -188,6 +191,7 @@ const sw: SiteMessages = {
   "footer.allRoutes": "Njia zote",
   "footer.gtfs": "Data ya wazi (GTFS)",
   "footer.privacy": "Faragha",
+  "footer.security": "Usalama",
   "footer.terms": "Masharti",
   "footer.independent": "K-connect ni mradi huru, hauhusiani na Ecofleet, RURA wala Jiji la Kigali.",
   "footer.credits": "Data ya ramani © wachangiaji wa OpenStreetMap · OpenFreeMap · Picha © Esri",

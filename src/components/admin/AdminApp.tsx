@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { rpc, type RpcResult } from "@/lib/api.ts";
 import BrandMark from "../BrandMark.tsx";
 import ThemeToggle from "../ThemeToggle.tsx";
+import BookingsPanel, { type BookingsData } from "./Bookings.tsx";
 import GpsPanel, { type GpsData } from "./Gps.tsx";
 import HealthPanel, { type Health } from "./Health.tsx";
 import InboxPanel from "./Inbox.tsx";
@@ -21,11 +22,12 @@ import WeekSummary, { type Week } from "./Week.tsx";
 import { btn, btnGhost, input, type Message, type Overview, type Prefill, type Stats } from "./shared.tsx";
 
 const PASS_KEY = "k-connect-admin";
-type Tab = "overview" | "inbox" | "reports" | "live" | "people" | "parks" | "departures" | "buses" | "gps" | "posters" | "sms" | "news" | "routes" | "health";
+type Tab = "overview" | "inbox" | "reports" | "bookings" | "live" | "people" | "parks" | "departures" | "buses" | "gps" | "posters" | "sms" | "news" | "routes" | "health";
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "inbox", label: "Inbox" },
   { id: "reports", label: "Rider reports" },
+  { id: "bookings", label: "Seat bookings" },
   { id: "live", label: "Live buses" },
   { id: "people", label: "Drivers & agents" },
   { id: "parks", label: "Bus parks" },
@@ -69,6 +71,7 @@ export default function AdminApp() {
   const [sms, setSms] = useState<SmsStatus | null>(null);
   const [gps, setGps] = useState<GpsData | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
+  const [bookings, setBookings] = useState<BookingsData | null>(null);
   const [busy, setBusy] = useState(false);
 
   const setTab = (t: Tab) => {
@@ -134,6 +137,10 @@ export default function AdminApp() {
     const r = await callFn("kc_admin_gps", { p_action: "list", p_args: {} });
     if (r.ok) setGps(r as unknown as GpsData);
   }, [callFn]);
+  const loadBookings = useCallback(async () => {
+    const r = await callFn("kc_admin_bookings", { p_action: "list", p_args: {} });
+    if (r.ok) setBookings(r as unknown as BookingsData);
+  }, [callFn]);
   const loadHealth = useCallback(async () => {
     const r = await callFn("kc_admin_health", {});
     if (r.ok) setHealth(r as unknown as Health);
@@ -156,7 +163,7 @@ export default function AdminApp() {
     const loop = async () => {
       if (!document.hidden) {
         const jobs: Promise<void>[] = [loadOverview(), loadGps(), loadHealth()];
-        if (n % 4 === 0) jobs.push(loadStats(), loadInbox(), loadPeople(), loadOps(), loadReports(), loadWeek(), loadSms());
+        if (n % 4 === 0) jobs.push(loadStats(), loadInbox(), loadPeople(), loadOps(), loadReports(), loadWeek(), loadSms(), loadBookings());
         await Promise.all(jobs).catch(() => {});
         n++;
       }
@@ -167,7 +174,7 @@ export default function AdminApp() {
       stop = true;
       clearTimeout(timer);
     };
-  }, [pass, loadOverview, loadStats, loadInbox, loadPeople, loadOps, loadReports, loadWeek, loadSms, loadGps, loadHealth]);
+  }, [pass, loadOverview, loadStats, loadInbox, loadPeople, loadOps, loadReports, loadWeek, loadSms, loadGps, loadHealth, loadBookings]);
 
   const signIn = async () => {
     setErr(null);
@@ -308,6 +315,7 @@ export default function AdminApp() {
           {tab === "reports" && <ReportsPanel reports={reports} onAction={reportAction} />}
           {tab === "gps" && <GpsPanel data={gps} call={(fn, args) => callFn(fn, args)} reload={loadGps} />}
           {tab === "health" && <HealthPanel health={health} />}
+          {tab === "bookings" && <BookingsPanel data={bookings} call={(fn, args) => callFn(fn, args)} reload={loadBookings} />}
           {tab === "posters" && <PostersPanel />}
           {tab === "sms" && <SmsPanel status={sms} call={(fn, args) => callFn(fn, args)} reload={loadSms} />}
           {tab === "inbox" && (

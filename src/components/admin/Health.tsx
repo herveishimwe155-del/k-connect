@@ -42,6 +42,7 @@ const DB_LIMIT_MB = 500;
 const JOB_LABEL: Record<string, string> = {
   "kconnect-alerts": "Arrival alerts",
   "kconnect-housekeeping": "Hourly clean-up",
+  "kconnect-tickets-cleanup": "Nightly ticket clean-up",
 };
 
 type Level = "good" | "warn" | "bad" | "idle";

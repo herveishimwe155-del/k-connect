@@ -30,6 +30,7 @@ export default function SiteFooter() {
       links: [
         { href: "/privacy", label: t("footer.privacy") },
         { href: "/terms", label: t("footer.terms") },
+        { href: "/security", label: t("footer.security") },
         { href: "/gtfs/k-connect-gtfs.zip", label: t("footer.gtfs"), download: true },
       ],
     },

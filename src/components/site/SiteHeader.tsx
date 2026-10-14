@@ -63,11 +63,11 @@ export default function SiteHeader() {
           <LanguageSelect className="hidden sm:inline-flex" />
           <ThemeToggle className="h-9! w-9! text-muted hover:text-text" />
           <Link
-            href="/map"
+            href="/go"
             className="press ml-1 inline-flex h-8 items-center rounded-full bg-brand px-3.5 text-sm font-semibold text-brand-ink hover:brightness-110"
           >
-            <span className="whitespace-nowrap sm:hidden">{t("nav.mapShort")}</span>
-            <span className="hidden whitespace-nowrap sm:inline">{t("nav.open")}</span>
+            <span className="whitespace-nowrap sm:hidden">{t("nav.planShort")}</span>
+            <span className="hidden whitespace-nowrap sm:inline">{t("nav.plan")}</span>
           </Link>
           <button
             type="button"

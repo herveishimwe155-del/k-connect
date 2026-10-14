@@ -1,6 +1,6 @@
 "use client";
 // The bus park agent's dashboard: record buses as they leave (riders see them as ESTIMATED buses),
-// keep the park board up to date (buses waiting, next to leave), and sign up drivers.
+// keep the park board up to date (buses waiting, next to leave), check riders' seat tickets, and sign up drivers.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { PatternGeo } from "@/core/types.ts";
@@ -11,6 +11,7 @@ import { fmtAge, fmtClock } from "@/lib/format.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { IconCheck, IconPark } from "../icons.tsx";
 import { RouteChip } from "../ui.tsx";
+import TicketCheck from "./TicketCheck.tsx";
 import { CodeSignIn, codeWhatsApp, LanguagePicker, StaffShell, storage, TOKEN_KEY, type Me } from "./common.tsx";
 
 interface Home {
@@ -24,7 +25,7 @@ interface Home {
   plates: string[];
   drivers: { id: string; name: string; phone: string | null; hint: string; active: boolean; lastSeen: string | null }[];
 }
-type Tab = "depart" | "board" | "drivers";
+type Tab = "depart" | "board" | "tickets" | "drivers";
 const NEXT_OPTIONS: (number | null)[] = [0, 5, 10, 15, 30, null];
 const field = "h-12 rounded-2xl border border-card-line bg-card px-4 text-base font-semibold outline-none focus:ring-2 focus:ring-brand";
 
@@ -230,11 +231,12 @@ export default function AgentApp() {
         </button>
       </section>
 
-      <nav className="panel grid grid-cols-3 gap-1 rounded-2xl p-1">
+      <nav className="panel grid grid-cols-4 gap-1 rounded-2xl p-1">
         {(
           [
             ["depart", t("agt.tabDepart")],
             ["board", t("agt.tabBoard")],
+            ["tickets", t("chk.tab")],
             ["drivers", t("agt.tabDrivers")],
           ] as const
         ).map(([k, label]) => (
@@ -403,6 +405,8 @@ export default function AgentApp() {
           </button>
         </section>
       )}
+
+      {tab === "tickets" && token && <TicketCheck token={token} />}
 
       {tab === "drivers" && (
         <>

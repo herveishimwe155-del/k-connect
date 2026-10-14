@@ -20,6 +20,12 @@ export function fmtDistance(t: TFn, m: number): string {
 /** Kigali clock time "17:05" for an epoch-ms time. */
 export const fmtClock = (ms: number) => hhmm(kigaliSeconds(ms));
 
+/** "237–554 RWF, by distance": the shortest ride to the whole route (RURA's distance-based fares). */
+export function fmtFareRange(t: TFn, range: { min: number; max: number } | null): string {
+  if (!range) return t("common.fareUnknown");
+  return t("fare.range", { min: range.min.toLocaleString("en-US"), max: range.max.toLocaleString("en-US") });
+}
+
 export function fmtFare(t: TFn, fare: number | null): string {
   return fare == null ? t("common.fareUnknown") : t("common.fareValue", { n: fare.toLocaleString("en-US") });
 }
