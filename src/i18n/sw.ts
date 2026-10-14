@@ -34,6 +34,8 @@ const sw: Messages = {
   "common.fare": "Nauli",
   "common.fareValue": "RWF {n}",
   "common.fareUnknown": "Nauli haijathibitishwa",
+  "fare.range": "{min}–{max} RWF kulingana na umbali",
+  "fare.tapOut": "Nauli ni kwa umbali (RURA): gusa kadi yako unapopanda na tena unaposhuka.",
   "common.back": "Rudi",
   "common.close": "Funga",
   "common.share": "Shiriki",

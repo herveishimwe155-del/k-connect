@@ -39,7 +39,7 @@ const fr: SiteMessages = {
   "feat.alerts.t": "Alertes d'arrivée",
   "feat.alerts.b": "Votre téléphone vous prévient quand votre bus est à 3, 5 ou 10 minutes.",
   "feat.fares.t": "Tarifs et places",
-  "feat.fares.b": "Le prix de chaque ligne, et s'il reste des places quand le receveur l'indique.",
+  "feat.fares.b": "Voyez le prix de votre trajet selon la distance, avec les tarifs officiels de la RURA, et s'il reste des places dans le bus.",
   "feat.views.t": "Satellite et 3D",
   "feat.views.b": "Passez aux photos satellite ou à une vue 3D des collines de Kigali, ou voyez tout le Rwanda.",
   "feat.light.t": "Léger en données",

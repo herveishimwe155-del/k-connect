@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { extrapolate } from "@/core/eta.ts";
+import { rideFare } from "@/core/fares.ts";
 import type { LngLat } from "@/core/geo.ts";
 import type { NetIndex } from "@/core/network.ts";
 import { planTrips, type Journey, type RideLeg } from "@/core/planner.ts";
@@ -210,7 +211,9 @@ function TripCard({ j, now, primary }: { j: Journey; now: number; primary: boole
               </div>
               <p className="mt-3 text-[15px] text-muted">{t("go.getOffAt")}</p>
               <p className="text-[17px] font-semibold">{stopName(p.stops[l.toK])}</p>
-              <p className="footnote text-muted">{t("go.rideFor", { n: l.toK - l.fromK, min: mins(l.rideSeconds) })}</p>
+              <p className="footnote text-muted">
+                {t("go.rideFor", { n: l.toK - l.fromK, min: mins(l.rideSeconds) })} · {t("go.fare", { n: rideFare(l.pattern, l.fromK, l.toK).toLocaleString("en-US") })}
+              </p>
             </Step>
           );
         })}
@@ -383,7 +386,7 @@ export default function SimpleTrip() {
                       </>
                     )}
                     <p className="footnote px-1 text-muted">
-                      {t("go.selfUpdating")} {t("plan.estimate")}
+                      {t("fare.tapOut")} {t("go.selfUpdating")} {t("plan.estimate")}
                     </p>
                   </>
                 )}

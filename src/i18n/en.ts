@@ -32,6 +32,8 @@ const en = {
   "common.fare": "Fare",
   "common.fareValue": "{n} RWF",
   "common.fareUnknown": "Fare not confirmed",
+  "fare.range": "{min}–{max} RWF, by distance",
+  "fare.tapOut": "Fares are by distance (RURA): tap your card when you get on and again when you get off.",
   "common.back": "Back",
   "common.close": "Close",
   "common.share": "Share",

@@ -46,7 +46,8 @@ describe("network", () => {
   it("has the Kigali routes with ordered stops", () => {
     expect(net.routes.length).toBeGreaterThanOrEqual(40);
     for (const p of net.patterns) for (let k = 1; k < p.dists.length; k++) expect(p.dists[k]).toBeGreaterThanOrEqual(p.dists[k - 1]);
-    expect(ix.routes.get("302")?.fare).toBe(253);
+    // whole-route fare from RURA's distance-based table (April 2026): 302 Kimironko–CBD is about 11 km
+    expect(ix.routes.get("302")?.fare).toBe(554);
     expect(ix.parkById.get("nyabugogo")).toBeTruthy();
     expect(ix.parkById.get("kimironko")).toBeTruthy();
   });

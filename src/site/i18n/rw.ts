@@ -40,7 +40,7 @@ const rw: SiteMessages = {
   "feat.alerts.t": "Kumenyeshwa bisi igeze hafi",
   "feat.alerts.b": "Telefone yawe ikubwira igihe bisi yawe isigaje iminota 3, 5 cyangwa 10.",
   "feat.fares.t": "Ibiciro n'imyanya",
-  "feat.fares.b": "Reba igiciro cya buri murongo, n'uko bisi ifite imyanya iyo konvayeri abitangaje.",
+  "feat.fares.b": "Reba igiciro cy'urugendo rwawe bitewe n'intera, ukurikije ibiciro byemewe na RURA, n'uko bisi yuzuye.",
   "feat.views.t": "Icyogajuru na 3D",
   "feat.views.b": "Reba amafoto y'icyogajuru cyangwa imisozi ya Kigali muri 3D, cyangwa u Rwanda rwose.",
   "feat.light.t": "Ikoresha interineti nke",

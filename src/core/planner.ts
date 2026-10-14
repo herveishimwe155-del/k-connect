@@ -3,6 +3,7 @@
 // Waits use a real arriving bus when one is known (live, or demo in showcase mode); otherwise
 // half the usual gap between buses — and the journey says so.
 import { etaSeconds } from "./eta.ts";
+import { rideFare } from "./fares.ts";
 import { haversine, type LngLat } from "./geo.ts";
 import type { NetIndex } from "./network.ts";
 import { DWELL_S, bandAt, headwayMin, kigaliSeconds, speedMs } from "./service.ts";
@@ -239,14 +240,14 @@ export function planTrips(ix: NetIndex, origin: LngLat, dest: LngLat, now: numbe
       r--;
     }
     const rides = legs.filter((l): l is RideLeg => l.kind === "ride");
-    const fares = rides.map((l) => l.pattern.route.fare);
+    // distance-based fares (RURA): each bus is paid for the distance ridden on it
     journeys.push({
       legs: legs.filter((l) => l.kind === "ride" || l.meters > 20),
       depart: now,
       arrive: bestT,
       rides: rides.length,
       walkMeters: legs.reduce((a, l) => a + (l.kind === "walk" ? l.meters : 0), 0),
-      fare: fares.every((f) => f != null) ? fares.reduce<number>((a, f) => a + (f ?? 0), 0) : null,
+      fare: rides.reduce((a, l) => a + rideFare(l.pattern, l.fromK, l.toK), 0),
     });
   }
 

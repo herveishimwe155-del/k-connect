@@ -15,6 +15,7 @@ import {
   sliceLine,
   type LngLat,
 } from "../src/core/geo.ts";
+import { FARE_SOURCE, chargedKm, fareForKm } from "../src/core/fares.ts";
 import { BANDS, DWELL_S, headwayMin, headwaysFromPeak, hhmm } from "../src/core/service.ts";
 import type { BusPark, Network, Pattern, Place, RouteInfo, Stop } from "../src/core/types.ts";
 
@@ -270,7 +271,6 @@ function parseName(tags: Record<string, string>) {
 
 const patterns: Pattern[] = [];
 const patternLines = new Map<string, LngLat[]>();
-const tariffs = new Map<string, number[]>();
 const routeMeta = new Map<string, { operator: string; zone: string }>();
 
 for (const rel of routesRaw.elements) {
@@ -406,7 +406,6 @@ for (const rel of routesRaw.elements) {
     dists,
   });
   patternLines.set(String(rel.id), line);
-  if (tags.tariff && /^\d+$/.test(tags.tariff)) tariffs.set(tags.ref, [...(tariffs.get(tags.ref) ?? []), +tags.tariff]);
   routeMeta.set(tags.ref, { operator: tags.operator ?? "", zone: tags.network_zone || routeMeta.get(tags.ref)?.zone || "" });
 }
 
@@ -456,8 +455,6 @@ for (const s of stops) {
 // ---------- routes ----------
 const ZONE_COLORS: Record<string, string> = { "1": "#0e7490", "2": "#ea580c", "3": "#15803d", "4": "#1d4ed8" };
 const OPERATOR_ZONE: Record<string, string> = { KBS: "1", "Royal Express": "2" };
-// Fares missing from OSM, from kigalibusservices.rw/routes (checked 2026-10-06)
-const KBS_FARES: Record<string, number> = { "113": 165, "114": 163 };
 
 const refs = [...new Set(patterns.map((p) => p.ref))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 const routes: RouteInfo[] = refs.map((ref) => {
@@ -466,9 +463,10 @@ const routes: RouteInfo[] = refs.map((ref) => {
   const zone = meta.zone || OPERATOR_ZONE[meta.operator] || ref[0];
   const a = pats[0];
   const name = a.via ? `${a.from} ↔ ${a.to}` : `${a.from} ↔ ${a.to}`;
-  const t = tariffs.get(ref);
-  const fare = t?.length ? Math.max(...t) : (KBS_FARES[ref] ?? null);
-  const fareSource = t?.length ? "OpenStreetMap (tariff), matches KBS published fares" : KBS_FARES[ref] ? "kigalibusservices.rw" : null;
+  // fares are distance-based (RURA, April 2026): the route's fare here is the whole route, end to end;
+  // shorter rides cost less (see src/core/fares.ts)
+  const fare = Math.max(...pats.map((p) => fareForKm(chargedKm(p.dists[p.dists.length - 1] - p.dists[0]))));
+  const fareSource = FARE_SOURCE;
   const gmHead = gm.heads.get(ref);
   const gmSpeed = gm.speeds.get(ref);
   const headway = headwaysFromPeak(gmHead?.length ? median(gmHead) : 15);

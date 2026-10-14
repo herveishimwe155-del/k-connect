@@ -1,5 +1,6 @@
 "use client";
 // The owner's day-to-day tools: live trips, announcements, routes, demo buses.
+import { routeFareRange } from "@/core/fares.ts";
 import { useState } from "react";
 import type { RpcResult } from "@/lib/api.ts";
 import { useApp, type DemoMode } from "@/lib/store.ts";
@@ -106,30 +107,27 @@ export function DemoSetting({ data, act }: { data: Overview; act: Act }) {
 
 export function RoutesTable({ data, act }: { data: Overview; act: Act }) {
   const ix = useApp((s) => s.net);
-  const [routeEdits, setRouteEdits] = useState<Record<string, { fare: string; altCode: string }>>({});
+  const [routeEdits, setRouteEdits] = useState<Record<string, { altCode: string }>>({});
   const [q, setQ] = useState("");
   const routes = (ix?.net.routes ?? []).filter((r) => !q || `${r.ref} ${r.name}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <Panel
       title="Routes: fares and Ecofleet codes"
-      sub="Leave a box empty to use the OpenStreetMap value shown in grey."
+      sub="Fares are RURA's official distance-based fares (April 2026): from 237 RWF for a short ride to the whole-route price shown. Riders tap in and out. Add Ecofleet's code (A1, B2…) when you know it."
       right={<input className={`${input} h-9 w-44`} placeholder="Find a route" value={q} onChange={(e) => setQ(e.target.value)} />}
     >
       <div className="divide-y divide-line">
         {routes.map((r) => {
           const o = data.routes[r.ref];
-          const e = routeEdits[r.ref] ?? { fare: o?.fare?.toString() ?? "", altCode: o?.altCode ?? "" };
+          const e = routeEdits[r.ref] ?? { altCode: o?.altCode ?? "" };
+          const range = ix ? routeFareRange(ix.patternList.filter((g) => g.pattern.ref === r.ref)) : null;
           return (
             <div key={r.ref} className="flex flex-wrap items-center gap-2 py-2 text-sm">
               <RouteChip route={{ ...r, altCode: null }} size="sm" />
               <span className="min-w-40 flex-1 truncate">{r.name}</span>
-              <input
-                className={`${input} h-9 w-24`}
-                inputMode="numeric"
-                placeholder={o?.fare == null && r.fare != null ? String(r.fare) : "RWF"}
-                value={e.fare}
-                onChange={(ev) => setRouteEdits({ ...routeEdits, [r.ref]: { ...e, fare: ev.target.value.replace(/\D/g, "") } })}
-              />
+              <span className="w-28 text-right text-muted tabular" title="RURA, distance-based">
+                {range ? `${range.min}–${range.max.toLocaleString("en-US")} RWF` : "—"}
+              </span>
               <input
                 className={`${input} h-9 w-24`}
                 placeholder="e.g. A1"
@@ -142,7 +140,7 @@ export function RoutesTable({ data, act }: { data: Overview; act: Act }) {
                 className={btnGhost}
                 disabled={!routeEdits[r.ref]}
                 onClick={async () => {
-                  const res = await act("set_route", { ref: r.ref, fare: e.fare, altCode: e.altCode });
+                  const res = await act("set_route", { ref: r.ref, fare: "", altCode: e.altCode });
                   if (res.ok)
                     setRouteEdits((all) => {
                       const next = { ...all };
