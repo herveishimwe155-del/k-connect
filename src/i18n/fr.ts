@@ -295,6 +295,7 @@ const fr: Messages = {
   "go.selfUpdating": "Les minutes se mettent à jour toutes seules.",
   "go.change1": "Puis changez pour",
   "when.now": "Partir maintenant",
+  "when.title": "Quand partez-vous ?",
   "when.today": "Aujourd'hui",
   "when.tomorrow": "Demain",
   "when.leaveAt": "Partir à",

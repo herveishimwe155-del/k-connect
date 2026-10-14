@@ -295,6 +295,7 @@ const rw: Messages = {
   "go.selfUpdating": "Iminota yivugurura ubwayo.",
   "go.change1": "Hanyuma uhindure ufate",
   "when.now": "Genda ubu",
+  "when.title": "Uragenda ryari?",
   "when.today": "Uyu munsi",
   "when.tomorrow": "Ejo",
   "when.leaveAt": "Genda saa",

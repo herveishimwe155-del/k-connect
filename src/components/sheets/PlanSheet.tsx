@@ -1,4 +1,7 @@
 "use client";
+// The trip planner on the map: A → B now, or for later today / another day in the next week (from the
+// usual timetable, with a calendar reminder), drawn on the map, with "Book a seat" where buses take bookings.
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { sliceLine, type LngLat } from "@/core/geo.ts";
@@ -7,8 +10,12 @@ import { planTrips, type Journey, type Leg } from "@/core/planner.ts";
 import { bandAt, kigaliSeconds } from "@/core/service.ts";
 import { useFleet, useNow } from "@/lib/fleet.ts";
 import { fmtClock, fmtDistance } from "@/lib/format.ts";
-import { locateUser, useApp, useT } from "@/lib/store.ts";
-import { IconChevron, IconLocate, IconPlace, IconWalk } from "../icons.tsx";
+import { calendarFile } from "@/lib/calendar.ts";
+import { locateUser, useApp, useLocale, useT } from "@/lib/store.ts";
+import { kigaliDay, kigaliHM, useBookable } from "@/lib/tickets.ts";
+import { dayLabel } from "../BookSeat.tsx";
+import { IconBell, IconChevron, IconLocate, IconPlace, IconTicket, IconWalk } from "../icons.tsx";
+import WhenPicker from "../WhenPicker.tsx";
 import { Card, KindTag, kindText, Muted, RouteChip } from "../ui.tsx";
 import { Loading, SheetHeader } from "./common.tsx";
 
@@ -48,7 +55,7 @@ function Summary({ j }: { j: Journey }) {
   );
 }
 
-function Steps({ j, now }: { j: Journey; now: number }) {
+function Steps({ j, now, planned, bookable }: { j: Journey; now: number; planned: boolean; bookable: Set<string> }) {
   const t = useT();
   const ix = useApp((s) => s.net)!;
   const stopName = (i: number) => {
@@ -82,7 +89,9 @@ function Steps({ j, now }: { j: Journey; now: number }) {
             {t("plan.take", { ref: p.ref, to: p.to })} <span className="font-normal text-muted">{t("plan.at", { stop: stopName(p.stops[l.fromK]) })}</span>
           </p>
           <p className="mt-0.5 flex flex-wrap items-center gap-2 text-muted">
-            {l.vehicle ? (
+            {planned ? (
+              <span>{l.headway ? t("when.busAround", { n: l.headway, time: fmtClock(l.atStop) }) : t("common.closed")}</span>
+            ) : l.vehicle ? (
               <>
                 <KindTag v={l.vehicle} />
                 <span className={`font-semibold ${kindText(l.vehicle.kind)}`}>{t("plan.busIn", { min: busIn ?? 0 })}</span>
@@ -95,6 +104,14 @@ function Steps({ j, now }: { j: Journey; now: number }) {
             {t("plan.ride", { n: l.toK - l.fromK, min: mins(l.rideSeconds) })} · {t("plan.getOff", { stop: stopName(p.stops[l.toK]) })} ·{" "}
             {rideFare(l.pattern, l.fromK, l.toK).toLocaleString("en-US")} RWF
           </p>
+          {bookable.has(p.ref) && (
+            <Link
+              href={`/book?pattern=${p.id}&from=${l.fromK}&to=${l.toK}&at=${Math.round(l.atStop + l.waitSeconds * 1000)}`}
+              className="press mt-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-brand px-3.5 text-sm font-semibold text-brand-ink"
+            >
+              <IconTicket size={16} /> {t("book.cta", { n: rideFare(l.pattern, l.fromK, l.toK).toLocaleString("en-US") })}
+            </Link>
+          )}
         </div>
       </li>
     );
@@ -104,6 +121,8 @@ function Steps({ j, now }: { j: Journey; now: number }) {
 
 export default function PlanSheet() {
   const t = useT();
+  const locale = useLocale();
+  const bookable = useBookable();
   const router = useRouter();
   const params = useSearchParams();
   const ix = useApp((s) => s.net);
@@ -123,9 +142,16 @@ export default function PlanSheet() {
     if (fromParam === "me" && !userPos) locateUser();
   }, [fromParam, userPos]);
 
-  // plan with the buses known right now (live, plus demo in showcase mode)
+  // plan with the buses known right now (live, plus demo in showcase mode); a trip for later is planned
+  // from the usual timetable, without live buses
+  const atParam = Number(params.get("at")) || null;
+  const planned = !!atParam && atParam > now + 10 * 60000;
+  const when = planned ? atParam! : now;
   const timed = fleet.timed;
-  const journeys = useMemo(() => (ix && from && to ? planTrips(ix, from, to, now, timed) : []), [ix, from?.[0], from?.[1], to?.[0], to?.[1], now, timed.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const journeys = useMemo(
+    () => (ix && from && to ? planTrips(ix, from, to, when, planned ? [] : timed) : []),
+    [ix, from?.[0], from?.[1], to?.[0], to?.[1], when, planned, timed.length], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const selected = journeys[Math.min(open, journeys.length - 1)];
 
   useEffect(() => {
@@ -159,7 +185,27 @@ export default function PlanSheet() {
     else if (fn) q.set("toName", fn);
     router.replace(`/plan?${q.toString()}`);
   };
-  const closed = bandAt(kigaliSeconds(now)) === "closed";
+  const closed = bandAt(kigaliSeconds(when)) === "closed";
+  const setWhen = (v: number | null) => {
+    const q = new URLSearchParams(params.toString());
+    if (v) q.set("at", String(v));
+    else q.delete("at");
+    router.replace(`/plan?${q.toString()}`);
+  };
+  const stopName = (i: number) => ix.net.stops[i].name;
+  const remind = (j: Journey) => {
+    const rides = j.legs.filter((l) => l.kind === "ride");
+    calendarFile(
+      `K-connect: ${rides.map((r) => r.pattern.pattern.ref).join(" + ")} → ${toName}`,
+      [
+        t("when.leaveBy", { time: fmtClock(j.depart) }),
+        ...rides.map((r) => `${r.pattern.pattern.ref} ${t("go.toward", { to: r.pattern.pattern.to })}: ${stopName(r.pattern.pattern.stops[r.fromK])} → ${stopName(r.pattern.pattern.stops[r.toK])}`),
+        `${location.origin}/go`,
+      ].join("\n"),
+      j.depart,
+      j.arrive,
+    );
+  };
 
   return (
     <div className="pb-4">
@@ -184,6 +230,14 @@ export default function PlanSheet() {
           ⇅ {t("plan.swap")}
         </button>
       )}
+      <WhenPicker at={atParam} now={now} onChange={setWhen} />
+      {planned && to && from && journeys.length > 0 && (
+        <p className="mt-3 rounded-2xl bg-brand-soft p-3 text-sm">
+          <b>{t("when.planned", { day: dayLabel(t, locale, kigaliDay(when), now), time: kigaliHM(when) })}</b>
+          <br />
+          <span className="text-muted">{t("when.plannedNote")}</span>
+        </p>
+      )}
 
       {!to && <Muted className="mt-4 px-1">{t("plan.choose")}</Muted>}
       {to && !from && <Muted className="mt-4 px-1">{t("home.locating")}</Muted>}
@@ -196,6 +250,7 @@ export default function PlanSheet() {
               <div className="min-w-0 flex-1">
                 <Summary j={j} />
                 <p className="mt-1.5 text-xs text-muted">
+                  {planned && <b className="text-brand">{t("when.leaveBy", { time: fmtClock(j.depart) })} · </b>}
                   {t("plan.arrive", { time: fmtClock(j.arrive) })}
                   {j.fare ? ` · ${j.fare.toLocaleString("en-US")} RWF` : ""}
                 </p>
@@ -207,7 +262,12 @@ export default function PlanSheet() {
             </button>
             {i === open && (
               <div className="border-t border-line px-3">
-                <Steps j={j} now={now} />
+                <Steps j={j} now={when} planned={planned} bookable={bookable} />
+                {planned && (
+                  <button type="button" onClick={() => remind(j)} className="press mb-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-semibold">
+                    <IconBell size={16} /> {t("when.remind")}
+                  </button>
+                )}
               </div>
             )}
           </Card>
