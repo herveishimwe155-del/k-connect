@@ -295,6 +295,7 @@ const sw: Messages = {
   "go.selfUpdating": "Dakika zinajisasisha zenyewe.",
   "go.change1": "Kisha badilisha upande",
   "when.now": "Ondoka sasa",
+  "when.title": "Unaondoka lini?",
   "when.today": "Leo",
   "when.tomorrow": "Kesho",
   "when.leaveAt": "Ondoka saa",

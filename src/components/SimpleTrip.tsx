@@ -18,7 +18,8 @@ import { useFleet, useNow } from "@/lib/fleet.ts";
 import { fmtClock, fmtDistance } from "@/lib/format.ts";
 import { useHydrated } from "@/lib/hydrated.ts";
 import { locateUser, useApp, useLocale, useT } from "@/lib/store.ts";
-import { kigaliDay, kigaliHM, kigaliTime, useBookable } from "@/lib/tickets.ts";
+import { kigaliDay, kigaliHM, useBookable } from "@/lib/tickets.ts";
+import { calendarFile } from "@/lib/calendar.ts";
 import { dayLabel } from "./BookSeat.tsx";
 import BrandMark from "./BrandMark.tsx";
 import {
@@ -37,6 +38,7 @@ import {
 } from "./icons.tsx";
 import { loadPlaces, norm, score } from "./SearchOverlay.tsx";
 import ThemeToggle from "./ThemeToggle.tsx";
+import WhenPicker from "./WhenPicker.tsx";
 import { CrowdBadge, KindTag, RouteChip } from "./ui.tsx";
 
 interface Spot {
@@ -142,40 +144,6 @@ function whereIsBus(ix: NetIndex, l: RideLeg, now: number) {
   let k = 0;
   while (k < g.pattern.dists.length - 1 && g.pattern.dists[k + 1] <= along + 10) k++;
   return { name: ix.net.stops[g.pattern.stops[k]].name, waiting: k === 0 && along <= g.pattern.dists[0] + 10 };
-}
-
-/** A calendar event for a planned trip, with a reminder 10 minutes before leaving (works in any calendar app). */
-function calendarFile(title: string, details: string, start: number, end: number) {
-  const ics = (ms: number) =>
-    new Date(ms)
-      .toISOString()
-      .replace(/[-:]/g, "")
-      .replace(/\.\d{3}/, "");
-  const esc = (x: string) => x.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
-  const body = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//K-connect//Trip//EN",
-    "BEGIN:VEVENT",
-    `UID:${start}-${Math.random().toString(36).slice(2)}@k-connect`,
-    `DTSTAMP:${ics(Date.now())}`,
-    `DTSTART:${ics(start)}`,
-    `DTEND:${ics(end)}`,
-    `SUMMARY:${esc(title)}`,
-    `DESCRIPTION:${esc(details)}`,
-    "BEGIN:VALARM",
-    "TRIGGER:-PT10M",
-    "ACTION:DISPLAY",
-    `DESCRIPTION:${esc(title)}`,
-    "END:VALARM",
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ].join("\r\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([body], { type: "text/calendar" }));
-  a.download = "k-connect-trip.ics";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 function Step({ dot, children }: { dot: React.ReactNode; children: React.ReactNode }) {
@@ -362,56 +330,6 @@ function TripCard({
   );
 }
 
-/** Leave now, or later today / another day at a chosen time (from the usual timetable). */
-function WhenPicker({ at, now, onChange }: { at: number | null; now: number; onChange: (at: number | null) => void }) {
-  const t = useT();
-  const locale = useLocale();
-  const days = Array.from({ length: 7 }, (_, i) => kigaliDay(now + i * 86400000));
-  const day = at ? kigaliDay(at) : null;
-  const hm = at ? kigaliHM(at) : "07:00";
-  const pick = (d: string, time: string) => onChange(kigaliTime(d, time));
-  return (
-    <div className="mt-3">
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
-        <button
-          type="button"
-          onClick={() => onChange(null)}
-          aria-pressed={!at}
-          className={`h-10 shrink-0 rounded-full px-4 text-[15px] font-semibold ${!at ? "bg-text text-bg" : "bg-card"}`}
-        >
-          {t("when.now")}
-        </button>
-        {days.map((d, i) => (
-          <button
-            key={d}
-            type="button"
-            onClick={() => pick(d, i === 0 && !at ? kigaliHM(now + 3600000).slice(0, 3) + "00" : hm)}
-            aria-pressed={day === d}
-            className={`h-10 shrink-0 rounded-full px-4 text-[15px] font-semibold ${day === d ? "bg-text text-bg" : "bg-card"}`}
-          >
-            {dayLabel(t, locale, d, now)}
-          </button>
-        ))}
-      </div>
-      {at && day && (
-        <label className="mt-2 flex h-12 items-center gap-3 rounded-2xl bg-card px-4">
-          <IconClock size={20} className="text-muted" />
-          <span className="text-[15px] text-muted">{t("when.leaveAt")}</span>
-          <input
-            type="time"
-            value={hm}
-            min="05:00"
-            max="22:30"
-            step={300}
-            onChange={(e) => e.target.value && pick(day, e.target.value)}
-            className="ml-auto bg-transparent text-lg font-semibold tabular outline-none"
-          />
-        </label>
-      )}
-    </div>
-  );
-}
-
 export default function SimpleTrip() {
   const t = useT();
   const locale = useLocale();
@@ -523,6 +441,9 @@ export default function SimpleTrip() {
                 autoFocus={hydrated && window.innerWidth >= 768}
               />
             </div>
+            {/* planning ahead is offered from the start, not only after choosing a destination */}
+            <h2 className="footnote mt-6 px-1 font-semibold text-muted">{t("when.title")}</h2>
+            <WhenPicker at={atParam} now={now} onChange={(v) => go({ at: v ? String(v) : null })} />
             {hydrated && recent.length > 0 && (
               <>
                 <h2 className="footnote mt-8 mb-2 px-1 font-semibold text-muted">{t("go.recent")}</h2>

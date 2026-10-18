@@ -293,6 +293,7 @@ const en = {
   "go.selfUpdating": "Minutes update by themselves.",
   "go.change1": "Then change to",
   "when.now": "Leave now",
+  "when.title": "When are you leaving?",
   "when.today": "Today",
   "when.tomorrow": "Tomorrow",
   "when.leaveAt": "Leave at",
