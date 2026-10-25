@@ -1,7 +1,8 @@
 # K-connect: owner's guide
 
 **Website:** https://k-connect-sigma.vercel.app (front page, plus /drivers, /partners, /privacy, /terms and /security)
-**Where to? (what riders use):** https://k-connect-sigma.vercel.app/go
+**Plan a trip (what riders use):** https://k-connect-sigma.vercel.app/go
+**My trips:** https://k-connect-sigma.vercel.app/trips
 **Live map (for operators, and riders who like maps):** https://k-connect-sigma.vercel.app/map
 **My tickets:** https://k-connect-sigma.vercel.app/tickets
 **Your control center:** https://k-connect-sigma.vercel.app/admin
@@ -11,6 +12,11 @@
 The website explains K-connect to riders, drivers, bus park agents and partners in the 4 languages. Its contact form lands in your control center.
 
 **Riders first, map second** (since 14 October 2026, after the coaches' feedback): the website's main button is **Plan a trip**, and K-connect opens on **Where to?**: type a destination and get the stop, the bus, where it is now, the minutes until it comes, how full it is, the fare, and (on routes that take bookings) **Book a seat**. The **live map** is one tap away (top right) for riders who want it, and is the main tool for Ecofleet, RURA and bus companies watching the network. Anyone who prefers the map can make it the opening page in Settings.
+
+**The Plan a trip page** (redesigned 25 October 2026 for phones, because riders prefer it to the map) works like a phone app, with a bar at the bottom: **Plan · My trips · Tickets · Map**.
+- *First screen:* "Where to?" with one big search box; **Leave now** (tap it for *Leave at* or *Arrive by*, today or any day in the next week); **Home**, **Work** and favourite places as one-tap shortcuts (tap *Set home* the first time); **Your next trip** with a countdown ("Leave in 25 min"); **Buses near you** (the nearest stop and its next buses, live minutes and seats, no map); recent places and the main bus parks.
+- *A plan:* the ways to go side by side (fastest first), then the chosen one step by step: walk to this stop, take this bus (where it is now, when it comes, how full), get off here, total time, arrival, fare. Underneath: **Save** (keeps the route for every day), **Alert me** (a phone notification when the bus is 5 minutes from your stop) or, for a trip later, **Reminder** (adds it to the phone's calendar), and **Share** (WhatsApp or any app). **Arrive by** works backwards: "to be in town by 08:00, leave by 07:17".
+- *My trips:* every trip planned for later is **saved by itself** here, with a countdown to when to leave; saved routes; and my places (change or remove them). Everything stays on the rider's phone.
 
 **Light and dark:** every screen follows the phone's own light or dark setting. The sun/moon button (website, control center, staff pages, and the map on computers) switches it by hand; on phones it is in Settings.
 
@@ -169,7 +175,7 @@ A bus does not need a driver's phone to be LIVE: its **GPS tracker** can send it
 
 ## 10. Seat booking: plan ahead and pay
 
-**For riders:** in *Where to?* they choose a day (up to a week ahead) and a time, then **Book a seat** on a bus leg. They pick the half hour their bus leaves their stop (each shows the seats left), choose MTN MoMo or Airtel Money, type their number, and pay. They get a ticket with a QR code, saved on their phone under **My tickets** (the ticket icon at the top of *Where to?*). They show it to the bus park agent or driver, who scans it. They can cancel and get a refund until 30 minutes before.
+**For riders:** in *Where to?* they choose a day (up to a week ahead) and a time, then **Book a seat** on a bus leg. They pick the half hour their bus leaves their stop (each shows the seats left), choose MTN MoMo or Airtel Money, type their number, and pay. They get a ticket with a QR code, saved on their phone under **Tickets** (in the bar at the bottom of *Plan a trip*). They show it to the bus park agent or driver, who scans it. They can cancel and get a refund until 30 minutes before.
 
 **The price** is RURA's official fare for that ride's distance, worked out by K-connect's server (a phone can't change it).
 
@@ -254,4 +260,4 @@ The website moves like the M.Darlene site: headlines rise word by word, sections
 | Errors and health | phones report errors with `src/lib/errors.ts` → `public.kc_client_error` (kept 30 days); the System health panel reads `public.kc_admin_health` |
 | Security headers | `next.config.ts` (Content-Security-Policy, HSTS, no framing); the map's tile, satellite and terrain hosts must stay allowed there |
 | Website pictures | `node scripts/make-site-assets.ts http://localhost:3100` (with the app running), `node scripts/make-driver-sheet.ts` and `node scripts/make-agent-sheet.ts` for the instruction sheets |
-| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts`, `node scripts/test-roles.ts`, `node scripts/test-reports.ts`, `node scripts/test-gps.ts` (GPS trackers end to end, needs the app running), `node scripts/test-health.ts` (error reports, System health, deleting a person, security headers, 404 page), `node scripts/test-booking.ts` (seat booking, tickets, agents checking them), and the browser checks `scripts/e2e-*.ts` (including `e2e-settings.ts` for Settings and the hide-panels mode, `e2e-pilot.ts` for reports, the weekly summary, posters and SMS, and `e2e-go.ts` for the simple Where to? page) |
+| Checks | `npm test`, `node scripts/test-backend.ts`, `node scripts/test-passengers.ts`, `node scripts/test-alerts.ts`, `node scripts/test-roles.ts`, `node scripts/test-reports.ts`, `node scripts/test-gps.ts` (GPS trackers end to end, needs the app running), `node scripts/test-health.ts` (error reports, System health, deleting a person, security headers, 404 page), `node scripts/test-booking.ts` (seat booking, tickets, agents checking them), and the browser checks `scripts/e2e-*.ts` (including `e2e-settings.ts` for Settings and the hide-panels mode, `e2e-pilot.ts` for reports, the weekly summary, posters and SMS, and `e2e-go.ts` for the Plan a trip page: search, live result, buses near you, planning for tomorrow, My trips and home) |

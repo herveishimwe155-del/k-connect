@@ -217,3 +217,40 @@ export const IconFlag = ({ size, ...p }: P) => (
     <path d="M5 21V4M5 4h11l-1.5 4L16 12H5" />
   </svg>
 );
+export const IconHome = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5Z" />
+  </svg>
+);
+export const IconWork = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <rect x="3" y="7" width="18" height="13" rx="2.5" />
+    <path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18" />
+  </svg>
+);
+export const IconStar = ({ size, filled, ...p }: P & { filled?: boolean }) => (
+  <svg {...base(size)} {...p}>
+    <path d="m12 3.5 2.6 5.3 5.9.9-4.25 4.1 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.7l5.9-.9L12 3.5Z" fill={filled ? "currentColor" : "none"} />
+  </svg>
+);
+export const IconPlus = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+export const IconSwap = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M7 4v15M7 4 4 7M7 4l3 3M17 20V5M17 20l-3-3M17 20l3-3" />
+  </svg>
+);
+export const IconBookmark = ({ size, filled, ...p }: P & { filled?: boolean }) => (
+  <svg {...base(size)} {...p}>
+    <path d="M6 4h12v17l-6-4-6 4V4Z" fill={filled ? "currentColor" : "none"} />
+  </svg>
+);
+export const IconCalendar = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+  </svg>
+);

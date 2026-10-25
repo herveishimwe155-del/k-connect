@@ -40,7 +40,8 @@ The network is also published as a standard GTFS feed at `/gtfs/k-connect-gtfs.z
 - Passengers can share the bus they are on; buses merge; privacy-preserving
 - Hover cards on desktop: a bus (from, to, minutes to its next stop) or a bus park (every bus in it)
 - Trip planner A → B (changes of bus, walking, fares), drawn as one bright line start to destination
-- Where to? (`/go`): the rider's home page (the installed app opens here): a map-free, step-by-step plan (where the bus is now, minutes to your stop, how full it is, fare), planning ahead for any time in the next week with a calendar reminder, and recent destinations
+- Plan a trip (`/go`, `src/components/rider/`): the rider's home page (the installed app opens here), with a bottom tab bar (Plan · My trips · Tickets · Map): one-tap home/work/favourite places, the next planned trip with a countdown, buses near you, ways to go side by side and a step-by-step plan (where the bus is now, minutes, how full, fare), leave at / arrive by (`planArriveBy`) for any time in the next week, save, alert, calendar reminder and share
+- My trips (`/trips`): trips planned for later are saved automatically (`src/lib/trips.ts`, kept on the phone), saved routes, my places
 - Seat booking (`/book`, `/tickets`): pick the half hour, pay with MTN MoMo or Airtel Money (test mode until a payment company is connected), QR ticket; agents scan it in `/agent` → Tickets; the owner opens routes and refunds in `/admin` → Seat bookings
 - Security page (`/security`) and `/.well-known/security.txt` for partners
 - Arrival alerts by phone notification (Web Push)
