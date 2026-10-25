@@ -298,6 +298,7 @@ const rw: Messages = {
   "tab.trips": "Ingendo zanjye",
   "tab.tickets": "Amatike",
   "tab.map": "Ikarita",
+  "map.backToPlan": "Subira ku gutegura urugendo",
   "go.fromHere": "Aho ndi ubu",
   "go.options": "Uko wagenda",
   "go.walkOnly": "Genza amaguru",

@@ -2,33 +2,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { LOCALE_NAMES, LOCALES, type Locale } from "@/i18n/index.ts";
-import { useApp } from "@/lib/store.ts";
 import { useSiteT } from "@/site/i18n/index.ts";
 import BrandMark from "../BrandMark.tsx";
+import LanguageMenu from "../LanguageMenu.tsx";
 import ThemeToggle from "../ThemeToggle.tsx";
-import { IconClose, IconGlobe, IconMenu } from "../icons.tsx";
+import { IconClose, IconMenu } from "../icons.tsx";
 
-export function LanguageSelect({ className = "" }: { className?: string }) {
-  const { t, locale } = useSiteT();
-  const set = useApp((s) => s.set);
-  return (
-    <label className={`relative h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-muted hover:bg-card hover:text-text ${className}`}>
-      <IconGlobe size={16} />
-      <span className="sr-only">{t("nav.language")}</span>
-      <select
-        value={locale}
-        onChange={(e) => set({ locale: e.target.value as Locale })}
-        className="cursor-pointer appearance-none bg-transparent pr-1 outline-none"
-      >
-        {LOCALES.map((l) => (
-          <option key={l} value={l}>
-            {LOCALE_NAMES[l]}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+/** The website's language button (K-connect's own menu, in light and dark). */
+export function LanguageSelect({ className = "", align = "right" }: { className?: string; align?: "left" | "right" }) {
+  const { t } = useSiteT();
+  return <LanguageMenu label={t("nav.language")} align={align} className={className} />;
 }
 
 export default function SiteHeader() {
@@ -87,7 +70,7 @@ export default function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <LanguageSelect className="mt-2 inline-flex sm:hidden" />
+          <LanguageSelect className="mt-2 inline-flex sm:hidden" align="left" />
         </nav>
       )}
     </header>

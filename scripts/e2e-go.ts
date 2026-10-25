@@ -15,9 +15,11 @@ mkdirSync(out, { recursive: true });
 const ROOT = join(import.meta.dirname, "..");
 const pass = readFileSync(join(ROOT, ".admin-passcode.txt"), "utf8").trim().split(/\r?\n/).pop()!.trim();
 const net: Network = JSON.parse(readFileSync(join(ROOT, "public", "data", "network.json"), "utf8"));
-// a stop about 2.5 km down route 302 from Kimironko: the bus that just left is still on its way there
+// a stop about 1 km down route 302 from Kimironko: the bus that just left is still on its way there, and
+// close enough to be sooner than the usual gap between buses even at rush hour (else the plan rightly says
+// "a bus usually comes every ~X min")
 const p302 = net.patterns.find((p) => p.id === "4227237")!;
-const waitHere = net.stops[p302.stops[p302.dists.findIndex((d) => d > 2500)]];
+const waitHere = net.stops[p302.stops[p302.dists.findIndex((d) => d > 1000)]];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let failures = 0;
 const check = (name: string, ok: boolean, detail?: unknown) => {

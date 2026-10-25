@@ -298,6 +298,7 @@ const sw: Messages = {
   "tab.trips": "Safari zangu",
   "tab.tickets": "Tiketi",
   "tab.map": "Ramani",
+  "map.backToPlan": "Rudi kwenye kupanga safari",
   "go.fromHere": "Kutoka nilipo",
   "go.options": "Njia za kwenda",
   "go.walkOnly": "Tembea",

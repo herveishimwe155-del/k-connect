@@ -296,6 +296,7 @@ const en = {
   "tab.trips": "My trips",
   "tab.tickets": "Tickets",
   "tab.map": "Map",
+  "map.backToPlan": "Back to Plan a trip",
   "go.fromHere": "From my location",
   "go.options": "Ways to go",
   "go.walkOnly": "Walk",
