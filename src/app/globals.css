@@ -6,9 +6,10 @@
  * translucent material, so the map stays visible behind them. Colours adapt to light and dark.
  */
 :root {
-  --bg: #f2f2f7;
+  /* light mode is plain white, with soft grey fills for boxes and buttons */
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f2f2f7;
+  --surface-2: #f5f5f7;
   --surface-3: #e5e5ea;
   --text: #1c1c1e;
   --muted: #5e5e63;
@@ -36,7 +37,7 @@
   --card: rgb(118 118 128 / 0.1);
   --card-hover: rgb(118 118 128 / 0.18);
   --card-border: rgb(60 60 67 / 0.12);
-  --scrim: linear-gradient(180deg, rgb(242 242 247 / 0.75), rgb(242 242 247 / 0));
+  --scrim: linear-gradient(180deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0));
   color-scheme: light;
 }
 

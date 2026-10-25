@@ -298,6 +298,7 @@ const fr: Messages = {
   "tab.trips": "Mes trajets",
   "tab.tickets": "Billets",
   "tab.map": "Carte",
+  "map.backToPlan": "Retour au trajet",
   "go.fromHere": "Depuis ma position",
   "go.options": "Itinéraires",
   "go.walkOnly": "À pied",

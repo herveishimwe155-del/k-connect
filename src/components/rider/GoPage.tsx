@@ -14,6 +14,7 @@ import { bandAt, kigaliSeconds } from "@/core/service.ts";
 import { useFleet, useNow } from "@/lib/fleet.ts";
 import { useHydrated } from "@/lib/hydrated.ts";
 import { locateUser, useApp, useLocale, useT } from "@/lib/store.ts";
+import { rememberPlan } from "@/lib/last-plan.ts";
 import { kigaliDay, kigaliHM, useBookable } from "@/lib/tickets.ts";
 import { isSavedRoute, llParam, removeTrip, savePlace, saveTrip } from "@/lib/trips.ts";
 import { dayLabel } from "../BookSeat.tsx";
@@ -73,6 +74,11 @@ export default function GoPage() {
     if (replace) router.replace(href);
     else router.push(href);
   };
+
+  // leaving for the live map and coming back returns to this exact plan
+  useEffect(() => {
+    if (!params.get("pick")) rememberPlan(`/go${params.toString() ? `?${params.toString()}` : ""}`);
+  }, [params]);
 
   // ask for the location once a destination is chosen (not before: no surprise prompt on arrival)
   useEffect(() => {

@@ -2,17 +2,18 @@
 // The frame around the map: icon rail (computers), top bar with search, and the home card with
 // today's service. These are the only translucent surfaces: they float over the live map.
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { Locale } from "@/i18n/index.ts";
 import { useFleet } from "@/lib/fleet.ts";
 import { useHydrated } from "@/lib/hydrated.ts";
+import { lastPlan } from "@/lib/last-plan.ts";
 import { serviceForecast, typicalWait } from "@/lib/service-forecast.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { bandAt, kigaliDay, kigaliSeconds } from "@/core/service.ts";
 import BrandMark from "../BrandMark.tsx";
 import ForecastStrip from "../charts/ForecastStrip.tsx";
-import { IconInfo, IconLayers, IconMap, IconPlace, IconRoute, IconSearch, IconSettings } from "../icons.tsx";
+import { IconBack, IconInfo, IconLayers, IconMap, IconPlace, IconRoute, IconSearch, IconSettings } from "../icons.tsx";
 import RideBanner from "../RideBanner.tsx";
 import ThemeToggle from "../ThemeToggle.tsx";
 
@@ -161,6 +162,23 @@ function Notice({ text }: { text: string }) {
   );
 }
 
+/** On phones: the way back from the live map to the trip planner (to the plan the rider was on, if any). */
+function BackToPlan() {
+  const t = useT();
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={() => router.push(lastPlan())}
+      aria-label={t("map.backToPlan")}
+      className="glass flex h-11 shrink-0 items-center gap-0.5 rounded-[14px] pr-3 pl-1.5 text-[15px] font-semibold text-brand"
+    >
+      <IconBack size={22} />
+      {t("tab.plan")}
+    </button>
+  );
+}
+
 export function TopBar({ wide, left, right, hidden = false }: { wide: boolean; left: number; right: number; hidden?: boolean }) {
   const t = useT();
   const set = useApp((s) => s.set);
@@ -177,11 +195,7 @@ export function TopBar({ wide, left, right, hidden = false }: { wide: boolean; l
       inert={hidden}
     >
       <div className="pointer-events-auto flex items-center gap-2.5">
-        {!wide && (
-          <Link href="/map" aria-label="K-connect home" className="shrink-0 rounded-[14px]">
-            <BrandMark />
-          </Link>
-        )}
+        {!wide && <BackToPlan />}
         <button
           type="button"
           onClick={() => set({ searchOpen: true })}

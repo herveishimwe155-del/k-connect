@@ -58,6 +58,11 @@ export default function Providers({ children }: { children: ReactNode }) {
     const el = document.documentElement;
     if (theme === "auto") el.removeAttribute("data-theme");
     else el.setAttribute("data-theme", theme);
+    // the phone's status bar follows the chosen look too, not only the phone's own setting
+    for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      const dark = theme === "dark" || (theme === "auto" && (m.media ?? "").includes("dark"));
+      m.content = dark ? "#000000" : "#ffffff";
+    }
   }, [theme]);
 
   // everything is sized in rem, so one root size scales the whole app
