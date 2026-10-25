@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import SimpleTrip from "@/components/SimpleTrip.tsx";
+import GoPage from "@/components/rider/GoPage.tsx";
 
 export const metadata: Metadata = {
   title: "Where to?",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <Suspense>
-      <SimpleTrip />
+      <GoPage />
     </Suspense>
   );
 }

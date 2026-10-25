@@ -12,6 +12,7 @@ import { cancelTicket, fmtCode, getTicket, keepTicket, kigaliDay, kigaliHM, tick
 import BrandMark from "./BrandMark.tsx";
 import { dayLabel } from "./BookSeat.tsx";
 import { IconBack, IconChevron, IconTicket } from "./icons.tsx";
+import RiderShell from "./rider/RiderShell.tsx";
 import { RouteChip } from "./ui.tsx";
 
 const STATUS_COLOR: Record<Ticket["status"], string> = {
@@ -223,7 +224,8 @@ export function TicketList() {
   );
 
   return (
-    <Shell title={t("tix.title")}>
+    <RiderShell active="tickets">
+      <h1 className="title-1 mt-4">{t("tix.title")}</h1>
       {saved.length === 0 ? (
         <div className="mt-6 rounded-2xl bg-card p-5">
           <p className="text-[17px]">{t("tix.none")}</p>
@@ -252,6 +254,6 @@ export function TicketList() {
           )}
         </>
       )}
-    </Shell>
+    </RiderShell>
   );
 }

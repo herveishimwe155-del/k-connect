@@ -63,6 +63,32 @@ interface Settings {
   recent: SavedPlace[];
   /** seat tickets bought on this phone (the code and its secret; the ticket itself is on the server) */
   tickets: SavedTicket[];
+  /** the rider's own places: home, work and favourites (one tap to plan a trip there) */
+  myPlaces: MyPlace[];
+  /** trips planned for later (kept until the day after) and routes saved for every day */
+  trips: SavedTrip[];
+}
+
+export interface MyPlace extends SavedPlace {
+  id: string;
+  kind: "home" | "work" | "fav";
+}
+export interface SavedTrip {
+  id: string;
+  fromName: string;
+  /** null = "my location" when the trip is opened */
+  from: [number, number] | null;
+  toName: string;
+  to: [number, number];
+  /** planned for this time (ms); null = a saved route for any day ("Home → Work") */
+  at: number | null;
+  mode: "leave" | "arrive";
+  /** what the plan said when it was saved: buses, when to leave, when you arrive, the fare */
+  refs: string[];
+  leaveBy: number | null;
+  arrive: number | null;
+  fare: number | null;
+  savedAt: number;
 }
 
 export interface SavedPlace {
@@ -151,6 +177,8 @@ export const useApp = create<AppState>()(
       home: "simple",
       recent: [],
       tickets: [],
+      myPlaces: [],
+      trips: [],
       cameraGoto: null,
       net: null,
       netError: false,
@@ -210,6 +238,9 @@ export const useApp = create<AppState>()(
         recent: s.recent,
         // tickets are kept for a day after their bus leaves
         tickets: s.tickets.filter((x) => x.at > Date.now() - 86400000),
+        myPlaces: s.myPlaces,
+        // planned trips are kept until the day after; saved routes stay
+        trips: s.trips.filter((x) => x.at == null || x.at > Date.now() - 86400000),
       }),
     },
   ),

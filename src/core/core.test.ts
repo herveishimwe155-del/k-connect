@@ -138,7 +138,7 @@ describe("boards", () => {
 });
 
 describe("trip planner", async () => {
-  const { planTrips } = await import("./planner.ts");
+  const { planTrips, planArriveBy } = await import("./planner.ts");
   const park = (id: string): LngLat => {
     const p = ix.parkById.get(id)!;
     return [p.lon, p.lat];
@@ -173,6 +173,15 @@ describe("trip planner", async () => {
     const a: LngLat = [30.0575, -1.9433];
     const b: LngLat = [30.0605, -1.9445];
     expect(planTrips(ix, a, b, at(10))[0].rides).toBe(0);
+  });
+
+  it("plans backwards to arrive on time", () => {
+    const by = at(8);
+    const js = planArriveBy(ix, park("kimironko"), park("nyabugogo"), by);
+    expect(js.length).toBeGreaterThan(0);
+    for (const j of js) expect(j.arrive).toBeLessThanOrEqual(by);
+    // and not absurdly early: the best one arrives within 20 minutes of the time asked
+    expect(by - js[0].arrive).toBeLessThan(20 * 60 * 1000);
   });
 
   it("finds nothing at night", () => {

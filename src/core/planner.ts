@@ -272,3 +272,27 @@ export function planTrips(ix: NetIndex, origin: LngLat, dest: LngLat, now: numbe
   }
   return kept.sort((a, b) => a.arrive - b.arrive).slice(0, limit);
 }
+
+/**
+ * "Arrive by": the latest trips (from the usual timetable, no live buses) that still reach the
+ * destination by `arriveBy`. Starts from a guess and moves the departure until the best trip
+ * arrives just in time; returns the trips that make it, latest arrival first.
+ */
+export function planArriveBy(ix: NetIndex, origin: LngLat, dest: LngLat, arriveBy: number, limit = 3): Journey[] {
+  let depart = arriveBy - 45 * 60 * 1000;
+  let best: Journey[] = [];
+  for (let i = 0; i < 6; i++) {
+    const js = planTrips(ix, origin, dest, depart, [], limit);
+    if (!js.length) {
+      depart -= 30 * 60 * 1000; // nothing running then (night): try earlier
+      continue;
+    }
+    const ok = js.filter((j) => j.arrive <= arriveBy);
+    if (ok.length) best = ok;
+    const slack = arriveBy - js[0].arrive;
+    if (slack >= 0 && slack < 3 * 60 * 1000) break;
+    // too late: leave earlier by the overshoot (plus a minute); too early: leave later, by most of the slack
+    depart += slack < 0 ? slack - 60 * 1000 : Math.round(slack * 0.8);
+  }
+  return best.sort((a, b) => b.arrive - a.arrive).slice(0, limit);
+}
