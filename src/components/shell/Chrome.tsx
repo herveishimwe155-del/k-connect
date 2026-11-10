@@ -124,13 +124,29 @@ export function useIsCinema() {
 
 function StatusChip() {
   const t = useT();
+  const router = useRouter();
   const { fleet } = useFleet(2000);
+  const [turn, setTurn] = useState(0);
+  const live = fleet.live;
+  // tapping the live count shows the live buses one after the other
+  const next = () => {
+    if (!live.length) return;
+    const v = live[turn % live.length];
+    setTurn(turn + 1);
+    router.push(`/bus/${encodeURIComponent(v.id)}`);
+  };
   return (
     <div className="glass flex h-8 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold">
-      <span className="flex items-center gap-1.5 text-live">
+      <button
+        type="button"
+        onClick={next}
+        disabled={!live.length}
+        aria-label={live.length ? t("status.showLive") : undefined}
+        className={`flex items-center gap-1.5 text-live ${live.length ? "-ml-1.5 rounded-full bg-live-soft px-1.5 py-0.5" : ""}`}
+      >
         <span className="live-dot" />
-        <span className="tabular">{t("status.liveCount", { n: fleet.live.length })}</span>
-      </span>
+        <span className="tabular">{t("status.liveCount", { n: live.length })}</span>
+      </button>
       {fleet.estimated.length > 0 && (
         <>
           <span className="text-faint">·</span>

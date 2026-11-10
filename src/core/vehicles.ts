@@ -26,6 +26,9 @@ export interface Vehicle {
   /** number of riders sharing this bus (passenger-sourced buses) */
   riders?: number;
   plate?: string | null;
+  /** live: the stop (index in the pattern) where the driver said this bus stops, when it turns back
+   *  before the end of the route; null/absent = the end of the route */
+  endK?: number | null;
   /** demo and estimated: planned epoch-ms arrival at each stop of the pattern */
   arrivals?: number[];
   /** demo and estimated: (planned or recorded) departure from the first stop */
@@ -36,3 +39,6 @@ export interface Vehicle {
 export const LIVE_STALE_MS = 2 * 60 * 1000;
 /** A live bus suppresses demo buses on its pattern for this long. */
 export const LIVE_SUPPRESSES_DEMO_MS = 10 * 60 * 1000;
+
+/** The last stop this bus will serve: where the driver said it stops, or the end of its route. */
+export const lastStopK = (v: Pick<Vehicle, "endK">, stopsCount: number) => (v.endK != null && v.endK > 0 && v.endK < stopsCount - 1 ? v.endK : stopsCount - 1);

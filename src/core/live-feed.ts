@@ -6,7 +6,7 @@ import type { NetIndex } from "./network.ts";
 import type { Crowding, Vehicle } from "./vehicles.ts";
 
 // [id, pattern, along, speed, updated (or departed, for agent rows), source, crowding, riders, plate]
-export type LiveRow = [string, string, number, number, number, "conductor" | "passenger" | "feed" | "agent", Crowding | null, number, string | null];
+export type LiveRow = [string, string, number, number, number, "conductor" | "passenger" | "feed" | "agent", Crowding | null, number, string | null, (number | null)?];
 export interface LiveResponse {
   t: number;
   v: LiveRow[];
@@ -15,7 +15,7 @@ export interface LiveResponse {
 export function toVehicles(ix: NetIndex, res: LiveResponse, receivedAt: number): Vehicle[] {
   const skew = receivedAt - res.t; // server clock → this device's clock
   const out: Vehicle[] = [];
-  for (const [id, pid, along, speed, updated, source, crowding, riders, plate] of res.v) {
+  for (const [id, pid, along, speed, updated, source, crowding, riders, plate, endK] of res.v) {
     const g = ix.patterns.get(pid);
     if (!g) continue;
     if (source === "agent") {
@@ -40,6 +40,7 @@ export function toVehicles(ix: NetIndex, res: LiveResponse, receivedAt: number):
       crowding,
       riders,
       plate,
+      endK: endK ?? null,
     });
   }
   return out;

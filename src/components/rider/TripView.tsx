@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { extrapolate } from "@/core/eta.ts";
 import { rideFare } from "@/core/fares.ts";
-import type { NetIndex } from "@/core/network.ts";
+import { busTo, type NetIndex } from "@/core/network.ts";
 import type { Journey, RideLeg } from "@/core/planner.ts";
 import { addAlert, alertSupport } from "@/lib/alerts.ts";
 import { calendarFile } from "@/lib/calendar.ts";
@@ -182,7 +182,7 @@ export function TripDetail({ j, now, planned, bookable }: { j: Journey; now: num
               <p className="text-[15px] text-muted">{l === firstRide ? t("go.takeBus") : t("go.change1")}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <RouteChip route={l.pattern.route} size="lg" />
-                <span className="text-[17px] font-semibold">{t("go.toward", { to: p.to })}</span>
+                <span className="text-[17px] font-semibold">{t("go.toward", { to: l.vehicle ? busTo(ix, l.pattern, l.vehicle) : p.to })}</span>
               </div>
               <p className="footnote mt-1 text-muted">{t("plan.at", { stop: stopName(p.stops[l.fromK]) })}</p>
               <div className="mt-3 rounded-2xl bg-surface p-3.5">

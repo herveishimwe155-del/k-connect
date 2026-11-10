@@ -188,3 +188,32 @@ describe("trip planner", async () => {
     expect(planTrips(ix, park("kimironko"), park("nyabugogo"), at(2)).filter((j) => j.rides > 0)).toHaveLength(0);
   });
 });
+
+describe("a bus that stops early", async () => {
+  const { planTrips } = await import("./planner.ts");
+  const { busTo } = await import("./network.ts");
+  const g = ix.patterns.get("4227237")!; // 302 Kimironko → CBD
+  const endK = 5;
+  const bus: Vehicle = { id: "early", kind: "live", patternId: g.pattern.id, ref: "302", along: 0, pos: g.line[0], heading: 0, speed: 6, updatedAt: at(10), status: "moving", endK };
+
+  it("shows its real destination", () => {
+    expect(busTo(ix, g, bus)).toBe(ix.net.stops[g.pattern.stops[endK]].name);
+    expect(busTo(ix, g, { endK: null })).toBe(g.pattern.to);
+  });
+
+  it("isn't on the boards of the stops after it", () => {
+    const after = g.pattern.stops[endK + 2];
+    const before = g.pattern.stops[endK - 2];
+    const ids = (s: number) => stopBoard(ix, s, [bus], at(10)).flatMap((r) => r.arrivals.map((a) => a.vehicle.id));
+    expect(ids(before)).toContain("early");
+    expect(ids(after)).not.toContain("early");
+  });
+
+  it("isn't used for a ride past its last stop", () => {
+    const from = ix.net.stops[g.pattern.stops[0]];
+    const to = ix.net.stops[g.pattern.stops[g.pattern.stops.length - 1]];
+    const js = planTrips(ix, [from.lon, from.lat], [to.lon, to.lat], at(10), [bus]);
+    const used = js.flatMap((j) => j.legs).some((l) => l.kind === "ride" && l.vehicle?.id === "early" && l.toK > endK);
+    expect(used).toBe(false);
+  });
+});

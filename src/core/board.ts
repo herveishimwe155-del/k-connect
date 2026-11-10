@@ -4,7 +4,7 @@ import { etaSeconds, extrapolate } from "./eta.ts";
 import type { NetIndex } from "./network.ts";
 import { bandAt, headwayMin, kigaliSeconds } from "./service.ts";
 import type { PatternGeo } from "./types.ts";
-import type { Vehicle } from "./vehicles.ts";
+import { lastStopK, type Vehicle } from "./vehicles.ts";
 
 export interface Arrival {
   vehicle: Vehicle;
@@ -35,6 +35,7 @@ export function stopBoard(ix: NetIndex, stopIdx: number, vehicles: Vehicle[], no
     if (k === g.pattern.stops.length - 1) continue; // terminates here: nothing to board
     const arrivals: Arrival[] = [];
     for (const v of groups.get(g.pattern.id) ?? []) {
+      if (k >= lastStopK(v, g.pattern.stops.length)) continue; // this bus stops before here
       const s = etaSeconds(v, g, k, now);
       if (s != null) arrivals.push({ vehicle: v, seconds: s });
     }

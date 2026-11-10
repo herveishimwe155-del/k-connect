@@ -3,6 +3,8 @@ import { routeFareRange } from "@/core/fares.ts";
 import Link from "next/link";
 import { useState } from "react";
 import { etaSeconds, extrapolate, nextStopIndex } from "@/core/eta.ts";
+import { busTo } from "@/core/network.ts";
+import { lastStopK } from "@/core/vehicles.ts";
 import { useFleet } from "@/lib/fleet.ts";
 import { fmtAge, fmtClock, fmtEta, fmtFareRange } from "@/lib/format.ts";
 import { startRide } from "@/lib/ride.ts";
@@ -37,6 +39,10 @@ export default function BusSheet({ id }: { id: string }) {
 
   const p = g.pattern;
   const along = extrapolate(v, g, now).along;
+  // where this bus really goes: the driver may have said it stops before the end of the route
+  const to = busTo(ix, g, v);
+  const lastK = lastStopK(v, p.stops.length);
+  const early = lastK < p.stops.length - 1;
   const nextK = nextStopIndex(g, along);
   const waiting = v.status === "layover" && v.departs && v.departs > now;
   const following = follow === v.id;
@@ -54,7 +60,7 @@ export default function BusSheet({ id }: { id: string }) {
     <div className="pb-4">
       <SheetHeader
         icon={<RouteChip route={g.route} size="lg" />}
-        title={t("bus.towards", { place: p.to })}
+        title={t("bus.towards", { place: to })}
         sub={
           <>
             <span>{t("bus.from", { place: p.from })}</span>
@@ -93,15 +99,19 @@ export default function BusSheet({ id }: { id: string }) {
         </div>
       )}
 
+      {early && <p className="mt-3 rounded-2xl bg-demo-soft px-4 py-3 text-sm font-semibold text-demo">{t("bus.stopsEarly", { place: to, end: p.to })}</p>}
+
       <SectionTitle>{t("bus.progress")}</SectionTitle>
       <Card className="px-5 py-4">
         <TripProgress
           g={g}
           along={along}
           live={v.kind === "live"}
+          to={to}
+          endDist={early ? p.dists[lastK] : undefined}
           label={(() => {
-            const eta = etaSeconds(v, g, p.stops.length - 1, now);
-            return eta != null && eta > 0 ? t("bus.toEnd", { min: Math.max(1, Math.round(eta / 60)), place: p.to }) : undefined;
+            const eta = etaSeconds(v, g, lastK, now);
+            return eta != null && eta > 0 ? t("bus.toEnd", { min: Math.max(1, Math.round(eta / 60)), place: to }) : undefined;
           })()}
         />
       </Card>
@@ -142,6 +152,7 @@ export default function BusSheet({ id }: { id: string }) {
       <ol className="relative ml-2">
         {p.stops.map((si, k) => {
           if (k < nextK && !showPassed) return null;
+          if (k > lastK) return null; // after the stop where this bus stops
           const s = ix.net.stops[si];
           const passed = k < nextK;
           const eta = passed ? null : etaSeconds(v, g, k, now);
