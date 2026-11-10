@@ -19,7 +19,8 @@ const SEND_MS = 5000;
 const END_M = 80;
 
 type Fix = { lat: number; lon: number; accuracy: number; speed: number | null; at: number };
-type Trip = { id: string; pattern: string; plate: string | null };
+/** endK: the stop where the driver said the bus stops (null = the end of the route) */
+type Trip = { id: string; pattern: string; plate: string | null; endK?: number | null };
 
 const noop = () => () => {};
 
@@ -68,6 +69,9 @@ export default function DriverApp() {
   const [routeRef, setRouteRef] = useState(prefs.ref ?? "");
   const [patternId, setPatternId] = useState(prefs.pattern ?? "");
   const [plate, setPlate] = useState(prefs.plate ?? "");
+  // where this bus stops: the end of the route unless the driver picks an earlier stop
+  const [endK, setEndK] = useState<number | null>(null);
+  const [changingEnd, setChangingEnd] = useState(false);
   const [fix, setFix] = useState<Fix | null>(null);
   const [lastSent, setLastSent] = useState(0);
   const [offRoute, setOffRoute] = useState(false);
@@ -202,7 +206,8 @@ export default function DriverApp() {
             setOffRoute(!!r.offRoute);
             if (typeof r.along === "number") {
               setAlong(r.along);
-              if (g && !r.offRoute && r.along >= g.pattern.length - END_M) return finish(true);
+              const endAt = g ? (trip.endK != null ? g.pattern.dists[trip.endK] : g.pattern.length) : Infinity;
+              if (g && !r.offRoute && r.along >= endAt - END_M) return finish(true);
             }
           } else if (r.error === "signed_out") return signOut();
           else if (r.error === "trip_ended") {
@@ -223,7 +228,15 @@ export default function DriverApp() {
     };
   }, [token, trip, signOut, finish, ix]);
 
-  const start = async (pid = patternId, plateNow = plate) => {
+  const setFinalStop = async (k: number | null) => {
+    if (!token || !trip) return;
+    setChangingEnd(false);
+    const r = await rpc<RpcResult>("kc_trip_set_end", { p_token: token, p_trip: trip.id, p_end_k: k }).catch(() => ({ ok: false }) as RpcResult);
+    if (r.ok) setTrip({ ...trip, endK: k });
+    else setMsg(t("cond.error"));
+  };
+
+  const start = async (pid = patternId, plateNow = plate, endNow: number | null = pid === patternId ? endK : null) => {
     if (!token || !pid) return;
     setBusy(true);
     setMsg(null);
@@ -236,7 +249,8 @@ export default function DriverApp() {
         sentAt.current = 0;
         setAlong(null);
         setOffRoute(false);
-        setTrip({ id: String(r.tripId), pattern: pid, plate: plateNow || null });
+        if (endNow != null) await rpc("kc_trip_set_end", { p_token: token, p_trip: String(r.tripId), p_end_k: endNow }).catch(() => {});
+        setTrip({ id: String(r.tripId), pattern: pid, plate: plateNow || null, endK: endNow });
       } else if (r.error === "signed_out") signOut();
       else if (r.error === "not_driver") router.replace("/agent");
       else setMsg(t("cond.error"));
@@ -280,14 +294,17 @@ export default function DriverApp() {
     const next = k != null ? ix.net.stops[activeG.pattern.stops[k]] : null;
     const age = lastSent ? now - lastSent : null;
     const healthy = age != null && age < 20000 && !offRoute;
-    const pct = along != null ? Math.min(100, Math.round((along / activeG.pattern.length) * 100)) : 0;
+    const lastK = trip.endK != null ? trip.endK : activeG.pattern.stops.length - 1;
+    const finalName = ix.net.stops[activeG.pattern.stops[lastK]].name;
+    const endDist = activeG.pattern.dists[lastK] || activeG.pattern.length;
+    const pct = along != null ? Math.min(100, Math.round((along / endDist) * 100)) : 0;
     return (
       <StaffShell title={t("cond.title")} name={me?.name}>
         {replay && <p className="rounded-xl bg-demo-soft p-2 text-center text-sm font-bold text-demo">{t("cond.testMode")}</p>}
         <section className={`panel relative overflow-hidden rounded-[20px] p-6 text-center ${healthy ? "ring-2 ring-live/60" : ""}`}>
           <div className="relative flex items-center justify-center gap-2">
             <RouteChip route={activeG.route} size="lg" />
-            <span className="text-2xl font-semibold tracking-tight">→ {activeG.pattern.to}</span>
+            <span className="text-2xl font-semibold tracking-tight">→ {finalName}</span>
           </div>
           {trip.plate && <p className="relative mt-1 text-sm font-semibold text-muted">{trip.plate}</p>}
           <p className={`relative mt-6 flex items-center justify-center gap-3 text-2xl font-semibold ${healthy ? "text-live" : "text-muted"}`}>
@@ -300,12 +317,40 @@ export default function DriverApp() {
           </div>
           <div className="relative mt-2 flex justify-between text-xs text-muted">
             <span className="truncate">{activeG.pattern.from}</span>
-            <span className="truncate">{activeG.pattern.to}</span>
+            <span className="truncate">{finalName}</span>
           </div>
           {next && !offRoute && (
             <p className="relative mt-5 text-base">
               {t("cond.nextStop")}: <strong>{next.name}</strong>
             </p>
+          )}
+        </section>
+        <section className="panel flex flex-col gap-2 rounded-2xl p-4">
+          <div className="flex items-center gap-2">
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm text-muted">{t("drv.finalStop")}</span>
+              <span className="block truncate font-semibold">{t("drv.headingTo", { place: finalName })}</span>
+            </span>
+            <button type="button" onClick={() => setChangingEnd((c) => !c)} className="h-10 rounded-xl bg-card px-3 text-sm font-semibold">
+              {t("drv.changeFinal")}
+            </button>
+          </div>
+          {changingEnd && (
+            <select
+              value={trip.endK ?? ""}
+              onChange={(e) => setFinalStop(e.target.value === "" ? null : Number(e.target.value))}
+              aria-label={t("drv.finalStop")}
+              className={`${field} px-3`}
+            >
+              <option value="">{t("drv.wholeRoute", { place: activeG.pattern.to })}</option>
+              {activeG.pattern.stops.slice(0, -1).map((si, sk) =>
+                sk >= Math.max(1, k ?? 1) ? (
+                  <option key={sk} value={sk}>
+                    {t("drv.stopsAt", { place: ix.net.stops[si].name })}
+                  </option>
+                ) : null,
+              )}
+            </select>
           )}
         </section>
         {offRoute && <p className="panel rounded-2xl p-3 text-sm font-semibold text-demo">{t("cond.offRoute", { ref: activeG.pattern.ref })}</p>}
@@ -323,6 +368,7 @@ export default function DriverApp() {
   }
 
   // ---- at the bus park: choose and start ----
+  const chosenG = patternId ? ix.patterns.get(patternId) : undefined;
   const endedG = ended ? ix.patterns.get(ended.pattern) : undefined;
   const returnG = endedG ? ix.routes.get(endedG.pattern.ref)?.patterns.map((id) => ix.patterns.get(id)!).find((g) => g.pattern.id !== endedG.pattern.id) : undefined;
   return (
@@ -372,7 +418,10 @@ export default function DriverApp() {
               <button
                 key={g.pattern.id}
                 type="button"
-                onClick={() => setPatternId(g.pattern.id)}
+                onClick={() => {
+                  setPatternId(g.pattern.id);
+                  setEndK(null);
+                }}
                 aria-pressed={patternId === g.pattern.id}
                 className={`h-14 rounded-2xl border-2 px-4 text-left font-semibold ${patternId === g.pattern.id ? "border-brand bg-brand-soft text-brand" : "border-card-line bg-card"}`}
               >
@@ -380,6 +429,20 @@ export default function DriverApp() {
               </button>
             ))}
           </fieldset>
+        )}
+        {chosenG && (
+          <label className="flex flex-col gap-2">
+            <span className="font-semibold">{t("drv.finalStop")}</span>
+            <select value={endK ?? ""} onChange={(e) => setEndK(e.target.value === "" ? null : Number(e.target.value))} className={`${field} px-3`}>
+              <option value="">{t("drv.wholeRoute", { place: chosenG.pattern.to })}</option>
+              {chosenG.pattern.stops.slice(1, -1).map((si, i) => (
+                <option key={i + 1} value={i + 1}>
+                  {t("drv.stopsAt", { place: ix.net.stops[si].name })}
+                </option>
+              ))}
+            </select>
+            <span className="text-sm text-muted">{t("drv.finalNote")}</span>
+          </label>
         )}
         <label className="flex flex-col gap-2">
           <span className="font-semibold">{t("cond.plate")}</span>

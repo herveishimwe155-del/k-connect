@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { stopBoard } from "@/core/board.ts";
 import { extrapolate } from "@/core/eta.ts";
-import { nearestStops } from "@/core/network.ts";
+import { busTo, nearestStops } from "@/core/network.ts";
 import type { Fleet } from "@/lib/fleet.ts";
 import { fmtClock, fmtDistance } from "@/lib/format.ts";
 import { locateUser, useApp, useLocale, useT, type MyPlace, type SavedTrip } from "@/lib/store.ts";
@@ -104,7 +104,7 @@ export function LiveNow({ fleet, now }: { fleet: Fleet; now: number }) {
               <Link href={`/bus/${encodeURIComponent(v.id)}`} className="flex min-h-16 items-center gap-3 px-4 py-2.5">
                 <RouteChip route={g.route} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[17px] font-semibold">→ {g.pattern.to}</span>
+                  <span className="block truncate text-[17px] font-semibold">→ {busTo(ix, g, v)}</span>
                   <span className="block truncate text-[13px] text-muted">
                     {t("go.busNow", { place: ix.net.stops[g.pattern.stops[k]].name })}
                     {v.plate ? ` · ${v.plate}` : ""}

@@ -39,6 +39,17 @@ try {
   check("a driver starts a trip", trip.ok === true, trip);
   const me = await rpc<RpcResult>("kc_conductor_me", { p_token: dl.token });
   check("driver dashboard data (today, recent, plates)", me.ok === true && (me.today as { trips: number }).trips >= 1 && Array.isArray(me.plates), me);
+  // the driver says the bus stops early, then changes it back to the whole route
+  const early = await rpc<RpcResult>("kc_trip_set_end", { p_token: dl.token, p_trip: trip.tripId, p_end_k: 5 });
+  check("a driver can say the bus stops at an earlier stop", early.ok === true, early);
+  const badStop = await rpc<RpcResult>("kc_trip_set_end", { p_token: dl.token, p_trip: trip.tripId, p_end_k: 999 });
+  check("a stop that isn't on the route is refused", badStop.ok === false && badStop.error === "bad_stop", badStop);
+  const notMine = await rpc<RpcResult>("kc_trip_set_end", { p_token: al.token, p_trip: trip.tripId, p_end_k: 3 });
+  check("nobody else can change it", notMine.ok === false, notMine);
+  const stored = await rpc<RpcResult>("kc_admin", { p_pass: pass, p_action: "overview", p_args: {} });
+  check("the trip is still running", stored.ok === true);
+  const whole = await rpc<RpcResult>("kc_trip_set_end", { p_token: dl.token, p_trip: trip.tripId, p_end_k: null });
+  check("and back to the whole route", whole.ok === true, whole);
   await rpc("kc_trip_end", { p_token: dl.token, p_trip: trip.tripId });
 
   // agent records a departure → an ESTIMATED bus in the live feed

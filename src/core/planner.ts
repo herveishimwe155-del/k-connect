@@ -8,7 +8,7 @@ import { haversine, type LngLat } from "./geo.ts";
 import type { NetIndex } from "./network.ts";
 import { DWELL_S, bandAt, headwayMin, kigaliSeconds, speedMs } from "./service.ts";
 import type { PatternGeo } from "./types.ts";
-import type { Vehicle } from "./vehicles.ts";
+import { lastStopK, type Vehicle } from "./vehicles.ts";
 
 export const WALK_MS = 1.2; // m/s
 export const WALK_DETOUR = 1.3; // streets are not straight lines
@@ -88,6 +88,7 @@ function waitFor(g: PatternGeo, k: number, t: number, vehicles: Vehicle[], now: 
   let best: { wait: number; vehicle: Vehicle } | null = null;
   for (const v of vehicles) {
     if (v.patternId !== g.pattern.id) continue;
+    if (k >= lastStopK(v, g.pattern.stops.length)) continue; // this bus stops before here
     const s = etaSeconds(v, g, k, now);
     if (s == null) continue;
     const arrives = now + s * 1000;
@@ -146,7 +147,8 @@ export function planTrips(ix: NetIndex, origin: LngLat, dest: LngLat, now: numbe
       for (let k = startK; k < p.stops.length; k++) {
         const s = p.stops[k];
         // alight here?
-        if (boardK >= 0 && k > boardK) {
+        // a bus that stops early (its driver said so) can't take the rider past its last stop
+        if (boardK >= 0 && k > boardK && (!boardInfo?.vehicle || k <= lastStopK(boardInfo.vehicle, p.stops.length))) {
           const arr = boardDep + rideTime(g, boardK, k, boardDep) * 1000;
           if (arr < best[s] && arr < (cur[s]?.t ?? Infinity)) {
             cur[s] = {

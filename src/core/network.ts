@@ -57,6 +57,12 @@ export function nearestStops(ix: NetIndex, at: LngLat, limit = 5, maxM = 1500): 
 /** Display headsign for a pattern: its destination. */
 export const headsign = (g: PatternGeo) => g.pattern.to;
 
+/** Where this particular bus is going: the stop its driver said it stops at, or the route's destination. */
+export function busTo(ix: NetIndex, g: PatternGeo, v: { endK?: number | null }): string {
+  const k = v.endK;
+  return k != null && k > 0 && k < g.pattern.stops.length - 1 ? ix.net.stops[g.pattern.stops[k]].name : g.pattern.to;
+}
+
 /** Stops sharing a name within 150 m (e.g. the stop across the road). */
 export function siblingStops(ix: NetIndex, stopIdx: number): number[] {
   const s = ix.net.stops[stopIdx];

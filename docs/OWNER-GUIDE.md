@@ -98,10 +98,11 @@ Signing up takes 5 minutes:
 2. Press **Send by WhatsApp**. The message contains the code and the link to **/driver**.
 3. On the driver's phone (any smartphone with internet and GPS), **while parked at the bus park**:
    - Open the link and enter the code. This is needed only once on that phone.
-   - Choose the **route**, the **direction** and the **bus number plate**, then tap **Start trip** and allow location.
+   - Choose the **route**, the **direction**, **where the bus stops** ("All the way to CBD", or an earlier stop if the bus turns back before the end of the route) and the **bus number plate**, then tap **Start trip** and allow location.
+   - If the plan changes during the trip, **Change** next to "Where does this bus stop?" updates it (while parked). Riders then see "302 to Remera" instead of "302 to CBD", and K-connect stops suggesting that bus for stops after Remera.
    - Put the phone in a holder. **The driver never touches it while driving.** The screen stays on by itself.
-   - The trip **ends by itself** at the last stop. A "return trip" button is ready for the way back.
-4. Within a few seconds the bus appears as **LIVE** for everyone. The driver's page also shows today's trips and minutes shared.
+   - The trip **ends by itself** at its last stop. A "return trip" button is ready for the way back.
+4. Within a few seconds the bus appears as **LIVE** for everyone: in a **pulsing green ring** on the map (easy to spot among the demo buses, even zoomed out), in **Live buses now** at the top of Plan a trip, and with its **number plate** when tapped. The **"1 live"** counter at the top of the map jumps to it. In the control center, **Live buses** lists it with the driver's name and plate, and **Show on map** opens it. Demo buses on that route and direction disappear while it is live. The driver's page also shows today's trips and minutes shared.
 
 **Practical tips for drivers:**
 

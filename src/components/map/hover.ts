@@ -1,6 +1,7 @@
 // Hover cards for the map (mouse only): a bus on the road, or a bus park.
 // Built as DOM nodes with textContent, so names from OpenStreetMap can never inject markup.
 import { etaMinutes, etaSeconds, nextStopIndex } from "@/core/eta.ts";
+import { busTo } from "@/core/network.ts";
 import { haversine, type LngLat } from "@/core/geo.ts";
 import type { NetIndex } from "@/core/network.ts";
 import type { RouteInfo } from "@/core/types.ts";
@@ -31,7 +32,7 @@ export function busCard(ix: NetIndex, v: Vehicle, along: number, now: number, t:
   const root = el("div", "kc-card");
 
   const head = el("div", "kc-head");
-  head.append(chip(g.route), el("strong", "kc-dest", `→ ${p.to}`), tag(v.kind, t));
+  head.append(chip(g.route), el("strong", "kc-dest", `→ ${busTo(ix, g, v)}`), tag(v.kind, t));
   root.append(
     head,
     el(
