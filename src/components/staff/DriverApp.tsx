@@ -11,6 +11,7 @@ import { useNow } from "@/lib/fleet.ts";
 import { fmtAge, fmtClock } from "@/lib/format.ts";
 import { useApp, useT } from "@/lib/store.ts";
 import { RouteChip } from "../ui.tsx";
+import LocationHelp from "./LocationHelp.tsx";
 import { CodeSignIn, LanguagePicker, StaffShell, storage, TOKEN_KEY, type Me } from "./common.tsx";
 
 const PREFS_KEY = "k-connect-conductor-prefs";
@@ -77,6 +78,30 @@ export default function DriverApp() {
   const [offRoute, setOffRoute] = useState(false);
   const [along, setAlong] = useState<number | null>(null);
   const [gpsDenied, setGpsDenied] = useState(false);
+  // bumped by "Try again" (or when the phone allows location again) to restart the GPS watch
+  const [gpsTry, setGpsTry] = useState(0);
+  const retryGps = useCallback(() => {
+    setGpsDenied(false);
+    setGpsTry((n) => n + 1);
+  }, []);
+  // the page notices by itself when location is allowed again in the settings
+  useEffect(() => {
+    let st: PermissionStatus | null = null;
+    const onChange = () => st?.state === "granted" && retryGps();
+    navigator.permissions
+      ?.query({ name: "geolocation" as PermissionName })
+      .then((p) => {
+        st = p;
+        p.addEventListener("change", onChange);
+      })
+      .catch(() => {});
+    const onVisible = () => !document.hidden && navigator.permissions?.query({ name: "geolocation" as PermissionName }).then((p) => p.state === "granted" && retryGps()).catch(() => {});
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      st?.removeEventListener("change", onChange);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [retryGps]);
   const [ended, setEnded] = useState<{ arrived: boolean; pattern: string } | null>(null);
   const [replay] = useState(() => /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("replay"));
   const fixRef = useRef<Fix | null>(null);
@@ -159,7 +184,7 @@ export default function DriverApp() {
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 },
     );
     return () => navigator.geolocation.clearWatch(id);
-  }, [token, replay, activeG]);
+  }, [token, replay, activeG, gpsTry]);
 
   const signOut = useCallback(() => {
     storage.set(TOKEN_KEY, null);
@@ -354,7 +379,7 @@ export default function DriverApp() {
           )}
         </section>
         {offRoute && <p className="panel rounded-2xl p-3 text-sm font-semibold text-demo">{t("cond.offRoute", { ref: activeG.pattern.ref })}</p>}
-        {gpsDenied && <p className="panel rounded-2xl p-3 text-sm font-semibold text-danger">{t("cond.locationDenied")}</p>}
+        {gpsDenied && <LocationHelp onRetry={retryGps} />}
         {typeof navigator !== "undefined" && !navigator.onLine && <p className="panel rounded-2xl p-3 text-sm">{t("cond.offlineNote")}</p>}
         <div className="panel rounded-2xl p-4 text-center">
           <p className="font-semibold">{wakeOk ? t("cond.keepOpen") : t("cond.keepOpenNoWake")}</p>
@@ -465,7 +490,7 @@ export default function DriverApp() {
             ))}
           </div>
         )}
-        {gpsDenied && <p className="rounded-xl bg-demo-soft p-3 text-sm font-semibold text-danger">{t("cond.locationDenied")}</p>}
+        {gpsDenied && <LocationHelp onRetry={retryGps} />}
         <button type="button" disabled={busy || !patternId} onClick={() => start()} className="h-16 rounded-2xl bg-live text-xl font-bold text-white shadow-panel disabled:opacity-50">
           {t("cond.start")}
         </button>
