@@ -34,7 +34,10 @@ export function LiveTrips({ data, act, onRefresh }: { data: Overview; act: Act; 
               </span>
               {t.offRoute && <span className="rounded bg-demo-soft px-1.5 font-bold text-demo">off route</span>}
               {t.crowding && <span className="rounded bg-card px-1.5">{t.crowding}</span>}
-              <button type="button" className={`${btnGhost} ml-auto`} onClick={() => act("end_trip", { id: t.id })}>
+              <a href={`/bus/${encodeURIComponent(t.id)}`} target="_blank" rel="noreferrer" className={`${btnGhost} ml-auto inline-flex items-center`}>
+                Show on map
+              </a>
+              <button type="button" className={btnGhost} onClick={() => act("end_trip", { id: t.id })}>
                 End
               </button>
             </li>

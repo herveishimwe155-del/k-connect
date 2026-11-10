@@ -60,6 +60,8 @@ export default function BusSheet({ id }: { id: string }) {
             <span>{t("bus.from", { place: p.from })}</span>
             <KindTag v={v} />
             <CrowdBadge c={v.crowding} />
+            {/* the number plate, so a rider or the owner can tell which bus this is */}
+            {v.plate && <span className="rounded-md border border-line px-1.5 font-mono text-xs font-semibold tracking-wide">{v.plate}</span>}
           </>
         }
       />
