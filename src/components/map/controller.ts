@@ -527,17 +527,34 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
         "circle-stroke-width": 3,
       },
     });
+    // real (LIVE) buses glow, so one stands out among hundreds of demo buses at any zoom
+    map.addLayer({
+      id: "bus-live-glow",
+      type: "circle",
+      source: "buses",
+      filter: ["==", ["get", "kind"], "live"],
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 11, 13, 20, 16, 30],
+        "circle-color": "#30d158",
+        "circle-opacity": 0.3,
+        "circle-stroke-color": "#30d158",
+        "circle-stroke-width": 3,
+        "circle-stroke-opacity": 0.95,
+        "circle-pitch-alignment": "map",
+      },
+    });
     map.addLayer({
       id: "bus-dot",
       type: "circle",
       source: "buses",
       maxzoom: 13,
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 2.5, 13, 4.5],
+        "circle-radius": ["case", ["==", ["get", "kind"], "live"], ["interpolate", ["linear"], ["zoom"], 10, 5.5, 13, 7], ["interpolate", ["linear"], ["zoom"], 10, 2.5, 13, 4.5]],
         "circle-color": ["case", ["==", ["get", "kind"], "demo"], dark ? "#18222e" : "#ffffff", ["get", "color"]],
-        "circle-stroke-color": ["get", "color"],
-        "circle-stroke-width": ["case", ["==", ["get", "kind"], "demo"], 1.6, 1],
+        "circle-stroke-color": ["case", ["==", ["get", "kind"], "live"], "#ffffff", ["get", "color"]],
+        "circle-stroke-width": ["case", ["==", ["get", "kind"], "demo"], 1.6, ["==", ["get", "kind"], "live"], 2, 1],
       },
+      layout: { "circle-sort-key": ["get", "sort"] },
     });
     map.addLayer({
       id: "bus-arrow",
@@ -824,6 +841,9 @@ export function createMapController(ml: MapLibre, container: HTMLElement, nav: N
     shown = drawn;
     // the journey line breathes gently so it stands out on any background
     if (planActive) map.setPaintProperty("plan-glow", "line-opacity", 0.32 + 0.28 * (0.5 + 0.5 * Math.sin(now / 420)));
+    // the LIVE glow breathes (stays still for people who ask for less motion)
+    if (map.getLayer("bus-live-glow") && !document.documentElement.classList.contains("reduce-motion") && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      map.setPaintProperty("bus-live-glow", "circle-opacity", 0.15 + 0.3 * (0.5 + 0.5 * Math.sin(now / 520)));
     updateHover(now);
 
     // follow mode: keep the camera on the bus and draw a fading trail behind it

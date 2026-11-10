@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { stopBoard } from "@/core/board.ts";
+import { extrapolate } from "@/core/eta.ts";
 import { nearestStops } from "@/core/network.ts";
 import type { Fleet } from "@/lib/fleet.ts";
 import { fmtClock, fmtDistance } from "@/lib/format.ts";
@@ -79,6 +80,45 @@ export function NextTrip({ trip, now }: { trip: SavedTrip; now: number }) {
 export function RouteChipByRef({ refName }: { refName: string }) {
   const route = useApp((s) => s.net?.net.routes.find((r) => r.ref === refName));
   return <RouteChip route={route ?? { ref: refName, color: "#888", altCode: null }} size="sm" />;
+}
+
+/** Real buses sharing their position right now: easy to find, one tap to see each on the map. */
+export function LiveNow({ fleet, now }: { fleet: Fleet; now: number }) {
+  const t = useT();
+  const ix = useApp((s) => s.net);
+  if (!ix || !fleet.live.length) return null;
+  return (
+    <section className="mt-7">
+      <h2 className="footnote mb-2 flex items-center gap-2 px-1 font-semibold text-live">
+        <span className="live-dot" /> {t("live.title", { n: fleet.live.length })}
+      </h2>
+      <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-live-soft">
+        {fleet.live.map((v) => {
+          const g = ix.patterns.get(v.patternId);
+          if (!g) return null;
+          const along = extrapolate(v, g, now).along;
+          let k = 0;
+          while (k < g.pattern.dists.length - 1 && g.pattern.dists[k + 1] <= along + 10) k++;
+          return (
+            <li key={v.id}>
+              <Link href={`/bus/${encodeURIComponent(v.id)}`} className="flex min-h-16 items-center gap-3 px-4 py-2.5">
+                <RouteChip route={g.route} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[17px] font-semibold">→ {g.pattern.to}</span>
+                  <span className="block truncate text-[13px] text-muted">
+                    {t("go.busNow", { place: ix.net.stops[g.pattern.stops[k]].name })}
+                    {v.plate ? ` · ${v.plate}` : ""}
+                  </span>
+                </span>
+                <span className="text-sm font-semibold text-live">{t("live.see")}</span>
+                <IconChevron size={16} className="shrink-0 text-live" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
 
 /** The buses coming to the stops closest to the rider, as on the stop's board. */

@@ -20,7 +20,7 @@ import { isSavedRoute, llParam, removeTrip, savePlace, saveTrip } from "@/lib/tr
 import { dayLabel } from "../BookSeat.tsx";
 import { useGreeting } from "../shell/Chrome.tsx";
 import { IconBack, IconClock, IconLocate, IconSearch, IconSwap } from "../icons.tsx";
-import { NearbyNow, NextTrip, PlaceShortcuts } from "./HomeParts.tsx";
+import { LiveNow, NearbyNow, NextTrip, PlaceShortcuts } from "./HomeParts.tsx";
 import PlaceSearch, { SpotIcon, type Spot } from "./PlaceSearch.tsx";
 import RiderShell from "./RiderShell.tsx";
 import { OptionStrip, TripActions, TripDetail } from "./TripView.tsx";
@@ -246,6 +246,7 @@ export default function GoPage() {
           </section>
         )}
 
+        <LiveNow fleet={fleet} now={now} />
         <NearbyNow fleet={fleet} now={now} />
 
         {hydrated && recent.length > 0 && (
